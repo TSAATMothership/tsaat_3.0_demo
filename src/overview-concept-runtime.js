@@ -214,6 +214,23 @@ function setupOverviewConcept() {
     root.querySelector('[data-ov-zoom="fit"]').setAttribute('aria-pressed',String(fitted));
   };
   const fitDiagram=()=>{setDiagramZoom(diagramFit(),true);r.canvas.scrollTo(0,0);};
+  // Keep magnified detail reachable with a pointer or keyboard inside the fitted window.
+  let diagramDrag=null;
+  r.canvas.setAttribute('aria-label','Expanded diagram. When zoomed in, drag or use arrow keys to pan.');
+  r.diagram.querySelector('.ov-diagram-zoom span').textContent='Drag or use arrow keys to pan when zoomed in.';
+  r.canvas.addEventListener('pointerdown',event=>{
+    if(event.button!==0||r.diagramFitted)return;
+    diagramDrag={x:event.clientX,y:event.clientY,left:r.canvas.scrollLeft,top:r.canvas.scrollTop};
+    r.canvas.setPointerCapture(event.pointerId);
+  },{signal});
+  r.canvas.addEventListener('pointermove',event=>{
+    if(diagramDrag)r.canvas.scrollTo(diagramDrag.left+diagramDrag.x-event.clientX,diagramDrag.top+diagramDrag.y-event.clientY);
+  },{signal});
+  r.canvas.addEventListener('lostpointercapture',()=>{diagramDrag=null;},{signal});
+  r.canvas.addEventListener('keydown',event=>{
+    const delta={ArrowLeft:[-48,0],ArrowRight:[48,0],ArrowUp:[0,-48],ArrowDown:[0,48]}[event.key];
+    if(delta){event.preventDefault();r.canvas.scrollBy(...delta);}
+  },{signal});
   const closeDiagram=()=>{if(r.diagram.open)r.diagram.close();};
   const openDiagram=(id,button)=>{
     const original=root.querySelector('#ov-'+CSS.escape(id)+' .ov-visual .ov-diagram');if(!original)return;
@@ -224,6 +241,11 @@ function setupOverviewConcept() {
       let value=attribute.value;for(const [old,next] of ids){value=value.split('url(#'+old+')').join('url(#'+next+')');if(value==='#'+old)value='#'+next;if(['aria-labelledby','aria-describedby'].includes(attribute.name))value=value.split(' ').map(token=>token===old?next:token).join(' ');}
       if(value!==attribute.value)node.setAttribute(attribute.name,value);
     }
+    // Pulse visible connections in sequence while leaving labels and node positions stable.
+    svg.querySelectorAll('path[stroke],line[stroke],circle[stroke],.ov-flow-line').forEach((line,index)=>{
+      line.classList.add('c1-popup-signal');
+      line.style.setProperty('--signal-delay',-(index%9)*.27+'s');
+    });
     wrapper.append(svg);r.canvas.replaceChildren(wrapper);r.diagramWidth=svg.viewBox.baseVal.width||1000;r.diagramHeight=svg.viewBox.baseVal.height||500;r.diagramOpener=button;
     root.querySelector('#ov-diagram-title').textContent=c1Section(id).title;r.diagram.showModal();syncStories();fitDiagram();root.querySelector('[data-ov-close-diagram]').focus({preventScroll:true});
   };

@@ -197,3 +197,18 @@
   }
   .concept-page .ov-introduction > .ov-section { flex:none; }
 }
+
+.concept-page .ov-diagram-dialog .ov-diagram-canvas {
+  overflow:hidden; touch-action:none; display:flex; flex-direction:column;
+}
+.concept-page .ov-diagram-canvas .ov-diagram-expanded {
+  flex:none; height:auto; max-height:none; margin:auto; border:0;
+}
+.concept-page .ov-diagram-canvas svg.ov-diagram { aspect-ratio:auto; height:auto!important; }
+@keyframes c1-popup-signal { 0%,100% {stroke-opacity:1} 50% {stroke-opacity:.48} }
+@media(prefers-reduced-motion:no-preference) {
+  .concept-page[data-motion=active]:not(.ov-document-hidden) #ov-diagram-canvas .ov-diagram-expanded .c1-popup-signal {
+    animation:c1-popup-signal 2.8s ease-in-out var(--signal-delay) infinite!important;
+    animation-play-state:running!important;
+  }
+}
