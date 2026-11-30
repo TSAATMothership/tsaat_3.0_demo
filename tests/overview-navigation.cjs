@@ -10,7 +10,7 @@ const output=path.resolve(__dirname,'../build/test-results');fs.mkdirSync(output
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(url);await page.locator('.ov-rail').waitFor();
   const tabs=page.getByRole('tablist',{name:'TSAAT introduction'}),intro=page.locator('.ov-introduction');
-  assert.deepEqual(await tabs.getByRole('tab').allTextContents(),['TSAAT Overview','Where did it come from?']);
+  assert.deepEqual(await tabs.getByRole('tab').allTextContents(),['TSAAT v3.0 Phase 1 Overview','Where did it come from?']);
   assert.equal(await page.getByRole('tabpanel').count(),1);
   assert.equal(await page.locator('#ov-what').isVisible(),true);assert.equal(await page.locator('#ov-origins').isVisible(),false);
   assert.equal(await intro.locator('#ov-terrain,#ov-investigate,#ov-reporting,#ov-benefits').count(),0,'Tabs must contain only the introduction and history');

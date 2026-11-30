@@ -19,12 +19,20 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
    page.on('request',request=>{if(/^https?:/.test(request.url()))requests.push(request.url());});
   });
   const page=await context.newPage();
-  const ready=()=>page.getByRole('heading',{level:1,name:'TSAAT Overview',exact:true}).waitFor();
+  const ready=()=>page.getByRole('heading',{level:1,name:'TSAAT v3.0 Phase 1 Overview',exact:true}).waitFor();
   await page.goto(url);await ready();
-  assert.match(await page.title(),/^TSAAT Overview/);
+  assert.match(await page.title(),/^TSAAT v3\.0 Phase 1 Overview/);
   assert.equal(await page.locator('#sidebar nav a').count(),5);
-  assert.equal(await page.locator('#sidebar nav a').first().getAttribute('href'),'#overview');
-  assert.equal(await page.locator('#sidebar a[aria-current="page"]').innerText(),'TSAAT Overview');
+  const sidebar=page.locator('#sidebar nav');
+  const overviewNav=sidebar.getByRole('group',{name:'Overview',exact:true});
+  const guideNav=sidebar.getByRole('group',{name:'User Guide',exact:true});
+  assert.equal(await overviewNav.getByRole('link',{name:'TSAAT v3.0 Phase 1',exact:true}).getAttribute('href'),'#overview');
+  const placeholders=overviewNav.getByRole('link',{disabled:true});
+  assert.deepEqual(await placeholders.allTextContents(),['TSAAT v3.0 Phase 2','TSAAT v3.0 Phase 3']);
+  assert.equal(await overviewNav.locator('[aria-disabled="true"][href]').count(),0);
+  assert.deepEqual(await guideNav.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),
+   ['#feature-guide','#roles','#practice','#reference']);
+  assert.equal(await sidebar.locator('a[aria-current="page"]').innerText(),'TSAAT v3.0 Phase 1');
   assert.deepEqual(await page.locator('[data-ov-section]').evaluateAll(sections=>sections.map(section=>section.dataset.ovSection)),ids);
   assert.equal(await page.locator('#ov-understand,[data-ov-jump="understand"],[data-overview-video="understand"]').count(),0,'Removed chapter or video remains available');
   assert.equal(await page.locator('#ov-benefits .ov-kicker>span').innerText(),'06','Benefits must follow Reporting as chapter six');
@@ -608,11 +616,9 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
   }
   await page.setViewportSize({width:1440,height:1000});
   await page.emulateMedia({reducedMotion:'no-preference'});
-  // Saving keeps the overview and its relative films portable in the established distribution format.
-  await page.locator('[data-action="workbook"]').click();
-  const downloaded=page.waitForEvent('download');await page.locator('[data-action="save"]').click();
+  // The standalone guide can be copied with its relative films.
   const savedFolder=fs.mkdtempSync(path.join(output,'overview-copy-')),saved=path.join(savedFolder,'TSAAT-User-Guide.html');
-  await (await downloaded).saveAs(saved);
+  fs.copyFileSync(path.join(root,'guide/TSAAT-User-Guide.html'),saved);
   await page.goto(pathToFileURL(saved).href);await ready();
   assert.equal(await page.locator('[data-ov-section]').count(),ids.length);
   await page.locator('[data-overview-video="what"]').first().click();

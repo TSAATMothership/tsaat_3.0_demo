@@ -19,6 +19,12 @@ const url=pathToFileURL(path.resolve(__dirname,'../guide/TSAAT-User-Guide.html')
     const owner=node.closest('[role=tabpanel],[data-ov-frame]'),label=node.getBoundingClientRect(),section=owner.getBoundingClientRect();
     return {id:owner.id||owner.dataset.ovFrame,x:label.left-section.left,y:label.top-section.top+owner.scrollTop};
    }));
+   const videos=await page.locator('.ov-film-button').evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length).map(button=>{
+    const label=button.parentElement.querySelector('.ov-kicker>span')?.getBoundingClientRect();
+    const video=button.getBoundingClientRect();
+    return {id:button.dataset.overviewVideo, aligned:label&&Math.abs(label.top+label.height/2-video.top-video.height/2)<1};
+   }));
+   for(const video of videos)assert.ok(video.aligned,video.id+' video is not centred on its section label at '+width);
    for(const label of labels){assert.ok(Math.abs(label.y-22)<1,label.id+' label is not at the section top at '+width);assert.ok(Math.abs(label.x-(width<=900?8:10))<1,label.id+' label is not aligned left at '+width);}
   };
   for(const width of [1920,1440,1366,1024,768,390,320]){

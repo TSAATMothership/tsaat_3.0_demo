@@ -107,24 +107,22 @@ async function workbook(page,changes={}){
    Array.from({length:45},(_,index)=>'Review item '+(index+1)+': keep this complete explanation when the text flows onto another page.').join(' ')+' End of the custom glossary definition.';
   const customKeyboard=original.values['keys.graph.body']+' '+Array.from({length:45},(_,index)=>'Keyboard note '+(index+1)+': retain this instruction when a longer explanation continues on another page.').join(' ')+' End of the extended keyboard instructions.';
   async function load(fixture,name){
-   await page.locator('[data-action="workbook"]').click();
-   await page.locator('#workbook-picker').setInputFiles({name,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:fixture.bytes});
-   await page.waitForFunction(()=>document.getElementById('book-status')?.textContent.includes('edited workbook'));
-   await page.locator('[data-action="close"]').click();
+   const target=path.join(results,name);
+   const guide=fs.readFileSync(path.join(root,'guide/TSAAT-User-Guide.html'),'utf8');
+   fs.writeFileSync(target,guide.replace(/(<script id="workbook"[^>]*>)[^<]+/,(_,tag)=>tag+fixture.bytes.toString('base64')));
+   await page.goto(pathToFileURL(target).href+'#feature-guide');
+   return target;
   }
   const unsupported=await workbook(page,{'gloss.terrain.body':'An unsupported character: \u{1F30F}.'});
-  await load(unsupported,'Unsupported PDF text.xlsx');
+  await load(unsupported,'pdf-unsupported-offline-guide.html');
   let failedDownloads=0;const recordDownload=()=>failedDownloads++;page.on('download',recordDownload);
   await page.locator('#generate-guide-pdf').click();
   await page.waitForFunction(()=>document.getElementById('pdf-status')?.textContent.includes('cannot display'));
   assert.equal(failedDownloads,0,'Unsupported text produced a malformed download');
   assert.equal(await page.locator('#generate-guide-pdf').isEnabled(),true);page.off('download',recordDownload);
   const edited=await workbook(page,{'ui.map':customTitle,'ui.browserTitle':customTitle,'gloss.terrain.body':customDefinition,'keys.graph.body':customKeyboard});
-  await load(edited,'Edited PDF guide.xlsx');await page.getByRole('heading',{name:customTitle,exact:true,level:1}).waitFor();
+  const saved=await load(edited,'pdf-edited-offline-guide.html');await page.getByRole('heading',{name:customTitle,exact:true,level:1}).waitFor();
   const editedPdf=await generate(edited.values,path.join(results,'pdf-guide-edited.pdf'));assert.match(editedPdf.text,/threshold\s*<=\s*5/);
-  await page.locator('[data-action="workbook"]').click();
-  const savedDownload=page.waitForEvent('download');await page.locator('[data-action="save"]').click();
-  const saved=path.join(results,'pdf-edited-offline-guide.html');await (await savedDownload).saveAs(saved);
   await page.goto(pathToFileURL(saved).href+'#feature-guide');await page.getByRole('heading',{name:customTitle,exact:true,level:1}).waitFor();
   await generate(edited.values,path.join(results,'pdf-guide-saved-offline.pdf'));
   assert.deepEqual(requests,[],'PDF export requested the network');assert.deepEqual(errors,[],'Browser errors during PDF export');

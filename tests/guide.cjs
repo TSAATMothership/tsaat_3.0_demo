@@ -52,9 +52,9 @@ fs.mkdirSync(results,{recursive:true});
  await p.keyboard.press('/');await p.locator('#query').fill('reserved');assert.ok(await p.locator('.search-result[href="#topic/explore-vuln"]').count()>0);
  await p.locator('#query').fill('zznothingxyz');assert.match(await p.locator('.nothing').textContent(),/No matching/);
  await p.locator('#query').fill('Shadow IT Explorer');await p.keyboard.press('Enter');assert.match(p.url(),/#topic\/shadow/);
- await p.locator('[data-action="workbook"]').click();const book=fs.readFileSync(path.join(out,'TSAAT-Guide-Text.xlsx'));let promise=p.waitForEvent('download');await p.locator('[data-action="download"]').click();assert.deepEqual(fs.readFileSync(await (await promise).path()),book);
- await p.locator('#workbook-picker').setInputFiles({name:'invalid.xlsx',mimeType:'application/octet-stream',buffer:Buffer.from('bad')});await p.waitForFunction(()=>document.getElementById('book-status').textContent.includes('could not be loaded'));
- // Re-save the cell as an inline string, then verify import and offline persistence.
+ assert.equal(await p.locator('.topbar [data-action="workbook"]').count(),0);
+ const book=fs.readFileSync(path.join(out,'TSAAT-Guide-Text.xlsx'));
+ // Use an inline string to verify that separately hosted workbook wording is loaded.
  const zip=await JSZip.loadAsync(book),file='xl/worksheets/sheet2.xml';
  let xml=await zip.file(file).async('string');
  const target=/<x:c\b[^>]*\bt="str"[^>]*><x:v>TSAAT Feature Guide<\/x:v><\/x:c>/;
@@ -62,13 +62,6 @@ fs.mkdirSync(results,{recursive:true});
  const edited='Evidence &amp; assurance field guide';
  xml=xml.replace(/(<x:c r="C[0-9]+"[^>]*\bt=")str("[^>]*>)<x:v>TSAAT Feature Guide<\/x:v>(<\/x:c>)/g,'$1inlineStr$2<x:is><x:t>'+edited+'</x:t></x:is>$3');
  zip.file(file,xml);let fresh=await zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
- await p.locator('#workbook-picker').setInputFiles({name:'edited.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:fresh});await p.waitForFunction(()=>document.getElementById('book-status')?.textContent.includes('edited workbook'));
- promise=p.waitForEvent('download');await p.locator('[data-action="save"]').click();const saved=path.join(results,'edited-qa.html');await (await promise).saveAs(saved);
- await p.goto(pathToFileURL(saved).href+'#feature-guide');await p.getByRole('heading',{name:'Evidence & assurance field guide'}).waitFor();
- await p.locator('#sidebar a[href="#practice"]').click();await p.locator('#lab-launch button').waitFor();
- assert.equal(await p.locator('input[type="email"],#learner-name,#lab-launch input').count(),0);assert.equal(await p.locator('#lab-launch button').isEnabled(),true);
- const labWindow=ctx.waitForEvent('page');await p.locator('#lab-launch button').click();const savedLab=await labWindow;
- await savedLab.getByRole('heading',{name:'End Point Explorer',exact:true}).waitFor();await savedLab.close();
  const mobile=await ctx.newPage({});await mobile.setViewportSize({width:390,height:844});await mobile.goto(url+'#feature-guide');await mobile.locator('.hero').waitFor();await mobile.screenshot({path:path.join(results,'mobile.png'),fullPage:true});
  for(const route of ['overview','roles','map','role/system','topic/topology','topic/govern-soft','practice','reference']){await mobile.goto(url+'#'+route);await mobile.waitForTimeout(25);assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile overflow '+route);}
  await mobile.locator('.hamb').click();await mobile.locator('#sidebar a[href="#roles"]').click();await mobile.locator('.role-card[href="#role/manager"]').click();assert.equal(await mobile.locator('body').getAttribute('class')||'','');
@@ -82,8 +75,15 @@ fs.mkdirSync(results,{recursive:true});
  });
  await new Promise((resolve,reject)=>{fixtureServer.once('error',reject);fixtureServer.listen(0,'127.0.0.1',resolve);});
  const fixtureUrl=`http://127.0.0.1:${fixtureServer.address().port}/index.html`;
- for(const test of ['valid','missing','bad']){mode=test;await web.goto(fixtureUrl+'?case='+test+'#feature-guide');await web.waitForSelector('.hero');if(test==='valid')await web.getByRole('heading',{name:'Evidence & assurance field guide'}).waitFor();await web.locator('[data-action=workbook]').click();await web.waitForFunction(s=>document.getElementById('book-status').textContent.includes(s),test==='valid'?'separate workbook stored beside':test==='missing'?'workbook stored inside':'could not be read');}
- assert.deepEqual(fail,[]);console.log('PASS: browser rendered desktop/mobile; four role pathways; thirteen walkthroughs; eight screen links; diagrams, glossary, practice launcher without scenarios, search, XLSX export/import, edited HTML offline reload, HTTP workbook selection/fallback.');
+ for(const test of ['valid','missing','bad']){
+  mode=test;
+  const workbookResponse=web.waitForResponse(response=>response.url().endsWith('.xlsx'));
+  await web.goto(fixtureUrl+'?case='+test+'#feature-guide');
+  await workbookResponse;
+  const heading=test==='valid'?'Evidence & assurance field guide':'TSAAT Feature Guide';
+  await web.getByRole('heading',{name:heading,exact:true}).waitFor();
+ }
+ assert.deepEqual(fail,[]);console.log('PASS: browser rendered desktop/mobile; four role pathways; thirteen walkthroughs; eight screen links; diagrams, glossary, practice launcher without scenarios, search, HTTP workbook selection/fallback.');
  }finally{await browser.close();if(fixtureServer)await new Promise(resolve=>fixtureServer.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
 

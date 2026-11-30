@@ -55,43 +55,19 @@ function results(query){
   byId('search-results').innerHTML=ranked.length?ranked.map(({item,snippet})=>link(item.route,icon(item.icon,18)+`<span><small>${safe(item.category)}</small><strong>${safe(item.title)}</strong><p>${safe(snippet)}</p></span>${icon('chev',15)}`,'search-result','data-result')).join(''):`<p class="nothing">${ui('searchzero')}</p>`;
 }
 function dialogHeader(title){return `<div class="dialog-head"><h2 id="dialog-heading">${title}</h2><button data-action="close" class="icon-only" aria-label="${ui('close')}">${icon('close')}</button></div>`;}
-function modal(kind){
+function searchDialog(){
   const d=byId('dialog');opener=document.activeElement;
-  if(window.matchMedia('(max-width: 900px)').matches&&(kind==='workbook'||opener?.closest('#sidebar')))opener=document.querySelector('.hamb');
+  if(window.matchMedia('(max-width: 900px)').matches&&opener?.closest('#sidebar'))opener=document.querySelector('.hamb');
   setMenu(false);
-  d.className=kind==='search'?'search-dialog':'book-dialog';
+  d.className='search-dialog';
   d.setAttribute('aria-labelledby','dialog-heading');
-  if(kind==='search'){
-    d.innerHTML=dialogHeader(ui('search'))+`<label class="search-field">${icon('search',20)}<input id="query" type="search" autocomplete="off" placeholder="${ui('searchhint')}" aria-label="${ui('search')}"></label><div class="search-results" id="search-results" aria-label="${ui('results')}"></div>`;
-    results('');d.showModal();byId('query').focus();
-  }else{
-    const [p,id]=path();
-    const key=p==='topic'&&model.topics[id]?'t.'+id+'.title':p==='role'&&model.roles[id]?'r.'+id+'.title':p==='practice'?'lab.title':p==='reference'?'ui.reference':p==='roles'?'ui.roles':p==='feature-guide'||p==='map'?'ui.map':'';
-    const actions=[['download','download'],['upload','upload'],['save','download']];
-    const overviewHelp=(!p||p==='overview')?'<p class="dialog-lead">This workbook edits the Feature Guide, role pathways and reference text. The Overview story and films are maintained separately.</p>':'';
-    const rows=actions.map(([a,ico],i)=>`<div class="wb-row"><span class="number">${pad(i+1)}</span><div><h3>${ui('wb'+(i+1))}</h3><p>${ui('wb'+(i+1)+'d')}</p>${a==='save'?'<p>Keep the saved HTML file, overview MP4 films and walkthrough MP4 files together in the same folder so the videos can play.</p>':''}<button class="button secondary" data-action="${a}">${icon(ico,15)}${ui(a)}</button></div></div>`).join('');
-    d.innerHTML=dialogHeader(ui('workbook'))+`<p class="dialog-lead">${ui('workbookIntro')}</p>${overviewHelp}${key?`<div class="keyline"><span>${ui('referenceKey')}</span><code>${safe(key)}</code></div>`:''}${rows}<input type="file" id="workbook-picker" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><div id="book-status" class="book-status" role="status">${icon('workbook',16)}<span>${ui(sourceMode)}</span></div>`;
-    d.showModal();
-  }
+  d.innerHTML=dialogHeader(ui('search'))+`<label class="search-field">${icon('search',20)}<input id="query" type="search" autocomplete="off" placeholder="${ui('searchhint')}" aria-label="${ui('search')}"></label><div class="search-results" id="search-results" aria-label="${ui('results')}"></div>`;
+  results('');d.showModal();byId('query').focus();
 }
 function closeDialog(){const d=byId('dialog');if(d?.open)d.close();if(opener?.isConnected)opener.focus({preventScroll:true});}
 function setMenu(open){document.body.classList.toggle('menu-open',open);const b=document.querySelector('.hamb');if(b){b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',u(open?'menuClose':'menu'));}if(open)document.querySelector('#sidebar a')?.focus();}
-function applyContent(map,data,mode){copy=map;book=data;sourceMode=mode;shell();setupSearch();routeView();}
+function applyContent(map){copy=map;shell();setupSearch();routeView();}
 function download(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-function saveGuide(){
-  const doc=document.documentElement.cloneNode(true);
-  doc.querySelector('#workbook').textContent=book;doc.querySelector('#app').replaceChildren();
-  const loading=doc.querySelector('#boot');loading.textContent=u('wait');loading.removeAttribute('hidden');
-  doc.querySelector('noscript').textContent=u('dataWarning');doc.querySelector('title').textContent=u('browserTitle');doc.querySelector('body').className='';
-  download(new Blob(['<!doctype html>\n'+doc.outerHTML],{type:'text/html;charset=utf-8'}),'TSAAT-User-Guide.html');
-}
-function state(text){const s=byId('book-status');if(s)s.textContent=text;}
-async function importFile(input){
-  const file=input.files[0];if(!file||workbookBusy)return;workbookBusy=true;state(u('reading'));
-  try{const bytes=new Uint8Array(await file.arrayBuffer());const parsed=await readBook(bytes);const encoded=bytesToBase64(parsed.updatedBytes||bytes);closeDialog();applyContent(parsed,encoded,'imported');const trigger=document.querySelector('[data-action=workbook]');trigger.focus();modal('workbook');byId('dialog').querySelector('[data-action=save]').focus();}
-  catch{state(u('failed'));input.value='';}
-  finally{workbookBusy=false;}
-}
 document.addEventListener('click',e=>{
   const el=e.target.closest('a,button,dialog');if(!el)return;
   if(el.matches('.skip')){e.preventDefault();byId('main').focus();return;}
@@ -104,20 +80,15 @@ document.addEventListener('click',e=>{
   if(el.dataset.example!==undefined){exampleChoice=Number(el.dataset.example);el.closest('.example-panel').outerHTML=workedExample(path()[1]);linkGlossaryTerms(byId('main'));document.querySelector('[data-example="'+exampleChoice+'"]').focus({preventScroll:true});return;}
   switch(el.dataset.action){
     case 'menu':setMenu(!document.body.classList.contains('menu-open'));break;
-    case 'search':modal('search');break;
-    case 'workbook':e.preventDefault();modal('workbook');break;
+    case 'search':searchDialog();break;
     case 'close':closeDialog();break;
-    case 'download':download(new Blob([base64ToBytes(book)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'TSAAT-Guide-Text.xlsx');break;
-    case 'upload':byId('workbook-picker').click();break;
-    case 'save':saveGuide();break;
   }
 });
 document.addEventListener('input',e=>{if(e.target.id==='query')results(e.target.value);});
-document.addEventListener('change',e=>{if(e.target.id==='workbook-picker')importFile(e.target);});
 document.addEventListener('cancel',e=>{if(e.target.id==='dialog'){e.preventDefault();closeDialog();}},true);
 document.addEventListener('keydown',e=>{
   const editing=e.target.matches('input,textarea,select,[contenteditable=true]');
-  if(e.key==='/'&&!document.body.classList.contains('in-session')&&!editing&&!e.ctrlKey&&!e.metaKey&&!document.querySelector('dialog[open]')){e.preventDefault();modal('search');}
+  if(e.key==='/'&&!document.body.classList.contains('in-session')&&!editing&&!e.ctrlKey&&!e.metaKey&&!document.querySelector('dialog[open]')){e.preventDefault();searchDialog();}
   if(e.key==='Escape'&&document.body.classList.contains('menu-open')){setMenu(false);document.querySelector('.hamb')?.focus();}
   if(document.body.classList.contains('menu-open')&&e.key==='Tab'){
     const elems=[document.querySelector('.hamb'),...document.querySelectorAll('#sidebar a')];
@@ -129,18 +100,23 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',()=>{if(lastRoute!==location.hash){exampleChoice=0;setMenu(false);routeView(true);}});
 window.matchMedia('(min-width: 901px)').addEventListener('change',e=>{if(e.matches&&copy.size)setMenu(false);});
 async function start(){
-  const embedded=await readBook(base64ToBytes(defaults));originalGuideText=embedded;applyContent(embedded,defaults,'embed');byId('boot').hidden=true;
+  const embedded=await readBook(base64ToBytes(defaults));originalGuideText=embedded;applyContent(embedded);byId('boot').hidden=true;
   if(['http:','https:'].includes(location.protocol)){
     try{
       const url=new URL('TSAAT-Guide-Text.xlsx',location.href);
-      const res=await fetch(url,{cache:'no-store'});if(res.status===404)return;if(!res.ok)throw Error('Workbook unavailable');
-      const bytes=new Uint8Array(await res.arrayBuffer());const parsed=await readBook(bytes);
-      if(sourceMode==='embed'){
-        const b64=bytesToBase64(parsed.updatedBytes||bytes);
-        if(b64===defaults){sourceMode='linked';const status=byId('book-status');if(status)status.textContent=u('linked');}
-        else {const d=byId('dialog');const kind=d.open?(d.className==='book-dialog'?'workbook':'search'):null;const q=byId('query')?.value||'';if(kind)closeDialog();applyContent(parsed,b64,'linked');if(kind){modal(kind);if(kind==='search'){byId('query').value=q;results(q);}}}
+      const res=await fetch(url,{cache:'no-store'});if(!res.ok)return;
+      const bytes=new Uint8Array(await res.arrayBuffer());
+      if(bytesToBase64(bytes)===defaults)return;
+      const parsed=await readBook(bytes);
+      const searchOpen=byId('dialog').open;
+      const query=byId('query')?.value||'';
+      if(searchOpen)closeDialog();
+      applyContent(parsed);
+      if(searchOpen){
+        document.querySelector('.search-trigger').focus();
+        searchDialog();byId('query').value=query;results(query);
       }
-    }catch{if(sourceMode==='embed'){sourceMode='badlinked';const status=byId('book-status');if(status)status.textContent=u('badlinked');}}
+    }catch{/* Keep the embedded guide if the separate workbook is unavailable. */}
   }
 }
 start().catch(()=>{byId('boot').textContent=document.querySelector('noscript').textContent;});

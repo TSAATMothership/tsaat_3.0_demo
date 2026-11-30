@@ -8,7 +8,7 @@ const required=JSON.parse(byId('required').textContent);
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const defaults=byId('workbook').textContent.trim();
 let originalGuideText;
-let book=defaults, copy=new Map(), sourceMode='embed', lastRoute='', searchItems=[], opener=null, workbookBusy=false;
+let copy=new Map(), lastRoute='', searchItems=[], opener=null;
 const u=k=>msg('ui.'+k);
 function msg(k){if(!copy.has(k))throw new Error('Missing text key '+k);return copy.get(k).text;}
 const tx=k=>safe(msg(k));
@@ -59,26 +59,7 @@ async function readBook(bytes){
     const legacyLab=![...map.keys()].some(k=>k.startsWith('lab.'));
     const addedGlossary=new Set((model.glossExtensions||[]).flatMap(id=>['gloss.'+id+'.title','gloss.'+id+'.body']));
     if(!originalGuideText||missing.some(k=>!addedGlossary.has(k)&&!(legacyLab&&k.startsWith('lab.'))))throw Error('Incomplete workbook');
-    const data=descendants(sheetXml,'sheetData')[0],last=descendants(data,'row').at(-1),ns=data.namespaceURI;
-    const oldEnd=Number(last.getAttribute('r'));let end=oldEnd;
-    const serialize=doc=>new XMLSerializer().serializeToString(doc);
-    for(const key of missing){
-      const item=originalGuideText.get(key),row=last.cloneNode(false);row.setAttribute('r',String(++end));
-      [key,item.section,item.text,item.source].forEach((v,i)=>{
-        const col=String.fromCharCode(65+i),cell=descendants(last,'c').find(c=>c.getAttribute('r').replace(/\d/g,'')===col)?.cloneNode(false)||sheetXml.createElementNS(ns,'c');
-        cell.setAttribute('r',col+end);cell.setAttribute('t','inlineStr');
-        const inline=sheetXml.createElementNS(ns,'is'),text=sheetXml.createElementNS(ns,'t');text.textContent=v;inline.append(text);cell.append(inline);row.append(cell);
-      });data.append(row);map.set(key,item);
-    }
-    const extend=el=>{const ref=el.getAttribute('ref');if(ref?.match(/:\$?D\$?(\d+)$/)?.[1]===String(oldEnd))el.setAttribute('ref',ref.replace(/\d+$/,String(end)));};
-    for(const tag of ['dimension','autoFilter'])descendants(sheetXml,tag).forEach(extend);
-    zip.file(sheetPath,serialize(sheetXml));
-    for(const [name,entry] of Object.entries(zip.files)){
-      if(entry.dir||!/^xl\/tables\/[^/]+\.xml$/.test(name))continue;
-      const doc=await xml(name),table=doc.documentElement;
-      if(table.getAttribute('displayName')==='GuideText'){extend(table);descendants(table,'autoFilter').forEach(extend);zip.file(name,serialize(doc));}
-    }
-    map.updatedBytes=await zip.generateAsync({type:'uint8array',compression:'DEFLATE'});
+    for(const key of missing)map.set(key,originalGuideText.get(key));
   }
   return map;
 }
@@ -106,6 +87,7 @@ const glyph={
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18"/>',
  lab:'<path d="M9 3h6m-5 0v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/>',
  pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ disabled:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
  check:'<path d="m4 12 5 5L20 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>',
  flag:'<path d="M5 22V3c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',chain:'<path d="m10 14 4-4m-7 2-2 2a3.5 3.5 0 0 0 5 5l3-3m-2-8 3-3a3.5 3.5 0 0 1 5 5l-2 2"/>',
 };
@@ -123,9 +105,21 @@ function shell(){
   byId('app').innerHTML=`<a class="skip" href="#main">${ui('skip')}</a>
   <header class="topbar"><div class="brandblock"><button class="hamb" data-action="menu" aria-expanded="false" aria-controls="sidebar" aria-label="${ui('menu')}">${icon('menu')}</button>${link('overview',coverImage('logo')+`<span><strong>${ui('brand')}</strong><small>${ui('brandSub')}</small></span>`,'brand')}</div>
   <div class="header-tools"><button class="search-trigger" data-action="search" aria-label="${ui('search')}">${icon('search',16)}<span>${ui('search')}</span><kbd aria-hidden="true">/</kbd></button></div></header>
-  <div class="layout"><aside id="sidebar"><nav aria-label="${ui('guideNav')}"><div class="nav-caption">${ui('guideNav')}</div>
-  ${activeLink('overview','overview','overview',safe(overviewContent.title))}${activeLink('feature-guide','feature-guide','map',ui('map'))}${activeLink('roles','roles','roles',ui('roles'))}${activeLink('practice','practice','lab',ui('practice'))}${activeLink('reference','reference','book',ui('reference'))}</nav>
-  <a class="sidebottom" href="#dialog" data-action="workbook" aria-label="${ui('handbook')} - ${ui('workbook')}" title="${ui('workbook')}" aria-haspopup="dialog" aria-controls="dialog">${icon('book',18)}<strong>${ui('handbook')}</strong></a></aside><button class="shade" data-action="menu" aria-label="${ui('menuClose')}"></button>
+  <div class="layout"><aside id="sidebar"><nav aria-label="${ui('guideNav')}">
+  <div class="nav-group" role="group" aria-labelledby="nav-overview-label">
+    <div class="nav-caption" id="nav-overview-label">Overview</div>
+    ${activeLink('overview','overview','overview','TSAAT v3.0 Phase 1')}
+    <span class="nav-item" role="link" aria-disabled="true"><span class="nav-state-icon">${icon('overview',18)}${icon('disabled',18)}</span><span>TSAAT v3.0 Phase 2</span></span>
+    <span class="nav-item" role="link" aria-disabled="true"><span class="nav-state-icon">${icon('overview',18)}${icon('disabled',18)}</span><span>TSAAT v3.0 Phase 3</span></span>
+  </div>
+  <div class="nav-group" role="group" aria-labelledby="nav-user-guide-label">
+    <div class="nav-caption" id="nav-user-guide-label">User Guide</div>
+    ${activeLink('feature-guide','feature-guide','map',ui('map'))}
+    ${activeLink('roles','roles','roles',ui('roles'))}
+    ${activeLink('practice','practice','lab',ui('practice'))}
+    ${activeLink('reference','reference','book',ui('reference'))}
+  </div></nav>
+  </aside><button class="shade" data-action="menu" aria-label="${ui('menuClose')}"></button>
   <main id="main" tabindex="-1"></main></div><dialog id="dialog"></dialog>`;
 }
 function crumb(label,parent=''){return `<nav class="breadcrumb" aria-label="${ui('guideNav')}">${link('overview',icon('book',15)+' '+ui('guide'))}${icon('chev',12)}${parent?parent+icon('chev',12):''}<span>${label}</span></nav>`;}

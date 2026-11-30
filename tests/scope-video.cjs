@@ -50,10 +50,8 @@ const out=path.join(root,'build/test-results');fs.mkdirSync(out,{recursive:true}
     assert.equal(await old.evaluate(v=>v.paused&&!v.hasAttribute('src')),true);
     assert.equal(await page.locator('video').count(),0);
     await page.locator('.group-cards a[href="#topic/scope"]').click();await video.waitFor();
-    await page.locator('[data-action="workbook"]').click();
-    const downloaded=page.waitForEvent('download');await page.locator('[data-action="save"]').click();
     const savedFolder=fs.mkdtempSync(path.join(out,'video-copy-'));
-    const saved=path.join(savedFolder,'TSAAT-User-Guide.html');await (await downloaded).saveAs(saved);
+    const saved=path.join(savedFolder,'TSAAT-User-Guide.html');fs.copyFileSync(path.join(root,'guide/TSAAT-User-Guide.html'),saved);
     await page.goto(pathToFileURL(saved).href+'#topic/scope');await video.waitFor();
     // An HTML-only copy explains the missing companion; moving both files restores playback.
     await page.locator('[data-video-step="4"]').click();
