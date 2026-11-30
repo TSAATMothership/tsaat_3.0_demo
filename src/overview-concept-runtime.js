@@ -293,6 +293,31 @@ function setupOverviewConcept() {
   r.dialog.addEventListener('cancel',event=>{event.preventDefault();closeVideo();},{signal});
   r.dialog.addEventListener('close',()=>{if(r.video.hasAttribute('src'))closeVideo();syncStories();},{signal});
   r.video.addEventListener('error',()=>{if(r.dialog.open){const file=r.video.getAttribute('src')||'the overview MP4 file';root.querySelector('.ov-film-status').textContent='This video could not be opened. Keep '+file+' in the same folder as the guide, or read the transcript below.';}},{signal});
+  let hoveredPart=null;
+  const highlightPart=part=>{
+    if(part===hoveredPart)return;
+    hoveredPart?.classList.remove('c1-part-lit');
+    hoveredPart=part;
+    if(part){
+      part.classList.add('c1-hover-part');
+      // Establish the unlit filter before the first transition on a new part.
+      getComputedStyle(part).filter;
+      part.classList.add('c1-part-lit');
+    }
+  };
+  root.addEventListener('pointerover',event=>{
+    const target=event.target,svg=target.closest('.ov-visual svg.ov-diagram');
+    if(!svg||target===svg||target.closest('text')||event.pointerType==='touch'){highlightPart(null);return;}
+    const entity=target.closest('[data-c1-hero-node],[data-c1-process-stage],.ov-terrain-device,[data-c1-model-environment],[data-c1-score-environment],[data-c1-hero-route]');
+    let part=entity||target.closest('g')||target;
+    if(part.tagName==='rect'&&!part.hasAttribute('stroke')&&part.parentNode===svg)part=null;
+    highlightPart(part);
+  },{signal,passive:true});
+  root.addEventListener('pointerout',event=>{
+    const svg=event.target.closest('svg.ov-diagram');
+    if(svg&&!svg.contains(event.relatedTarget))highlightPart(null);
+  },{signal,passive:true});
+  window.addEventListener('blur',()=>highlightPart(null),{signal});
   root.addEventListener('pointerover',event=>{const device=event.target.closest('.ov-terrain-device'),host=device?.closest('.ov-visual');if(!host||event.pointerType==='touch')return;resetHover();r.hoverHost=host;host.querySelectorAll('.ov-terrain-device').forEach(node=>node.classList.toggle('ov-entity-highlight',node.dataset.device===device.dataset.device));},{signal,passive:true});
   root.addEventListener('pointerout',event=>{const device=event.target.closest('.ov-terrain-device');if(device&&!device.contains(event.relatedTarget))resetHover();},{signal,passive:true});
   window.addEventListener('blur',resetHover,{signal});

@@ -212,3 +212,17 @@
     animation-play-state:running!important;
   }
 }
+
+.concept-page .ov-visual svg .c1-hover-part,
+.concept-page #ov-diagram-canvas .c1-hover-part {
+  transition:filter 180ms ease-in-out!important;
+}
+.concept-page .ov-visual svg .c1-part-lit {
+  filter:brightness(1.08) drop-shadow(0 0 2px #94eee044);
+}
+@media(prefers-reduced-motion:reduce) {
+  .concept-page .ov-visual svg .c1-hover-part,
+  .concept-page #ov-diagram-canvas .c1-hover-part { transition:none!important; }
+}
+
+
