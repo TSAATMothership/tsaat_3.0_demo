@@ -1,0 +1,161 @@
+﻿/* Concept 1 uses the unchanged Overview frame and chapter styles. These rules
+   apply only to its new v2.0 content, leaving origins and cyber terrain intact. */
+.concept-page #ov-what .ov-intro-copy h1{font-size:clamp(34px,3.2vw,51px);max-width:18ch;line-height:1.1}
+.concept-page #ov-what .ov-kinetic{font-size:clamp(25px,2.5vw,38px)}
+.concept-page #ov-what .ov-process ol{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.concept-page #ov-what .ov-process-step{padding-inline:12px}
+.concept-page #ov-what .ov-process-step>span{font-size:14px;line-height:1.35}
+.concept-page #ov-what .ov-process-step>small{font-size:11px;line-height:1.5}
+.concept-page #ov-what .ov-hero-visual .ov-diagram{max-height:470px}
+.concept-page #ov-what .ov-hero-visual .ov-diagram-tools{margin:0 0 8px;padding:0 0 7px}
+.concept-page #ov-what .ov-hero-visual .ov-diagram-tools button{min-height:34px;font-size:11px}
+.concept-page .c1-hero-halo{transform-box:fill-box;transform-origin:center;animation:c1-hero-breathe 5s ease-in-out infinite}
+.concept-page .c1-hero-signal{animation:c1-hero-signal 4.8s ease-in-out infinite;animation-delay:var(--c1-signal-delay,0s)}
+.concept-page.c1-hero-paused .c1-hero-diagram *{animation-play-state:paused!important}
+.concept-page .ov-diagram-expanded .c1-hero-diagram *{animation:none!important}
+@keyframes c1-hero-breathe{0%,100%{opacity:.22;transform:scale(.97)}50%{opacity:.55;transform:scale(1.035)}}
+@keyframes c1-hero-signal{0%,100%{opacity:.4}45%,65%{opacity:1}}
+.concept-page :is(.c1-process-section,.c1-process-overview,.ov-investigate-intro){display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.concept-page .c1-process-section>.ov-copy{max-width:none}
+.concept-page :is(.c1-process-section,.c1-process-overview,.ov-investigate-intro) .ov-heading-row :is(h2,h3){max-width:none;font-size:clamp(28px,2.8vw,43px);line-height:1.18;overflow-wrap:anywhere}
+.concept-page :is(.c1-process-section,.c1-process-overview,.ov-investigate-intro)>.ov-copy .ov-lead{margin-top:16px;max-width:38ch}
+.concept-page .ov-investigate-intro>.ov-copy .ov-lead{container-type:inline-size;max-width:none;white-space:nowrap}
+.concept-page .ov-investigate-intro .ov-lead>span{font-size:min(1em,5.2cqw)}
+.concept-page .c1-workbench{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;grid-column:1/-1;min-width:0;align-items:start}
+.concept-page .c1-workbench>.ov-explore-panel{padding:16px;align-self:stretch;margin:0;min-width:0}
+.concept-page .c1-workbench .ov-explore-prompt{font-size:14px;line-height:1.5}
+.concept-page .c1-options{display:grid;gap:8px;margin-top:16px}
+.concept-page .c1-options button{display:flex;align-items:center;gap:10px;min-height:52px;padding:11px 12px;text-align:left;border:1px solid #375967;border-radius:5px;color:#b6ced7;font-size:13px;line-height:1.4}
+.concept-page .c1-options button small{font:11px/1.5 Consolas,monospace;color:#7eacb6}
+.concept-page .c1-options button span{flex:1}
+.concept-page .c1-options button>.ico{width:13px;color:#79aaad}
+.concept-page .c1-options button:hover{background:#193844;color:#e0f4ee}
+.concept-page .c1-options button[aria-pressed=true]{background:#173b38;border-color:#75baaa;color:#baf4df}
+.concept-page .c1-options button[aria-pressed=true] small{color:#9de6d1}
+.concept-page .c1-detail{margin-top:19px;padding-top:17px;border-top:1px solid #355461;min-height:224px}
+.concept-page [data-c1-story="noncompliance"] .c1-detail{min-height:0}
+.concept-page .c1-detail>strong{font-size:17px;line-height:1.4}
+.concept-page .c1-detail p{font-size:13px;line-height:1.75}
+.concept-page .c1-player{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.concept-page .c1-stage-visual{min-width:0;padding:12px 14px 10px;border:1px solid #355663;border-radius:10px;background:#102633}
+.concept-page .c1-stage-visual .ov-diagram-tools{margin:0 0 8px;padding:0}
+.concept-page .c1-stage-visual .ov-diagram-tools button{min-height:34px;font-size:11px}
+.concept-page .c1-graphic{height:300px;min-width:0;overflow:hidden}
+.concept-page .c1-graphic>.ov-diagram{display:block;width:100%;height:100%;max-height:none;margin:0}
+.concept-page .c1-diagram-note{margin:8px 0 0;font-size:10px;line-height:1.5;color:#9bb9c6}
+.concept-page .c1-transport{display:flex;align-items:center;gap:8px;margin-top:10px;min-width:0}
+.concept-page .c1-transport button{border:1px solid #375967;background:#132e39;border-radius:4px;min-height:36px;padding:7px 12px;font-size:11px;color:#b8ddd6}
+.concept-page .c1-transport button:hover{background:#1e4247}
+.concept-page .c1-transport button:disabled{opacity:.55;cursor:default}
+.concept-page .c1-transport [data-c1-status]{font-size:10px;color:#9bb9c2;margin-left:3px}
+.concept-page .c1-step-position{margin-left:auto;font:10px/1.5 Consolas,monospace;color:#81aaa9;white-space:nowrap}
+.concept-page .c1-progress{height:2px;background:#284754;margin-top:8px;overflow:hidden}
+.concept-page .c1-progress i{display:block;height:100%;background:#8de2ca;width:0}
+.concept-page .c1-moments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+.concept-page .c1-moments button{display:flex;align-items:center;gap:8px;padding:9px 10px;text-align:left;min-width:0;min-height:47px;border:1px solid #2b4b58;border-radius:5px;color:#9cb9c4}
+.concept-page .c1-moments button>span{flex:none;font:10px/1.5 Consolas,monospace;color:#93c1bb}
+.concept-page .c1-moments button>b{font-size:10.5px;line-height:1.4;font-weight:500}
+.concept-page .c1-moments button:hover{background:#18353e}
+.concept-page .c1-moments button[aria-pressed=true]{border-color:#7baea2;background:#183b37;color:#b9efdd}
+.concept-page .c1-caption{min-height:68px;margin-top:12px;padding:0 0 0 13px;border-left:2px solid #6eb9a9}
+.concept-page .c1-caption>strong{font-size:16px;line-height:1.4}
+.concept-page .c1-caption p{font-size:12px;line-height:1.65;margin-top:5px}
+.concept-page .c1-workbench:not([data-playback="playing"]) .ov-flow-line,.concept-page.c1-dialog-open .ov-flow-line,.concept-page:has(dialog[open]) .ov-flow-line{animation-play-state:paused!important}
+.concept-page #ov-benefits .ov-next>.button{flex-shrink:0}
+.concept-page{overflow-anchor:none}
+.concept-page .ov-rail{flex-wrap:wrap}
+.concept-page .c1-process-subnav{order:2;flex-basis:100%;display:flex;align-items:center;gap:7px;padding:0 10px;border-top:0 solid #2b4756;min-width:0;min-height:0;max-height:0;overflow:hidden;opacity:0;transform:translateY(-6px);visibility:hidden;pointer-events:none;transition:max-height .32s cubic-bezier(.22,1,.36,1),padding .32s cubic-bezier(.22,1,.36,1),border-top-width .32s cubic-bezier(.22,1,.36,1),opacity .24s ease,transform .32s cubic-bezier(.22,1,.36,1),visibility 0s linear .32s}
+.concept-page .ov-rail.c1-process-nav-open .c1-process-subnav{max-height:46px;padding-block:6px;border-top-width:1px;opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto;transition-delay:0s}
+.concept-page.ov-motion-paused .c1-process-subnav{transition:none}
+.concept-page .c1-process-subnav>span{padding:0 12px;font-size:11px;color:#93b4be;white-space:nowrap}
+.concept-page .c1-process-subnav>button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;min-height:33px;padding:6px 9px;border-radius:5px;color:#a8c5cd}
+.concept-page .c1-process-subnav small{font:10px/1.3 Consolas,monospace;color:#79a69e}
+.concept-page .c1-process-subnav b{font-size:12px;font-weight:500}
+.concept-page .c1-process-subnav>button:hover{background:#193844;color:#e0f4ee}
+.concept-page .c1-process-subnav>button[aria-current]{background:#153637;color:#91f0dd;box-shadow:inset 0 -2px #83ead4}
+.concept-page .c1-process-group{min-width:0}
+.concept-page .c1-workbench.c1-process-workbench{grid-template-columns:minmax(0,1fr)}
+.concept-page .c1-process-workbench .c1-graphic{height:330px}
+.concept-page .c1-process-workbench .c1-moments{grid-template-columns:repeat(5,minmax(0,1fr))}
+.concept-page .c1-process-workbench .c1-moments button>b{font-size:12px}
+@media(max-width:1100px){.concept-page .c1-process-subnav{display:none}}
+@media(min-width:1600px){.concept-page .c1-graphic{height:310px}}
+@media(max-width:1200px){
+ .concept-page .c1-workbench{grid-template-columns:225px minmax(0,1fr);gap:15px}
+ .concept-page .c1-workbench>.ov-explore-panel{padding:13px}
+ .concept-page .c1-options button{font-size:12px;padding:9px;gap:7px}
+ .concept-page .c1-graphic{height:280px}
+ .concept-page .c1-detail p{font-size:12px}
+ .concept-page .c1-detail>strong{font-size:15px}
+ .concept-page .c1-caption{min-height:110px}
+ .concept-page .c1-moments button{padding-inline:7px;gap:6px}
+ .concept-page .c1-moments button>b{font-size:10px}
+ .concept-page #ov-what .ov-process-step>span{font-size:12px}
+ .concept-page #ov-what .ov-process-step>small{font-size:10px}
+}
+@media(max-width:900px){
+ .concept-page .c1-workbench{grid-template-columns:1fr;gap:15px}
+ .concept-page .c1-workbench>.ov-explore-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}
+ .concept-page .c1-workbench .ov-explore-prompt{grid-column:1/-1}
+ .concept-page .c1-detail{grid-column:2;grid-row:2;margin-top:16px;border-top:0;border-left:1px solid #355461;padding:0 0 0 16px;min-height:0}
+ .concept-page .c1-graphic{height:auto;aspect-ratio:2/1;min-height:250px}
+ .concept-page .c1-caption{min-height:95px}
+ .concept-page :is(.c1-process-section,.c1-process-overview,.ov-investigate-intro)>.ov-copy{display:block}
+ .concept-page :is(.c1-process-section,.c1-process-overview,.ov-investigate-intro)>.ov-copy .ov-body{margin-top:15px}
+ .concept-page #ov-what .ov-process ol{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:550px){
+ .concept-page #ov-what .ov-intro-copy h1{font-size:36px}
+ .concept-page #ov-what .ov-process ol{grid-template-columns:1fr}
+ .concept-page #ov-what .ov-process-step{padding-block:12px}
+ .concept-page #ov-what .ov-process-step>span{font-size:15px}
+ .concept-page #ov-what .ov-process-step>small{font-size:12px}
+ .concept-page .c1-workbench>.ov-explore-panel{display:block}
+ .concept-page .c1-options{grid-template-columns:1fr;gap:6px;margin-top:12px}
+ .concept-page .c1-options button{font-size:13px;min-height:46px}
+ .concept-page .c1-detail{margin-top:15px;padding:14px 0 0;border-left:0;border-top:1px solid #355461}
+ .concept-page .c1-detail>strong{font-size:16px}
+ .concept-page .c1-detail p{font-size:13px;line-height:1.6}
+ .concept-page .c1-stage-visual{padding:12px 9px 10px}
+ .concept-page .c1-graphic{height:auto;aspect-ratio:2/1;min-height:0}
+ .concept-page .c1-transport{gap:6px;flex-wrap:wrap}
+ .concept-page .c1-step-position{display:none}
+ .concept-page .c1-moments{gap:5px}
+ .concept-page .c1-moments button{flex-direction:column;align-items:flex-start;gap:4px;min-height:66px;padding:7px}
+ .concept-page .c1-moments button>b{font-size:10px}
+ .concept-page .c1-caption{min-height:125px}
+ .concept-page .c1-diagram-note{font-size:11px}
+ .concept-page #ov-benefits .ov-next>.button{margin-top:18px}
+ .concept-page .c1-process-workbench .c1-graphic{height:auto;aspect-ratio:2/1;min-height:0}
+ .concept-page .c1-process-workbench .c1-moments{grid-template-columns:1fr}
+ .concept-page .c1-process-workbench .c1-moments button{flex-direction:row;align-items:center;gap:12px;min-height:43px;padding:10px 12px}
+}
+@media(prefers-reduced-motion:reduce){.concept-page .c1-workbench *{animation:none!important;transition:none!important}.concept-page .c1-process-subnav{transition:none}}
+@media print{
+ .concept-page :is(.c1-workbench,.c1-player){display:block}
+ .concept-page .c1-options,.concept-page .c1-transport,.concept-page .c1-moments,.concept-page .c1-progress{display:none!important}
+ .concept-page .c1-detail,.concept-page .c1-caption{min-height:0}
+ .concept-page .c1-graphic{height:auto;aspect-ratio:2/1;min-height:0}
+ .concept-page .c1-workbench>.ov-explore-panel{display:none}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-c1-story="noncompliance"][data-playback="playing"] .c1-investigation-trace {
+    animation: c1-investigation-trace 850ms ease-out both;
+  }
+}
+@keyframes c1-investigation-trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.c1-terrain-kicker-row { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:.75rem; }
+.c1-terrain-kicker-row .ov-kicker { margin:0; }
+.c1-terrain-kicker-row > .ov-film-button { margin:0; width:auto; flex:none; }
+.c1-terrain-kicker-row { flex-wrap:nowrap; grid-column:1; grid-row:1; }
+
+@media (max-width:550px) {
+  .c1-terrain-kicker-row { gap:8px; }
+  .c1-terrain-kicker-row .ov-kicker { min-width:0; white-space:normal; }
+  .c1-terrain-kicker-row .ov-film-button { gap:4px; }
+}

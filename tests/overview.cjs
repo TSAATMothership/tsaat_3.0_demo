@@ -22,7 +22,7 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
   const ready=()=>page.getByRole('heading',{level:1,name:'TSAAT Overview',exact:true}).waitFor();
   await page.goto(url);await ready();
   assert.match(await page.title(),/^TSAAT Overview/);
-  assert.equal(await page.locator('#sidebar nav a').count(),5);
+  assert.equal(await page.locator('#sidebar nav a').count(),2);
   assert.equal(await page.locator('#sidebar nav a').first().getAttribute('href'),'#overview');
   assert.equal(await page.locator('#sidebar a[aria-current="page"]').innerText(),'TSAAT Overview');
   assert.deepEqual(await page.locator('[data-ov-section]').evaluateAll(sections=>sections.map(section=>section.dataset.ovSection)),ids);
@@ -108,13 +108,13 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   await page.screenshot({path:path.join(output,'overview-desktop.png')});
   // The overview is a distinct default route; existing guide routes retain their destination.
-  await page.locator('#sidebar a[href="#feature-guide"]').click();
-  await page.getByRole('heading',{level:1,name:'TSAAT Feature Guide',exact:true}).waitFor();
-  assert.equal(await page.locator('.overview-page').count(),0);
+  await page.locator('#sidebar a[href="#overview-concept-1"]').click();
+  await page.getByRole('heading',{level:1,name:'TSAAT Overview Concept 1',exact:true}).waitFor();
+  assert.equal(await page.locator('.overview-page:not(.concept-page)').count(),0);
   await page.locator('#sidebar a[href="#overview"]').click();await ready();
-  await page.goBack();await page.locator('.feature-guide').waitFor();
+  await page.goBack();await page.locator('.concept-page').waitFor();
   await page.goBack();await ready();
-  await page.locator('#sidebar a[href="#feature-guide"]').click();await page.locator('.feature-guide').waitFor();
+  await page.locator('#sidebar a[href="#overview-concept-1"]').click();await page.locator('.concept-page').waitFor();
   await page.locator('.brand').click();await ready();
   // Keyboard selection exposes every supplied timeline milestone, including the planned release.
   await page.getByRole('tab',{name:'Where did it come from?',exact:true}).click();
@@ -630,22 +630,24 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
   // Expanded diagrams also release cloned content when the guide route changes.
   await page.locator('[data-ov-expand="reporting"]').click();
   const oldDiagram=await page.locator('#overview-diagram-dialog').elementHandle();
-  await page.evaluate(()=>{location.hash='#feature-guide';});await page.locator('.feature-guide').waitFor();
+  await page.evaluate(()=>{location.hash='#overview-concept-1';});await page.locator('.concept-page').waitFor();
   assert.equal(await oldDiagram.evaluate(el=>!el.open),true,'Route change left a detached diagram dialog open');
-  assert.equal(await page.locator('#overview-diagram-dialog').count(),0);
+  assert.equal(await oldDiagram.evaluate(el=>el.isConnected),false);
+  assert.equal(await page.locator('.concept-page #overview-diagram-dialog[open]').count(),0);
   await page.locator('#sidebar a[href="#overview"]').click();await ready();await uniqueIds();
   // A navigation event while playing must also release the old video and module state.
   for(let pass=0;pass<3;pass++){
    await page.locator('[data-overview-video="what"]').first().click();
    const old=await page.locator('#overview-film').elementHandle();
    await page.locator('#overview-film').evaluate(el=>el.play());
-   await page.evaluate(()=>{location.hash='#feature-guide';});await page.locator('.feature-guide').waitFor();
+   await page.evaluate(()=>{location.hash='#overview-concept-1';});await page.locator('.concept-page').waitFor();
    assert.equal(await old.evaluate(el=>el.paused&&!el.hasAttribute('src')),true);
-   assert.equal(await page.locator('#overview-video-dialog').count(),0);
+   assert.equal(await old.evaluate(el=>el.isConnected),false);
+   assert.equal(await page.locator('.concept-page #overview-video-dialog[open]').count(),0);
    await page.locator('#sidebar a[href="#overview"]').click();await ready();
   }
   assert.deepEqual(requests,[],'Overview requested an external network resource');
   assert.deepEqual(errors,[],'Overview caused browser errors');
-  console.log('PASS: default Overview; five-item navigation/history; six chapters and three investigation subsections; connected investigation story with keyboard selection, path-following signals, playback and reduced motion; reporting scope/search/output semantics; supplied timeline and planned release; keyboard/mouse selections; scroll progress, named mobile chapters and previous/next controls; stable layer controls with the entire compact topology visible; diagrams fitted on opening and resizing; five selected-state diagram popups with zoom, mobile pan and focus restoration; pause and reduced motion; eight offline MP4s with captions, native controls and popup focus restoration; responsive layout; saved guide portability; missing-film recovery and transcripts; route/video cleanup.');
+  console.log('PASS: default Overview; two-section navigation/history; six chapters and three investigation subsections; connected investigation story with keyboard selection, path-following signals, playback and reduced motion; reporting scope/search/output semantics; supplied timeline and planned release; keyboard/mouse selections; scroll progress, named mobile chapters and previous/next controls; stable layer controls with the entire compact topology visible; diagrams fitted on opening and resizing; five selected-state diagram popups with zoom, mobile pan and focus restoration; pause and reduced motion; eight offline MP4s with captions, native controls and popup focus restoration; responsive layout; saved guide portability; missing-film recovery and transcripts; route/video cleanup.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

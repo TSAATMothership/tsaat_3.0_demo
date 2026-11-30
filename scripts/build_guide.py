@@ -15,7 +15,7 @@ GUIDE = ROOT / "guide"
 SRC = ROOT / "src"
 NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-ASSETS = ("logo.png", "terrain.svg", "endpoint.svg", "software.svg", "vulnerability.svg")
+ASSETS = ("logo.png",)
 
 
 def strings(node):
@@ -113,39 +113,17 @@ def build():
         asset = ROOT / "assets" / filename
         mime = "image/png" if asset.suffix == ".png" else "image/svg+xml"
         media[asset.stem] = f"data:{mime};base64,{encode(asset.read_bytes())}"
-    media['walkthroughs'] = {}
-    for topic, details in json.loads(read(SRC / 'structure.json'))['topics'].items():
-        metadata = ROOT / 'assets' / f'{topic}-walkthrough.json'
-        if not metadata.exists():
-            raise ValueError(f'Missing feature walkthrough: {topic}')
-        capture = json.loads(read(metadata))
-        if len(capture['scenes']) != details['n']:
-            raise ValueError(f'Walkthrough chapter count does not match the guide: {topic}')
-        item = {'duration': capture['durationSeconds'],
-                'chapters': [i*capture['secondsPerStep'] for i in range(len(capture['scenes']))]}
-        video = GUIDE / f'{topic}-walkthrough.mp4'
-        if not video.is_file():
-            raise ValueError(f'Missing companion video: {video.name}')
-        item['video'] = video.name
-        for key, extension, mime in (('poster', 'png', 'image/png'), ('captions', 'vtt', 'text/vtt')):
-            data = (ROOT / 'assets' / f'{topic}-walkthrough.{extension}').read_bytes()
-            item[key] = f'data:{mime};base64,{encode(data)}'
-        media['walkthroughs'][topic] = item
     vendor = ROOT / "vendor" / "jszip"
     notice = read(vendor / "LICENSE.markdown").replace("*/", "* /")
-    pdf_vendor = ROOT / "vendor" / "pdf-lib"
-    pdf_notice = read(pdf_vendor / "LICENSE.md").replace("*/", "* /")
     parts = {
         "TITLE": html.escape(copy["ui.browserTitle"]), "WAIT": html.escape(copy["ui.wait"]),
         "WARN": html.escape(copy["ui.dataWarning"]), "LOGO": media["logo"], "BOOK": encode(workbook.read_bytes()),
         "STRUCTURE": script_json(json.loads(read(SRC / "structure.json"))),
         "REQUIRED": script_json(keys), "MEDIA": script_json(media),
         "OVERVIEW": script_json(overview_content()),
-        "PRACTICE": encode((GUIDE / "TSAAT-Practice-Lab.html").read_bytes()),
-        "CSS": "\n".join(read(SRC / f) for f in ("guide.css", "examples.css", "training.css", "artwork-effects.css", "step-effects.css", "scope-video.css", "overview.css", "overview-topology.css", "overview-reporting.css", "overview-investigation.css", "overview-layout.css")),
-        "JS": "\n".join(read(SRC / f) for f in ("site.js", "overview.js", "overview-investigation.js", "illustrations.js", "artwork-effects.js", "step-effects.js", "scope-video.js", "glossary.js", "training.js", "pdf-content.js", "pdf-guide.js", "interactions.js")),
+        "CSS": "\n".join(read(SRC / f) for f in ("guide.css", "overview.css", "overview-topology.css", "overview-reporting.css", "overview-investigation.css", "overview-layout.css", "overview-concept.css")),
+        "JS": "\n".join(read(SRC / f) for f in ("site.js", "overview.js", "overview-investigation.js", "overview-concept-chapters.js", "overview-concept.js", "overview-concept-runtime.js", "interactions.js")),
         "ZIP": ("/* Library distribution notice\n" + notice + "\n*/\n" + read(vendor / "jszip.min.js")).replace("</script", r"<\/script"),
-        "PDF": re.sub(r"</script", lambda _: r"<\/script", "/* PDF-lib distribution notice\n" + pdf_notice + "\n*/\n" + read(pdf_vendor / "pdf-lib.min.js"), flags=re.IGNORECASE),
     }
     document = re.sub(r"__([A-Z]+)__", lambda m: parts[m[1]], read(SRC / "template.html"))
     target = GUIDE / "TSAAT-User-Guide.html"

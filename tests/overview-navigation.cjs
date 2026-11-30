@@ -101,8 +101,8 @@ const output=path.resolve(__dirname,'../build/test-results');fs.mkdirSync(output
    await card.click();assert.equal(await page.evaluate(()=>scrollY),position,'Process card click navigated the page');assert.equal(page.url(),route);
    await page.mouse.move(10,10);assert.equal(await card.evaluate(node=>getComputedStyle(node).backgroundColor),background,'Process card highlight did not clear');
   }
-  await page.locator('#sidebar a[href="#feature-guide"]').click();await page.locator('.feature-guide').waitFor();
-  await page.locator('#sidebar a[href="#overview"]').click();await page.locator('.overview-page').waitFor();
+  await page.locator('#sidebar a[href="#overview-concept-1"]').click();await page.locator('.concept-page').waitFor();
+  await page.locator('#sidebar a[href="#overview"]').click();await page.locator('.overview-page:not(.concept-page)').waitFor();
   await jump('reporting');await assertChapter('reporting');
   await page.locator('#sidebar a[href="#overview"]').click();
   assert.equal(await page.evaluate(()=>scrollY),0,'Repeated Overview link failed when its hash was already selected');

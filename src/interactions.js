@@ -1,48 +1,21 @@
-function refPage(group,id){
-  const known={gloss:'terms',fix:'issues',keys:'shortcuts'};group=known[group]?group:'gloss';
-  const tabs=Object.entries(known).map(([g,k])=>link('reference/'+g,ui(k),'seg'+(g===group?' on':''),g===group?'aria-current="page"':'')).join('');
-  const records=model[group].map(item=>{const k=group+'.'+item+'.';return `<details class="reference-item" id="ref-${item}" ${id===item?'open':''}><summary><span>${tx(k+'title')}</span>${icon('down',16)}</summary><p>${tx(k+'body')}</p></details>`;}).join('');
-  return crumb(ui('reference'))+heading(ui('guide'),ui('reference'),ui('referenceIntro'))+`<nav class="segments" aria-label="${ui('reference')}">${tabs}</nav><section class="ref-list">${records}</section>`;
-}
-function practice(){
-  return crumb(ui('practice'))+heading(ui('guide'),ui('practice'),ui('labIntro'))+launchPanel();
-}
 function routeView(focus=false){
-  disposeOverview();
-  disposeScopeVideo();
-  resetArtworkEffects();
-  resetStepEffects();
-  const [name='overview',id,item]=path();let page,nav=name;
-  if(name==='session'){page=practice();nav='practice';}
-  else if(name==='topic'&&model.topics[id]){page=topicPage(id);nav='feature-guide';}
-  else if(name==='role'&&model.roles[id]){page=rolePage(id);nav='roles';}
-  else if(name==='roles')page=rolesPage();
-  else if(name==='reference')page=refPage(id,item);
-  else if(name==='practice')page=practice(id);
-  else if(name==='feature-guide'||name==='map'){page=featureGuidePage();nav='feature-guide';}
-  else{page=overviewPage();nav='overview';}
-  byId('main').innerHTML=page;
-  setupScopeVideo();
-  setupOverview();
-  linkGlossaryTerms(byId('main'));
+  disposeOverviewConcept();
+  const nav='overview-concept-1';
+  if(location.hash!=='#'+nav)history.replaceState(null,'','#'+nav);
+  byId('main').innerHTML=overviewConceptPage();
+  setupOverviewConcept();
   for(const n of document.querySelectorAll('[data-nav]')){
     if(n.dataset.nav===nav)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');
   }
   document.title=byId('main').querySelector('h1').textContent+' · '+u('brand');
-  if(focus){window.scrollTo(0,0);byId('main').focus({preventScroll:true});if(name==='reference'&&item){const definition=byId('ref-'+item);definition?.scrollIntoView({block:'start'});definition?.querySelector('summary')?.focus({preventScroll:true});}}
+  if(focus){window.scrollTo(0,0);byId('main').focus({preventScroll:true});}
   lastRoute=location.hash;
 }
 function setupSearch(){
-  searchItems=[{title:overviewContent.title,category:u('guide'),icon:'overview',route:'overview',parts:[overviewContent.intro,...overviewContent.sections.flatMap(section=>[section.title,section.lead,...section.body]),...overviewContent.timeline.flatMap(item=>[item.date,item.title,item.body])]}];
-  function enter(pre,route,category,iconId){
-    const parts=[...copy].filter(([k])=>k.startsWith(pre+'.')&&k!==pre+'.title').map(([,v])=>v.text);
-    const title=msg(pre+'.title');
-    searchItems.push({title,category,icon:iconId,route,parts});
-  }
-  for(const [id,t] of Object.entries(model.topics))enter('t.'+id,'topic/'+id,u(t.group),t.icon);
-  for(const [id,r] of Object.entries(model.roles))enter('r.'+id,'role/'+id,u('roleGroup'),r.icon);
-  searchItems.push({title:u('practice'),category:u('guide'),icon:'lab',route:'practice',parts:[msg('lab.catch')]});
-  for(const [g,label] of [['gloss','terms'],['fix','issues'],['keys','shortcuts']])for(const id of model[g])enter(g+'.'+id,'reference/'+g+'/'+id,u(label),'book');
+  const concept=document.createElement('div');concept.innerHTML=overviewConceptPage();
+  const conceptParts=[...concept.querySelectorAll('h2,h3,p,li')].map(node=>node.textContent);
+  conceptParts.push(...c1ChapterContent.flatMap(chapter=>[chapter.title,chapter.lead,...chapter.body,...chapter.options.flatMap(option=>[option.label,option.title,option.body,...(option.frames||[]).flatMap(frame=>[frame.title,frame.body])]),...chapter.frames.flatMap(frame=>[frame.title,frame.body])]));
+  searchItems=[{title:'TSAAT Overview',category:'TSAAT v2.0',icon:'layers',route:'overview-concept-1',parts:conceptParts}];
 }
 function results(query){
   const terms=query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -65,12 +38,10 @@ function modal(kind){
     d.innerHTML=dialogHeader(ui('search'))+`<label class="search-field">${icon('search',20)}<input id="query" type="search" autocomplete="off" placeholder="${ui('searchhint')}" aria-label="${ui('search')}"></label><div class="search-results" id="search-results" aria-label="${ui('results')}"></div>`;
     results('');d.showModal();byId('query').focus();
   }else{
-    const [p,id]=path();
-    const key=p==='topic'&&model.topics[id]?'t.'+id+'.title':p==='role'&&model.roles[id]?'r.'+id+'.title':p==='practice'?'lab.title':p==='reference'?'ui.reference':p==='roles'?'ui.roles':p==='feature-guide'||p==='map'?'ui.map':'';
     const actions=[['download','download'],['upload','upload'],['save','download']];
-    const overviewHelp=(!p||p==='overview')?'<p class="dialog-lead">This workbook edits the Feature Guide, role pathways and reference text. The Overview story and films are maintained separately.</p>':'';
-    const rows=actions.map(([a,ico],i)=>`<div class="wb-row"><span class="number">${pad(i+1)}</span><div><h3>${ui('wb'+(i+1))}</h3><p>${ui('wb'+(i+1)+'d')}</p>${a==='save'?'<p>Keep the saved HTML file, overview MP4 films and walkthrough MP4 files together in the same folder so the videos can play.</p>':''}<button class="button secondary" data-action="${a}">${icon(ico,15)}${ui(a)}</button></div></div>`).join('');
-    d.innerHTML=dialogHeader(ui('workbook'))+`<p class="dialog-lead">${ui('workbookIntro')}</p>${overviewHelp}${key?`<div class="keyline"><span>${ui('referenceKey')}</span><code>${safe(key)}</code></div>`:''}${rows}<input type="file" id="workbook-picker" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><div id="book-status" class="book-status" role="status">${icon('workbook',16)}<span>${ui(sourceMode)}</span></div>`;
+    const descriptions=['Download the workbook to edit shared interface labels.','Load a workbook to preview changes to shared interface labels.','Save a standalone copy with both overview sections and your current interface wording.'];
+    const rows=actions.map(([a,ico],i)=>`<div class="wb-row"><span class="number">${pad(i+1)}</span><div><h3>${ui('wb'+(i+1))}</h3><p>${descriptions[i]}</p>${a==='save'?'<p>Keep the saved HTML file and the eight overview MP4 films together so the videos can play.</p>':''}<button class="button secondary" data-action="${a}">${icon(ico,15)}${ui(a)}</button></div></div>`).join('');
+    d.innerHTML=dialogHeader(ui('workbook'))+`<p class="dialog-lead">The workbook updates shared interface wording. Concept 1 content is maintained separately.</p>${rows}<input type="file" id="workbook-picker" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><div id="book-status" class="book-status" role="status">${icon('workbook',16)}<span>${ui(sourceMode)}</span></div>`;
     d.showModal();
   }
 }
@@ -98,10 +69,9 @@ document.addEventListener('click',e=>{
   if(el.tagName==='DIALOG'){if(e.target!==el)return;const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();return;}
   if(el.hasAttribute('data-result')){closeDialog();if(el.hash===location.hash)routeView(true);}
   if(el.tagName==='A'&&el.hash&&!el.dataset.action)setMenu(false);
-  if(el.tagName==='A'&&el.hash==='#overview'&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&document.querySelector('.overview-page')){
-    e.preventDefault();overviewRuntime?.showIntroTab('what',{resetScroll:true});window.scrollTo({top:0,behavior:'instant'});byId('main').querySelector('h1')?.focus({preventScroll:true});return;
+  if(el.tagName==='A'&&el.hash==='#overview-concept-1'&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&document.querySelector('.concept-page')){
+    e.preventDefault();c1Runtime?.showIntroTab('what',{resetScroll:true});window.scrollTo({top:0,behavior:'instant'});byId('main').querySelector('h1')?.focus({preventScroll:true});return;
   }
-  if(el.dataset.example!==undefined){exampleChoice=Number(el.dataset.example);el.closest('.example-panel').outerHTML=workedExample(path()[1]);linkGlossaryTerms(byId('main'));document.querySelector('[data-example="'+exampleChoice+'"]').focus({preventScroll:true});return;}
   switch(el.dataset.action){
     case 'menu':setMenu(!document.body.classList.contains('menu-open'));break;
     case 'search':modal('search');break;
@@ -126,7 +96,7 @@ document.addEventListener('keydown',e=>{
   }
   if(e.key==='Enter'&&e.target.id==='query'){const first=byId('search-results').querySelector('a');if(first){e.preventDefault();first.click();}}
 });
-window.addEventListener('hashchange',()=>{if(lastRoute!==location.hash){exampleChoice=0;setMenu(false);routeView(true);}});
+window.addEventListener('hashchange',()=>{if(lastRoute!==location.hash){setMenu(false);routeView(true);}});
 window.matchMedia('(min-width: 901px)').addEventListener('change',e=>{if(e.matches&&copy.size)setMenu(false);});
 async function start(){
   const embedded=await readBook(base64ToBytes(defaults));originalGuideText=embedded;applyContent(embedded,defaults,'embed');byId('boot').hidden=true;
