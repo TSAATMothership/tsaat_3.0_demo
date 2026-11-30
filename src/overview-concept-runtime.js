@@ -249,6 +249,7 @@ function setupOverviewConcept() {
     if(button.hasAttribute('data-ov-jump')){jumpToChapter(button.dataset.ovJump);return;}
     if(button.hasAttribute('data-ov-prev')||button.hasAttribute('data-ov-next')){updateScroll();const index=sections.findIndex(section=>section.dataset.ovSection===root.dataset.activeChapter),next=sections[index+(button.hasAttribute('data-ov-prev')?-1:1)];if(next)jumpToChapter(next.dataset.ovSection);return;}
     if(button.hasAttribute('data-ov-motion')){c1MotionPaused=!c1MotionPaused;updateMotion();return;}
+    if(button.classList.contains('c1-question-button')){root.querySelector('#c1-questions').showModal();return;}
     if(button.hasAttribute('data-ov-expand')){openDiagram(button.dataset.ovExpand,button);return;}
     if(button.hasAttribute('data-ov-close-diagram')){closeDiagram();return;}
     if(button.hasAttribute('data-ov-zoom')){const action=button.dataset.ovZoom;if(action==='fit')fitDiagram();else setDiagramZoom(r.diagramZoom+(action==='in'?.25:-.25));return;}

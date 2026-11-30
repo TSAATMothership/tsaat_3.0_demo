@@ -159,3 +159,41 @@
   .c1-terrain-kicker-row .ov-kicker { min-width:0; white-space:normal; }
   .c1-terrain-kicker-row .ov-film-button { gap:4px; }
 }
+
+#ov-governance .c1-moments { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#ov-governance .c1-graphic { height:clamp(240px,34vw,410px); }
+@media (prefers-reduced-motion:no-preference) {
+  [data-c1-story="governance"][data-playback="playing"] .gov-pulse { animation:gov-flow 1.6s linear infinite; }
+}
+@keyframes gov-flow { to { stroke-dashoffset:-1; } }
+@media(max-width:550px){#ov-governance .c1-moments{grid-template-columns:1fr}}
+
+#ov-investigate .ov-diagram-tools { flex-wrap:wrap; gap:6px; }
+#ov-investigate .ov-diagram-tools > span:first-child { margin-right:auto; }
+.concept-page .ov-diagram-tools > button { margin:3px; }
+#c1-questions { background:#102633; color:#e1f1f2; border:1px solid #527582; border-radius:12px; padding:0; width:min(620px,94vw); max-height:85vh; }
+#c1-questions::backdrop { background:#041019cc; }
+#c1-questions header { position:sticky; top:0; display:flex; justify-content:space-between; align-items:center; padding:16px 20px; background:#16323f; }
+#c1-questions h2 { font-size:21px; margin:0; }
+#c1-questions button { color:inherit; border:1px solid #719395; border-radius:5px; padding:6px 12px; }
+.c1-question-list { padding:0 20px 16px; }
+.c1-question-list h3 { margin:18px 0 8px; color:#93deca; }
+.c1-question-list ol { margin:0; padding:0; }
+.c1-question-list li { display:flex; gap:14px; padding:8px 0; border-top:1px solid #34515b; }
+.c1-question-list li b { color:#a2c6cc; }
+
+#ov-governance > .ov-copy .ov-lead { container-type:inline-size; max-width:none; white-space:nowrap; }
+#ov-governance .ov-lead > span { font-size:min(1em,4.45cqw); }
+
+@media screen {
+  .concept-page [data-ov-frame],
+  .concept-page .ov-introduction[data-ov-frame],
+  .concept-page .ov-introduction > .ov-section {
+    height:auto;
+    min-height:0;
+    max-height:none;
+    overflow:visible;
+    scrollbar-gutter:auto;
+  }
+  .concept-page .ov-introduction > .ov-section { flex:none; }
+}

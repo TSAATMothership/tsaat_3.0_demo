@@ -123,9 +123,9 @@ function shell(){
   byId('app').innerHTML=`<a class="skip" href="#main">${ui('skip')}</a>
   <header class="topbar"><div class="brandblock"><button class="hamb" data-action="menu" aria-expanded="false" aria-controls="sidebar" aria-label="${ui('menu')}">${icon('menu')}</button>${link('overview',coverImage('logo')+`<span><strong>${ui('brand')}</strong><small>${ui('brandSub')}${/v2\.0$/i.test(u('brandSub').trim())?'':' v2.0'}</small></span>`,'brand')}</div>
   <div class="header-tools"><button class="search-trigger" data-action="search" aria-label="${ui('search')}">${icon('search',16)}<span>${ui('search')}</span><kbd aria-hidden="true">/</kbd></button></div></header>
-  <div class="layout"><aside id="sidebar"><nav aria-label="${ui('guideNav')}"><div class="nav-caption">${ui('guideNav')}</div>
+  <div class="layout"><aside id="sidebar"><nav aria-labelledby="sidebar-nav-title"><div class="nav-caption" id="sidebar-nav-title">Navigation</div>
   ${activeLink('overview-concept-1','overview-concept-1','layers','TSAAT Overview')}</nav>
-  <a class="sidebottom" href="#dialog" data-action="workbook" aria-label="${ui('handbook')} - ${ui('workbook')}" title="${ui('workbook')}" aria-haspopup="dialog" aria-controls="dialog">${icon('book',18)}<strong>${ui('handbook')}</strong></a></aside><button class="shade" data-action="menu" aria-label="${ui('menuClose')}"></button>
+  </aside><button class="shade" data-action="menu" aria-label="${ui('menuClose')}"></button>
   <main id="main" tabindex="-1"></main></div><dialog id="dialog"></dialog>`;
 }
 function crumb(label,parent=''){return `<nav class="breadcrumb" aria-label="${ui('guideNav')}">${link('overview',icon('book',15)+' '+ui('guide'))}${icon('chev',12)}${parent?parent+icon('chev',12):''}<span>${label}</span></nav>`;}

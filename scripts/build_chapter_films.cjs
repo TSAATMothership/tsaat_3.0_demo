@@ -1,4 +1,4 @@
-﻿const fs = require('node:fs');
+const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const {execFileSync} = require('node:child_process');
@@ -19,6 +19,7 @@ async function build() {
   try {
     const page = await browser.newPage({viewport:{width:1280,height:720}});
     for (const section of sections) {
+      if (process.argv.length > 2 && !process.argv.slice(2).includes(section.id)) continue;
       const inputs = [];
       for (const [index,scene] of section.scenes.entries()) {
         const story = section.id==='investigate'?'noncompliance':section.id;

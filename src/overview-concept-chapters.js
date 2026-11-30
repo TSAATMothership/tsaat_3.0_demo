@@ -38,6 +38,17 @@ function c1ComplianceFrames(option) {
 
 const c1ChapterContent = [
   {
+    id:'governance', title:'TSAAT Governance Process', number:'06', kicker:'Governance',
+    lead:'Follow discovery evidence through to remediation.',
+    body:['The model connects DCT discovery and modelling with compliance assessment and daily reporting.'],
+    options:[],
+    frames:[
+      {title:'DCT Discovery & Modelling',body:'Discover DCT networks and identify ICT systems in DIIS. Align each system model with APM. Enforce discovery tool coverage and feed coverage checks back into system discovery.'},
+      {title:'Compliance Measures Calculated',body:'Map controls and measures to CMDB asset types. Collect evidence from the discovery tools that serve as systems of record, then assess the measures across all CMDB asset types.'},
+      {title:'Findings Reported',body:'Record findings every 24 hours and roll them up by network and ICT system. Initiate remediation workloads to reduce the threat surface area of the DCT.'}
+    ]
+  },
+  {
     id:'noncompliance', title:'TSAAT\'s objective is to help reduce the threat surface area of critical ICT Systems', number:'04', kicker:'Identify the condition and its evidence',
     lead:'See what needs attention, and act on it.',
     body:['TSAAT helps identify non-compliance across cyber security, ICT system records, software and discovery coverage. Each example connects a condition to the evidence needed to investigate it.','Explore security vulnerabilities on servers, ATO or DIIS status, operating system versions and support, and discovery tools that are not deployed and configured.'],
@@ -277,12 +288,31 @@ function c1ProcessArt(frame=0) {
     `TSAAT Process: Discovery, Evidence, Modelling, Compliance, Remediation. Stage ${frame+1} of ${process.frames.length}: ${current.title}. ${current.body} ${frame?process.frames.slice(0,frame).map(stage=>stage.title).join(', ')+' shown as completed.':''}`,frame).replace('c1-story-diagram','c1-story-diagram c1-process-diagram');
 }
 
+function c1GovernanceArt(frame) {
+  const phases=[
+    {x:55,color:'#65d7ee',title:'DCT Discovery & Modelling',rows:[[100,'DCT networks','discovered'],[193,'ICT system identified','in DIIS and discovered'],[286,'ICT system modelling','and APM alignment'],[379,'Cyber discovery tool','coverage enforced']]},
+    {x:380,color:'#8cb9ff',title:'Compliance Measures Calculated',rows:[[100,'Controls and measures mapped','to CMDB asset types'],[239,'Evidence collected from','system of record discovery tools'],[379,'Measures assessed across','all CMDB asset types']]},
+    {x:705,color:'#88e3ad',title:'Findings Reported',rows:[[100,'Findings recorded','every 24 hours'],[239,'Findings rolled up by','network and ICT system'],[379,'Remediation workloads initiated','to reduce the DCT threat surface']]}
+  ];
+  const route=(d,phase)=>`<path d="${d}" fill="none" stroke="${phases[phase].color}" stroke-width="2.5" marker-end="url(#gov-arrow)"/>${phase===frame?`<path class="gov-pulse" d="${d}" pathLength="1" fill="none" stroke="white" stroke-width="3" stroke-dasharray=".16 .84"/>`:''}`;
+  let art='<defs><marker id="gov-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#aed6dc"/></marker></defs>';
+  phases.forEach(({x,color,title,rows},phase)=>{
+    art+=c1ArtBox(x,25,245,52,color,phase===frame?'#244557':'#142c37')+c1ArtText(x+122,58,title,{size:15,color,weight:600,anchor:'middle'});
+    rows.forEach(([y,...lines],index)=>{
+      if(index)art+=route(`M${x+122} ${rows[index-1][0]+70}V${y}`,phase);
+      art+=c1ArtBox(x,y,245,70,phase===frame?color:'#40606a','#152e39')+c1ArtText(x+122,y+30,lines,{size:16,line:21,anchor:'middle'});
+    });
+  });
+  art+=route('M55 414H25V228H55',0)+route('M300 321H340V135H380',1)+route('M625 414H665V135H705',2);
+  return c1ArtSvg(art,phases[frame].title+'. '+c1ChapterContent.find(c=>c.id==='governance').frames[frame].body,frame);
+}
+
 function c1ChapterArt(id,frame=0,option=0) {
   const chapter=c1ChapterContent.find(chapter=>chapter.id===id),frameCount=chapter?.frames.length||3;
   frame=Math.max(0,Math.min(frameCount-1,Math.floor(Number(frame)||0)));
   const optionCount=Math.max(1,chapter?.options.length||0);
   option=Math.max(0,Math.min(optionCount-1,Math.floor(Number(option)||0)));
-  const render={process:c1ProcessArt,discovery:c1DiscoveryArt,modelling:c1ModellingArt,evidence:c1EvidenceArt,compliance:c1ComplianceArt,remediation:c1RemediationArt,noncompliance:c1NoncomplianceArt};
+  const render={governance:c1GovernanceArt,process:c1ProcessArt,discovery:c1DiscoveryArt,modelling:c1ModellingArt,evidence:c1EvidenceArt,compliance:c1ComplianceArt,remediation:c1RemediationArt,noncompliance:c1NoncomplianceArt};
   return (render[id]||c1NoncomplianceArt)(frame,option);
 }
 
