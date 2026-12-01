@@ -8,7 +8,8 @@ const required=JSON.parse(byId('required').textContent);
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const defaults=byId('workbook').textContent.trim();
 let originalGuideText;
-let book=defaults, copy=new Map(), sourceMode='embed', lastRoute='', searchItems=[], opener=null, workbookBusy=false;
+let sidebarUrls;
+let book=defaults, copy=new Map(), sourceMode='embed', lastRoute='', opener=null, workbookBusy=false;
 const u=k=>msg('ui.'+k);
 function msg(k){if(!copy.has(k))throw new Error('Missing text key '+k);return copy.get(k).text;}
 const tx=k=>safe(msg(k));
@@ -88,7 +89,6 @@ const glyph={
  map:'<path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/>',
  book:'<path d="M3 4.5q5-2 9 1.3 4-3.3 9-1.3v14q-5-1.5-9 1.8-4-3.3-9-1.8zM12 6v14"/>',
  workbook:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16m-10-6v12"/>',
- search:'<circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.7 4.7"/>',
  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',ne:'<path d="M6 18 18 6M7 6h11v11"/>',chev:'<path d="m9 5 7 7-7 7"/>',
  down:'<path d="m6 9 6 6 6-6"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',close:'<path d="m5 5 14 14M19 5 5 19"/>',
  briefcase:'<rect x="3" y="7" width="18" height="14" rx="2.3"/><path d="M8.5 7V5.2A2 2 0 0 1 10.5 3h3a2 2 0 0 1 2 2.2V7M3 12.2q9 5 18 0m-10 1v3h2v-3"/>',
@@ -106,6 +106,7 @@ const glyph={
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18"/>',
  lab:'<path d="M9 3h6m-5 0v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/>',
  pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ disabled:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
  check:'<path d="m4 12 5 5L20 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>',
  flag:'<path d="M5 22V3c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',chain:'<path d="m10 14 4-4m-7 2-2 2a3.5 3.5 0 0 0 5 5l3-3m-2-8 3-3a3.5 3.5 0 0 1 5 5l-2 2"/>',
 };
@@ -118,15 +119,55 @@ function eyebrow(label){return `<p class="eyebrow"><span></span>${label}</p>`;}
 const pad=n=>String(n).padStart(2,'0');
 function path(){return location.hash.slice(1).split('/').filter(Boolean);}
 function activeLink(id,route,ico,label){return link(route,icon(ico,18)+`<span>${label}</span>`,'nav-item','data-nav="'+id+'"');}
+function configuredLink(key, label, symbol){
+  return `<a class="nav-item" data-sidebar-link="${key}" role="link" aria-disabled="true">${icon(symbol,18)}<span>${label}</span><span class="nav-disabled-icon">${icon('disabled',16)}</span></a>`;
+}
+function applySidebarUrls(){
+  for(const link of document.querySelectorAll('[data-sidebar-link]')){
+    const value=sidebarUrls?.[link.dataset.sidebarLink];
+    if(typeof value!=='string'||!value.trim())continue;
+    let url;
+    try{url=new URL(value,location.href);}catch{continue;}
+    if(!['http:','https:','file:'].includes(url.protocol))continue;
+    link.href=url.href;
+    link.target='_blank';
+    link.rel='noopener';
+    link.removeAttribute('aria-disabled');
+  }
+}
+function loadSidebarUrls(){
+  const script=document.createElement('script');
+  const url=new URL('TSAAT-Nav-Config.js',location.href);
+  // Use a classic script so the offline guide can load it directly from disk.
+  if(url.protocol!=='file:')url.searchParams.set('load',Date.now());
+  script.src=url.href;
+  script.onload=()=>{
+    sidebarUrls=window.TSAAT_NAV_CONFIG;
+    applySidebarUrls();
+    script.remove();
+  };
+  script.onerror=()=>script.remove();
+  document.head.append(script);
+}
 function shell(){
   document.title=u('browserTitle');
   byId('app').innerHTML=`<a class="skip" href="#main">${ui('skip')}</a>
-  <header class="topbar"><div class="brandblock"><button class="hamb" data-action="menu" aria-expanded="false" aria-controls="sidebar" aria-label="${ui('menu')}">${icon('menu')}</button>${link('overview',coverImage('logo')+`<span><strong>${ui('brand')}</strong><small>${ui('brandSub')}${/v2\.0$/i.test(u('brandSub').trim())?'':' v2.0'}</small></span>`,'brand')}</div>
-  <div class="header-tools"><button class="search-trigger" data-action="search" aria-label="${ui('search')}">${icon('search',16)}<span>${ui('search')}</span><kbd aria-hidden="true">/</kbd></button></div></header>
+  <header class="topbar"><div class="brandblock"><button class="hamb" data-action="menu" aria-expanded="false" aria-controls="sidebar" aria-label="${ui('menu')}">${icon('menu')}</button>${link('overview',coverImage('logo')+`<span><strong>${ui('brand')}</strong><small>${ui('brandSub')}${/v2\.0$/i.test(u('brandSub').trim())?'':' v2.0'}</small></span>`,'brand')}</div></header>
   <div class="layout"><aside id="sidebar"><nav aria-labelledby="sidebar-nav-title"><div class="nav-caption" id="sidebar-nav-title">Navigation</div>
-  ${activeLink('overview-concept-1','overview-concept-1','layers','TSAAT Overview')}</nav>
+  ${activeLink('overview-concept-1','overview-concept-1','layers','TSAAT Overview')}
+  <div class="nav-group" role="group" aria-labelledby="sidebar-links-title">
+    <div class="nav-caption" id="sidebar-links-title">Links</div>
+    ${configuredLink('openTsaatReport','Open TSAAT Report','ne')}
+  </div>
+  <div class="nav-group" role="group" aria-labelledby="sidebar-documentation-title">
+    <div class="nav-caption" id="sidebar-documentation-title">Documentation</div>
+    ${configuredLink('configurationManagement','Configuration Management','book')}
+    ${configuredLink('tsaatUserGuide','TSAAT User Guide','book')}
+    ${configuredLink('ictSystemModelling','ICT System Modelling','book')}
+  </div></nav>
   </aside><button class="shade" data-action="menu" aria-label="${ui('menuClose')}"></button>
   <main id="main" tabindex="-1"></main></div><dialog id="dialog"></dialog>`;
+  applySidebarUrls();
 }
 function crumb(label,parent=''){return `<nav class="breadcrumb" aria-label="${ui('guideNav')}">${link('overview',icon('book',15)+' '+ui('guide'))}${icon('chev',12)}${parent?parent+icon('chev',12):''}<span>${label}</span></nav>`;}
 function heading(k,title,desc){return `<header class="pagehead">${eyebrow(k)}<h1>${title}</h1><p>${desc}</p></header>`;}

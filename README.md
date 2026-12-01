@@ -52,6 +52,8 @@ Set `PLAYWRIGHT_CHANNEL=msedge` to use Edge. `npm run test:overview` checks the 
 
 ## Offline distribution and saved copies
 
+The sidebar reads `guide/TSAAT-Nav-Config.js` when the guide opens or reloads. Replace a `null` with a quoted HTTP or HTTPS URL, a file URL, or a path relative to the guide HTML. Keep the config beside the HTML when sharing configured links. Entries set to `null` are disabled, and all four are disabled if the config file is missing.
+
 Share `guide/TSAAT-User-Guide.html` with the eight `overview-*.mp4` files from the same directory. The HTML embeds the logo, diagrams, captions, posters, scripts, styles and workbook. Videos play only when requested and must remain beside the HTML. Concept 1 needs no companion media.
 
 The sidebar's **How to use TSAAT** link opens the workbook dialog. The workbook can update shared interface wording; both Overview narratives are maintained in source. **Save updated guide** downloads a standalone copy retaining both sections. Keep the eight Overview videos alongside that copy.
@@ -64,7 +66,7 @@ When served over HTTP, a sibling `TSAAT-Guide-Text.xlsx` loads updated interface
 | --- | --- |
 | `guide/TSAAT-User-Guide.html` | Generated offline guide |
 | `guide/TSAAT-Guide-Text.xlsx` | Interface wording and retained legacy text |
-| `src/site.js`, `src/interactions.js` | Shared shell, navigation, search and saved copies |
+| `src/site.js`, `src/interactions.js` | Shared shell, navigation and saved copies |
 | `src/overview-content.json` | Existing Overview narrative and unchanged history |
 | `src/overview*.js`, `src/overview*.css` | Overview and Concept 1 presentation and interactions |
 | `src/template.html` | Standalone HTML template |
