@@ -75,6 +75,8 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     const criticalTile = highlights + " a.tone-critical";
     assert.equal(await page.$eval(criticalTile + " > div > span", node => node.textContent), "Critical findings");
     assert.equal(await page.$eval(criticalTile, node => getComputedStyle(node).borderTopColor), "rgb(239, 68, 68)");
+    assert.equal(await page.$eval(criticalTile, node => getComputedStyle(node).borderLeftColor),
+      await page.$eval(highlights + " a.tone-amber", node => getComputedStyle(node).borderLeftColor));
     const severityCount = await page.$eval(".measures-severity-bars a[href*='severity=Critical+Exposure'] strong", node => node.textContent);
     assert.equal(await page.$eval(criticalTile + " > strong", node => node.textContent), severityCount);
     const criticalLink = new URL(critical), severeLink = new URL(severe), ageingLink = new URL(ageing), gapsLink = new URL(gaps);

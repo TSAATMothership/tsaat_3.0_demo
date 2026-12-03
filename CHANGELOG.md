@@ -4,7 +4,8 @@
 
 - Group the Network Risk Profile tiles in a Quick Drill Throughs panel.
 - Link the risk highlight tiles to filtered Findings Register and Discovery Compliance views.
-- Show open critical findings in a red-bordered tile on Network Risk Profile.
+- Match the Critical findings tile to the other Quick Drill Throughs tiles with a red top accent.
+- Show open critical findings in a dedicated tile on Network Risk Profile.
 - Remove the Network Explorer tab and link Network Risk Profile highlights to their supporting views.
 - Refresh the expanded findings chart with an opaque plot, readable date labels and a fixed daily count readout.
 - Swap the findings trend and severity panels on the risk profiles.
