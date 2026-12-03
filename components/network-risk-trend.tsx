@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import { PersonaPopupButton } from "@/components/persona-popup-button";
 import { usePersonaAccess } from "@/components/persona-provider";
 import { RiskDialog } from "@/components/risk-dialog";
@@ -9,7 +9,10 @@ import type { RiskProfileModel } from "@/lib/risk-profile";
 
 type TrendPoints = RiskProfileModel["trend"]["points"];
 
-function TrendChart({ points, snapshotDate }: { points: TrendPoints; snapshotDate: string }) {
+const fullDate = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const shortDate = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
+
+function TrendChart({ points, snapshotDate, expanded = false }: { points: TrendPoints; snapshotDate: string; expanded?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [cursor, setCursor] = useState<number | null>(null);
 
@@ -31,20 +34,24 @@ function TrendChart({ points, snapshotDate }: { points: TrendPoints; snapshotDat
       const scale = Math.ceil(maximum / step) * step;
       const x = (index: number) => left + (right - left) * index / Math.max(1, points.length - 1);
       const y = (value: number) => bottom - (bottom - top) * value / scale;
-      paint.font = "11px system-ui";
+      paint.font = expanded ? "12px system-ui" : "11px system-ui";
       paint.fillStyle = "#a8c4d6";
-      paint.strokeStyle = "#355063";
+      paint.strokeStyle = expanded ? "#254251" : "#355063";
+      paint.textAlign = expanded ? "right" : "left";
       for (let value = 0; value <= scale; value += step) {
-        paint.fillText(String(value), 3, y(value) + 4);
+        paint.fillText(String(value), expanded ? left - 8 : 3, y(value) + 4);
         paint.beginPath();
         paint.moveTo(left, y(value));
         paint.lineTo(right, y(value));
         paint.stroke();
       }
       const last = points.length - 1;
-      for (const index of [...new Set([0, Math.round(last / 2), last])]) {
+      const intervals = expanded && width >= 600 ? 4 : 2;
+      const ticks = new Set(Array.from({ length: intervals + 1 }, (_, index) => Math.round(index * last / intervals)));
+      for (const index of ticks) {
         paint.textAlign = index === 0 ? "left" : index === last ? "right" : "center";
-        paint.fillText(points[index].date.slice(5), x(index), height - 6);
+        const date = points[index].date;
+        paint.fillText(expanded ? shortDate.format(new Date(date)) : date.slice(5), x(index), height - 6);
       }
       const series = [["high", "High Risk"], ["critical", "Critical Exposure"]] as const;
       for (const [key, name] of series) {
@@ -72,7 +79,8 @@ function TrendChart({ points, snapshotDate }: { points: TrendPoints; snapshotDat
       if (cursor !== null) {
         paint.beginPath();
         paint.lineWidth = 1;
-        paint.strokeStyle = "#d5eaf5";
+        paint.strokeStyle = expanded ? "#9bb9ca" : "#d5eaf5";
+        if (expanded) paint.setLineDash([4, 4]);
         paint.moveTo(x(cursor), top);
         paint.lineTo(x(cursor), bottom);
         paint.stroke();
@@ -82,21 +90,29 @@ function TrendChart({ points, snapshotDate }: { points: TrendPoints; snapshotDat
     observer.observe(canvas);
     draw();
     return () => observer.disconnect();
-  }, [points, cursor]);
+  }, [points, cursor, expanded]);
 
-  if (!points.length) return <p className="discovery-overview-note">No dated evidence for the selected snapshot.</p>;
-  const selectedIndex = cursor ?? points.length - 1;
-  const point = points[selectedIndex];
+  if (!points.length) return <p className="discovery-overview-note risk-trend-empty">No dated evidence for the selected snapshot.</p>;
+  const point = points[cursor ?? points.length - 1];
+  const hasEvidence = point.date <= snapshotDate;
+  function inspectPoint(event: PointerEvent<HTMLCanvasElement>) {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const position = Math.max(0, Math.min(1, (event.clientX - bounds.left - 38) / Math.max(1, bounds.width - 52)));
+    setCursor(Math.round(position * (points.length - 1)));
+  }
   return <div className="network-risk-trend-chart">
     <canvas className="network-risk-trend" ref={canvasRef} role="img"
       aria-label={"Daily open critical and high findings from " + points[0].date + " to " + points.at(-1)?.date}
-      onPointerMove={event => {
-        const bounds = event.currentTarget.getBoundingClientRect();
-        const position = Math.max(0, Math.min(1, (event.clientX - bounds.left - 38) / Math.max(1, bounds.width - 52)));
-        setCursor(Math.round(position * (points.length - 1)));
-      }} />
-    {cursor !== null && <p className="discovery-overview-note">
-      {point.date} ? {point.date > snapshotDate ? "No snapshot evidence" : `${point.critical} critical ? ${point.high} high`}
+      onPointerMove={inspectPoint} onPointerDown={expanded ? inspectPoint : undefined}
+      onPointerLeave={expanded ? event => { if (event.pointerType === "mouse") setCursor(null); } : undefined} />
+    {expanded ? <div className="risk-trend-readout">
+      <time dateTime={point.date}>{fullDate.format(new Date(point.date))}</time>
+      {hasEvidence ? <div className="risk-trend-counts">
+        <span><strong>{point.critical}</strong> critical</span>
+        <span><strong>{point.high}</strong> high</span>
+      </div> : <span>No snapshot evidence</span>}
+    </div> : cursor !== null && <p className="discovery-overview-note">
+      {point.date} · {hasEvidence ? `${point.critical} critical · ${point.high} high` : "No snapshot evidence"}
     </p>}
   </div>;
 }
@@ -118,6 +134,8 @@ export function NetworkRiskTrend({ model, active, selectedDataDate }: { model: R
       return series.get(date) ?? { date, critical: 0, high: 0 };
     });
   }, [days, model.snapshotDate, model.trend.points, selectedDataDate]);
+  const startDate = points[0]?.date;
+  const endDate = points.at(-1)?.date;
   const period = <select className="report-sort" aria-label="Risk trend period" value={days} onChange={event => setDays(Number(event.target.value))}>
     <option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={365}>Last 12 months</option>
   </select>;
@@ -132,17 +150,33 @@ export function NetworkRiskTrend({ model, active, selectedDataDate }: { model: R
           aria-expanded={expanded && active} onClick={() => setExpanded(true)}>Expand chart ↗</PersonaPopupButton>
       </div>
     </header>
-    <p className="discovery-overview-note">Through {points.at(-1)?.date}. Findings evidence through {model.snapshotDate}.</p>
+    <p className="discovery-overview-note">Through {endDate}. Findings evidence through {model.snapshotDate}.</p>
     {legend}
     {active && <TrendChart points={points} snapshotDate={model.snapshotDate} key={selectedDataDate + days} />}
     {model.trend.undated > 0 && <p className="discovery-overview-note">{model.trend.undated} findings with missing or invalid dates are excluded.</p>}
     {expanded && active && canOpenPopup("risk-trend") && <RiskDialog className="risk-trend-dialog panel" labelledBy={dialogTitleId} onClose={() => setExpanded(false)}>
-      <header><h2 id={dialogTitleId}>Critical &amp; high findings over time</h2>
-        <button type="button" autoFocus className="endpoint-export" onClick={() => setExpanded(false)}>Close</button>
+      <header className="risk-trend-dialog-header">
+        <div>
+          <h2 id={dialogTitleId}>Critical &amp; high findings over time</h2>
+          {startDate && endDate && <p className="risk-trend-range">
+            <time dateTime={startDate}>
+              {(startDate.slice(0, 4) === endDate.slice(0, 4) ? shortDate : fullDate).format(new Date(startDate))}
+            </time>
+            {" – "}
+            <time dateTime={endDate}>{fullDate.format(new Date(endDate))}</time>
+          </p>}
+        </div>
+        <button type="button" autoFocus className="risk-trend-close" aria-label="Close chart" onClick={() => setExpanded(false)}>
+          <span aria-hidden="true">&#215;</span>
+        </button>
       </header>
-      <p className="discovery-overview-note">Snapshot {model.snapshotDate}</p>
-      <div className="network-risk-trend-actions">{period}{legend}</div>
-      <TrendChart points={points} snapshotDate={model.snapshotDate} key={selectedDataDate + days} />
+      <div className="risk-trend-surface">
+        <div className="risk-trend-toolbar">{legend}{period}</div>
+        <TrendChart points={points} snapshotDate={model.snapshotDate} expanded key={selectedDataDate + days} />
+      </div>
+      {endDate && endDate > model.snapshotDate && <p className="risk-trend-evidence">
+        Findings evidence through <time dateTime={model.snapshotDate}>{fullDate.format(new Date(model.snapshotDate))}</time>.
+      </p>}
     </RiskDialog>}
   </section>;
 }

@@ -4,6 +4,7 @@ import { usePersonaAccess } from "@/components/persona-provider";
 import { DocumentDownloadButton } from "@/components/document-download-button";
 
 import Link from "@/components/persona-link";
+import { PersonaPopupButton } from "@/components/persona-popup-button";
 import { WorkspaceTabs } from "@/components/workspace-tabs";
 import { useMemo, useState, type ReactNode } from "react";
 import { ComplianceHeatmap } from "@/components/compliance-heatmap";
@@ -11,13 +12,15 @@ import { FindingsDataTable } from "@/components/findings-data-table";
 import { FindingsDurationPanel, severityBarColors } from "@/components/findings-duration-panel";
 import { NetworkRiskTrend } from "@/components/network-risk-trend";
 import { RiskEntityDetailsPanel } from "@/components/risk-entity-details-panel";
-import { riskAssessmentHref } from "@/lib/risk-assessment-links";
+import { riskAssessmentHref, riskDiscoveryCoverageHref } from "@/lib/risk-assessment-links";
 import type { EndpointAssessmentFilter } from "@/lib/endpoint-explorer";
-import { riskProfileHref, type RiskProfileModel, type RiskProfileRow, type RiskProfileKind } from "@/lib/risk-profile";
+import { riskProfileHref, type RiskProfileModel, type RiskProfileRow } from "@/lib/risk-profile";
 import type { ExplorerColumn } from "@/lib/explorer-table";
 import type { Filters } from "@/lib/types";
 
 const number = (value: number) => value.toLocaleString("en-AU");
+const criticalSeverity = "Critical Exposure";
+const highSeverity = "High Risk";
 const score = (value: number | null) => value === null ? "No assessments" : `${value}%`;
 type Review = "all" | "severe" | "ageing" | "discovery" | "unassessed";
 type RiskProfileTab = "profile" | "explorer" | "heatmap";
@@ -86,8 +89,8 @@ function CoverageDoughnut({ label, counts, note, assessmentHref }: {
   </section>;
 }
 
-const profileColumns = (kind: RiskProfileKind): ExplorerColumn<RiskProfileRow>[] => [
-  { key: kind, label: kind === "system" ? "ICT System" : "Network", value: row => row.name },
+const systemColumns: ExplorerColumn<RiskProfileRow>[] = [
+  { key: "system", label: "ICT System", value: row => row.name },
   { key: "status", label: "Posture", value: row => row.status },
   { key: "cis", label: "CIs", value: row => row.ciCount },
   { key: "spi", label: "SPI compliance", value: row => score(row.spi.percent) },
@@ -95,9 +98,9 @@ const profileColumns = (kind: RiskProfileKind): ExplorerColumn<RiskProfileRow>[]
   { key: "findings", label: "Open findings", value: row => row.openFindings, range: { value: row => row.openFindings, unit: "findings", min: 0, step: 1, sortable: true } },
   { key: "severe", label: "Critical / High", value: row => `${row.critical} / ${row.high}` },
   { key: "ageing", label: "Over 90 days", value: row => row.overdue, range: { value: row => row.overdue, unit: "findings", min: 0, step: 1, sortable: true } },
-  ...(kind === "system" ? [{ key: "ato", label: "ATO", value: (row: RiskProfileRow) => row.atoNumber || "Not provided" },
-    { key: "diis", label: "DIIS", value: (row: RiskProfileRow) => row.diisId || "Not provided" },
-    { key: "appId", label: "APP-ID", value: (row: RiskProfileRow) => row.appId || "Not provided" }] : []),
+  { key: "ato", label: "ATO", value: row => row.atoNumber || "Not provided" },
+  { key: "diis", label: "DIIS", value: row => row.diisId || "Not provided" },
+  { key: "appId", label: "APP-ID", value: row => row.appId || "Not provided" },
   { key: "modelled", label: "Modelled", value: row => row.modellingStatus ? "Yes" : "No" }
 ];
 
@@ -107,21 +110,25 @@ export function RiskProfile({ model, filters, selectedDataDate, initialNetworkId
   const entities = isSystem ? "ICT systems" : "networks";
   const entityCountLabel = model.entityCount === 1 ? (isSystem ? "ICT system" : "network") : entities;
   const otherEntityCount = isSystem ? model.networkCount : model.systemCount;
+  const criticalFindings = model.severities.find(severity => severity.key === criticalSeverity)?.count ?? 0;
   const title = `${entityLabel} Risk Profile`;
   const explorerTitle = `${entityLabel} Explorer`;
   const idPrefix = isSystem ? "ict-system-risk" : "network-risk";
-  const tabs = [{ id: "profile", label: title }, { id: "explorer", label: explorerTitle }, { id: "heatmap", label: "Compliance Heatmap" }] as const;
-  const columns = useMemo(() => profileColumns(model.kind), [model.kind]);
+  const tabs = [
+    { id: "profile", label: title },
+    ...(isSystem ? [{ id: "explorer", label: explorerTitle } as const] : []),
+    { id: "heatmap", label: "Compliance Heatmap" }
+  ] as const;
   const initialDetails = model.rows.find(row => row.id === (isSystem ? initialSystemId : initialNetworkId));
-  const [activeTab, setActiveTab] = useState<RiskProfileTab>(initialDetails ? "explorer" : "profile");
+  const networkDetails = !isSystem && model.rows.length === 1 ? model.rows[0] : undefined;
+  const [activeTab, setActiveTab] = useState<RiskProfileTab>(isSystem && initialDetails ? "explorer" : "profile");
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(initialDetails?.id ?? null);
   const selectedRow = model.rows.find(row => row.id === selectedEntityId);
   const [review, setReview] = useState<Review>("all");
   const [order, setOrder] = useState("risk");
   const { canOpenPopup } = usePersonaAccess();
   const href = (path: string, entityId?: string, extra?: Record<string, string>) => riskProfileHref(path, filters, model.snapshotDate, model.kind, entityId, extra);
-  const detailsHref = (entityId: string) => href(isSystem ? "/ict-system-risk-profile" : "/network-risk-profile", entityId,
-    { [isSystem ? "systemDetails" : "networkDetails"]: entityId });
+  const detailsHref = (entityId: string) => href("/ict-system-risk-profile", entityId, { systemDetails: entityId });
   const findingsHref = (entityId?: string, extra?: Record<string, string>) => href("/findings", entityId, { findingsTab: "open", asOf: model.snapshotDate, ...extra });
   const views = useMemo(() => [
     { id: "all" as const, label: `All ${entities}`, rows: model.rows },
@@ -134,14 +141,19 @@ export function RiskProfile({ model, filters, selectedDataDate, initialNetworkId
   const rows = useMemo(() => [...selected.rows].sort((a, b) => order === "name" ? a.name.localeCompare(b.name)
     : order === "compliance" ? (a.spi.percent ?? 101) - (b.spi.percent ?? 101) || a.name.localeCompare(b.name)
     : order === "findings" ? b.openFindings - a.openFindings || a.name.localeCompare(b.name) : 0), [selected.rows, order]);
-  const focus = (view: Review) => { setReview(view); setActiveTab("explorer"); requestAnimationFrame(() => document.getElementById(idPrefix + "-tab-explorer")?.focus()); };
+  const openSystemExplorer = () => {
+    setReview("all");
+    setActiveTab("explorer");
+    requestAnimationFrame(() => document.getElementById(idPrefix + "-tab-explorer")?.focus());
+  };
   const exportCsv = (matching: RiskProfileRow[]) => {
     if (!matching.length) return;
-    const data = matching.map(row => ({ [entityLabel]: row.name, "Security Domain": row.securityDomain, ...(!isSystem ? { Classification: row.classification } : {}), Criticality: row.criticality,
-      Posture: row.status, CIs: row.ciCount, ...(isSystem ? { "Networks hosting CIs": row.networkCount, ATO: row.atoNumber, DIIS: row.diisId, "APP-ID": row.appId ?? "" } : { "ICT systems using CIs": row.systemCount }), "CIs without SPI assessments": row.unassessedCis, "SPI compliance (%)": row.spi.percent ?? "",
+    const data = matching.map(row => ({ "ICT System": row.name, "Security Domain": row.securityDomain, Criticality: row.criticality,
+      Posture: row.status, CIs: row.ciCount, "Networks hosting CIs": row.networkCount, ATO: row.atoNumber, DIIS: row.diisId, "APP-ID": row.appId ?? "",
+      "CIs without SPI assessments": row.unassessedCis, "SPI compliance (%)": row.spi.percent ?? "",
       "Discovery coverage (%)": row.discovery.percent ?? "", "Open findings": row.openFindings, "Critical Exposure": row.critical,
       "High Risk": row.high, "Open over 90 days": row.overdue, "Oldest open finding (days)": row.oldestDays ?? "",
-      Modelled: row.modellingStatus ? "Yes" : "No", ...(isSystem ? { "Managed networks": row.context } : { "Discovery status": row.discoveryStatus }), Owner: row.owner, Snapshot: model.snapshotDate }));
+      Modelled: row.modellingStatus ? "Yes" : "No", "Managed networks": row.context, Owner: row.owner, Snapshot: model.snapshotDate }));
     const quote = (value: unknown) => {
       const text = String(value ?? "");
       const safe = typeof value === "string" && /^[\s]*[=+\-@]|^[\t\r\n]/u.test(text) ? "'" + text : text;
@@ -149,7 +161,7 @@ export function RiskProfile({ model, filters, selectedDataDate, initialNetworkId
     };
     const csv = [Object.keys(data[0]), ...data.map(row => Object.values(row))].map(row => row.map(quote).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${isSystem ? "ict-system" : "network"}-risk-profile-${model.snapshotDate}.csv`;
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = `ict-system-risk-profile-${model.snapshotDate}.csv`;
     document.body.append(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <div className={`workspace-page discovery-overview network-risk-page${isSystem ? " ict-system-risk-page" : ""}`}>
@@ -158,19 +170,36 @@ export function RiskProfile({ model, filters, selectedDataDate, initialNetworkId
         ? (otherEntityCount === 1 ? "network" : "networks") + " hosting these CIs"
         : (otherEntityCount === 1 ? "ICT system" : "ICT systems") + " using these CIs"}</span></div></div>
       <div className="network-risk-header-actions"><div className="discovery-overview-snapshot"><span>Snapshot</span><strong>{model.snapshotDate}</strong></div>
+        {networkDetails && <PersonaPopupButton id="network-risk-details-button" popup="network-details" type="button"
+          className="endpoint-export" aria-haspopup="dialog" onClick={() => setSelectedEntityId(networkDetails.id)}>Network details</PersonaPopupButton>}
         <DocumentDownloadButton className="report-generate" href={href(isSystem ? "/api/systems/remediation-report" : "/api/networks/remediation-report")}>Remediation report <span aria-hidden="true">↗</span></DocumentDownloadButton></div>
     </header>
     <WorkspaceTabs id={idPrefix} label={entityLabel + " risk views"} tabs={tabs} active={activeTab} onChange={setActiveTab} />
     <section className="network-risk-profile-panel" role="tabpanel" id={`${idPrefix}-panel-profile`} aria-labelledby={`${idPrefix}-tab-profile`} hidden={activeTab !== "profile"} tabIndex={0}>
     {!model.entityCount ? <section className="discovery-overview-panel"><h2>No {isSystem ? "ICT systems" : "managed networks"} in this scope</h2><p className="discovery-overview-note">Choose {isSystem ? "an ICT system" : "a managed network"} in the header or select a different snapshot.</p></section> : <>
-      <section className="discovery-overview-metrics" aria-label={`${entityLabel} risk highlights`}>{[
-        { label: `${entityLabel}s in scope`, value: model.entityCount, note: `${number(model.compliantCount)} assessed and compliant`, view: "all" as const, tone: "cyan" },
-        { label: "Critical & high findings", value: model.severeFindings, note: `${number(model.openFindings)} open findings overall`, view: "severe" as const, tone: "amber" },
-        { label: "Open over 90 days", value: model.overdueFindings, note: "Review long-running findings", view: "ageing" as const, tone: "violet" },
-        { label: "CIs with discovery gaps", value: model.discovery.nonCompliant + model.discovery.unknown, note: `${number(model.discovery.unknown)} without an assessment`, view: "discovery" as const, tone: "teal" }
-      ].map(tile => <button key={tile.view} type="button" className={`discovery-overview-metric tone-${tile.tone}`} onClick={() => focus(tile.view)} aria-label={`${tile.label}: ${number(tile.value)}. Open ${explorerTitle} for matching ${entities}`}>
-        <strong>{number(tile.value)}</strong><div><span>{tile.label}</span><small>{tile.note}</small></div><span aria-hidden="true">→</span>
-      </button>)}</section>
+      <section className={isSystem ? undefined : "discovery-overview-panel network-risk-quick-drill-throughs"}
+        aria-label={isSystem ? "ICT System risk highlights" : undefined}
+        aria-labelledby={isSystem ? undefined : "network-risk-quick-drill-throughs-title"}>
+        {!isSystem && <header><h2 id="network-risk-quick-drill-throughs-title">Quick Drill Throughs</h2></header>}
+        <div className="discovery-overview-metrics">{[
+          { label: isSystem ? "ICT Systems in scope" : "Critical findings", value: isSystem ? model.entityCount : criticalFindings,
+            note: isSystem ? `${number(model.compliantCount)} assessed and compliant` : "Open at this snapshot", view: "all" as const,
+            tone: isSystem ? "cyan" : "critical", href: findingsHref(undefined, { severity: criticalSeverity }) },
+          { label: "Critical & high findings", value: model.severeFindings, note: `${number(model.openFindings)} open findings overall`, view: "severe" as const, tone: "amber",
+            href: `${findingsHref(undefined, { severity: criticalSeverity })}&${new URLSearchParams({ severity: highSeverity })}` },
+          { label: "Open over 90 days", value: model.overdueFindings, note: "Review long-running findings", view: "ageing" as const, tone: "violet",
+            href: findingsHref(undefined, { durationMin: "91" }) },
+          { label: "CIs with discovery gaps", value: model.discovery.nonCompliant + model.discovery.unknown, note: `${number(model.discovery.unknown)} without an assessment`, view: "discovery" as const, tone: "teal",
+            href: riskDiscoveryCoverageHref(["nonCompliant", "unknown"], filters, model.snapshotDate) }
+        ].map(tile => {
+          const className = `discovery-overview-metric tone-${tile.tone}`;
+          const content = <><strong>{number(tile.value)}</strong><div><span>{tile.label}</span><small>{tile.note}</small></div></>;
+          const arrow = <span aria-hidden="true">&#8594;</span>;
+          if (isSystem && tile.view === "all") return <button key={tile.view} type="button" className={className} onClick={openSystemExplorer}
+            aria-label={`${tile.label}: ${number(tile.value)}. Open ${explorerTitle} for matching ${entities}`}>{content}{arrow}</button>;
+          return <Link key={tile.view} prefetch={false} href={tile.href} className={className}>{content}{arrow}</Link>;
+        })}</div>
+      </section>
       <div className="network-risk-overview-grid">
         <section className="discovery-overview-panel" aria-labelledby="network-risk-coverage-title"><header><h2 id="network-risk-coverage-title">Posture &amp; coverage</h2><Link href={href("/measures")} prefetch={false}>Measures ↗</Link></header>
           <div className="network-risk-coverage-grid">
@@ -189,36 +218,38 @@ export function RiskProfile({ model, filters, selectedDataDate, initialNetworkId
         </section>
       </div>
       <details className="discovery-overview-method"><summary>How to read this profile</summary><div>
-        <p>All summaries use the {entities} and snapshot selected in the header. Explorer focus, search, ordering and column filters apply to the {isSystem ? "ICT system" : "network"} table; CSV exports include all matching rows. The remediation report uses the full header scope.</p>
+        <p>All summaries use the {entities} and snapshot selected in the header. The remediation report uses the full header scope.</p>
+        {isSystem && <p>Explorer focus, search, ordering and column filters apply to the ICT system table. CSV exports include all matching rows.</p>}
         <p>SPI compliance is compliant CI and SPI assessments divided by all recorded assessments, including unknowns. CIs with no SPI assessments are reported separately; no assessments show N/A. Discovery coverage is the share of applicable CIs meeting discovery requirements. Missing evaluations count as unknown and CIs with no required tools are excluded. Green shows compliance, red shows non-compliance and grey shows unknowns.</p>
-        <p>Risk priority orders {entities} by critical findings, high findings, findings over 90 days, then all open findings. A CI can produce several findings. Age is measured in UTC calendar days at the snapshot. Trends reconstruct recorded opening and closure dates; they are not historical snapshots of previous severity settings.</p>
+        {isSystem && <p>Risk priority orders ICT systems by critical findings, high findings, findings over 90 days, then all open findings.</p>}
+        <p>A CI can produce several findings. Age is measured in UTC calendar days at the snapshot. Trends reconstruct recorded opening and closure dates; they are not historical snapshots of previous severity settings.</p>
         {isSystem && <p>CI assessments and findings use the recorded ICT system association, matching the linked findings and endpoint explorers. CIs without a recorded ICT system are excluded. ATO, DIIS and APP-ID show the stored identifiers; missing values are not treated as provided.</p>}
       </div></details>
     </>}
     </section>
-      <section className="network-risk-explorer" role="tabpanel" id={`${idPrefix}-panel-explorer`} aria-labelledby={`${idPrefix}-tab-explorer`} hidden={activeTab !== "explorer"} tabIndex={0}>
-        <header><div><h2 id="network-risk-explorer-title">{explorerTitle}</h2><p>Drill-throughs open in new tabs with the selected {isSystem ? "ICT system" : "network"}, snapshot and matching filters.</p></div>
+      {isSystem && <section className="network-risk-explorer" role="tabpanel" id={`${idPrefix}-panel-explorer`} aria-labelledby={`${idPrefix}-tab-explorer`} hidden={activeTab !== "explorer"} tabIndex={0}>
+        <header><div><h2 id="network-risk-explorer-title">{explorerTitle}</h2><p>Drill-throughs open in new tabs with the selected ICT system, snapshot and matching filters.</p></div>
           <label>Order <select className="report-sort" aria-label={`Order ${entities}`} value={order} onChange={event => setOrder(event.target.value)}><option value="risk">Risk priority</option><option value="compliance">Lowest SPI compliance</option><option value="findings">Most open findings</option><option value="name">{entityLabel} name A–Z</option></select></label>
         </header>
         <div className="network-risk-views" role="group" aria-label={`${entityLabel} review focus`}>{views.map(view => <button type="button" key={view.id} aria-pressed={view.id === review} onClick={() => setReview(view.id)}>{view.label} <span>{number(view.rows.length)}</span></button>)}</div>
-        <div className="network-risk-table-host"><FindingsDataTable key={`${review}:${order}`} title={isSystem ? "ICT Systems" : "Networks"} rows={rows} columns={columns} paginate={false}
-          className={`network-risk-table${isSystem ? " ict-system-risk-table" : ""}`} searchText={row => `${row.id} ${row.securityDomain} ${row.classification} ${row.criticality} ${row.context} ${row.owner} ${row.description} ${row.atoNumber ?? ""} ${row.diisId ?? ""}`}
+        <div className="network-risk-table-host"><FindingsDataTable key={`${review}:${order}`} title="ICT Systems" rows={rows} columns={systemColumns} paginate={false}
+          className="network-risk-table ict-system-risk-table" searchText={row => `${row.id} ${row.securityDomain} ${row.classification} ${row.criticality} ${row.context} ${row.owner} ${row.description} ${row.atoNumber ?? ""} ${row.diisId ?? ""}`}
           emptyMessage={`No ${entities} match this review focus. Choose All ${entities} to see the selected scope. Define the scope in the header if none are available.`}
           actions={matching => <button type="button" className="endpoint-export" disabled={!matching.length} onClick={() => exportCsv(matching)}>Export CSV</button>}
           renderRow={row => <tr key={row.id}>
             <td className="network-risk-name"><ExplorerDrillThrough label={`Open ${entityLabel} Details for ${row.name}`} href={detailsHref(row.id)}>{row.name} <span aria-hidden="true">↗</span></ExplorerDrillThrough>
-              <small>Security Domain: {row.securityDomain} · {row.criticality}</small>{!isSystem && <small>Classification: {row.classification || "Not recorded"}</small>}<small>{row.context}</small></td>
+              <small>Security Domain: {row.securityDomain} · {row.criticality}</small><small>{row.context}</small></td>
             <td><span className={`network-risk-status ${row.status === "Compliant" ? "is-good" : row.status === "Non-compliant" ? "is-gap" : "is-unknown"}`}>{row.status}</span></td>
             <td><ExplorerDrillThrough label={`${row.name}: ${row.ciCount} CIs`} href={href("/discovery-coverage", row.id, { discoveryView: "endpoints" })}>{number(row.ciCount)}</ExplorerDrillThrough></td>
             <td className="network-risk-score"><ExplorerDrillThrough label={`Review ${row.name} SPI compliance`} href={href("/measures", row.id, { measuresTab: "measures-spi" })}><CoverageBar label={`${row.name} SPI compliance`} counts={row.spi} /></ExplorerDrillThrough></td>
             <td className="network-risk-score"><ExplorerDrillThrough label={`Review ${row.name} discovery coverage`} href={href("/discovery-coverage", row.id, { discoveryView: "compliance" })}><CoverageBar label={`${row.name} discovery coverage`} counts={row.discovery} /></ExplorerDrillThrough></td>
             <td><ExplorerDrillThrough label={`${row.name}: ${row.openFindings} open findings`} href={findingsHref(row.id)}>{number(row.openFindings)}</ExplorerDrillThrough></td>
-            <td className="network-risk-severe"><ExplorerDrillThrough label={`${row.name}: ${row.critical} critical exposure findings`} href={findingsHref(row.id, { severity: "Critical Exposure" })}>{number(row.critical)}</ExplorerDrillThrough><span> / </span><ExplorerDrillThrough label={`${row.name}: ${row.high} high risk findings`} href={findingsHref(row.id, { severity: "High Risk" })}>{number(row.high)}</ExplorerDrillThrough></td>
+            <td className="network-risk-severe"><ExplorerDrillThrough label={`${row.name}: ${row.critical} critical exposure findings`} href={findingsHref(row.id, { severity: criticalSeverity })}>{number(row.critical)}</ExplorerDrillThrough><span> / </span><ExplorerDrillThrough label={`${row.name}: ${row.high} high risk findings`} href={findingsHref(row.id, { severity: highSeverity })}>{number(row.high)}</ExplorerDrillThrough></td>
             <td><ExplorerDrillThrough label={`${row.name}: ${row.overdue} findings over 90 days`} href={findingsHref(row.id, { durationMin: "91" })}>{number(row.overdue)}</ExplorerDrillThrough></td>
-            {isSystem && <><td>{row.atoNumber || "Not provided"}</td><td>{row.diisId || "Not provided"}</td><td>{row.appId || "Not provided"}</td></>}
+            <td>{row.atoNumber || "Not provided"}</td><td>{row.diisId || "Not provided"}</td><td>{row.appId || "Not provided"}</td>
             <td>{row.modellingStatus ? "Yes" : "No"}</td>
           </tr>} /></div>
-      </section>
+      </section>}
       <section role="tabpanel" id={`${idPrefix}-panel-heatmap`} aria-labelledby={`${idPrefix}-tab-heatmap`} hidden={activeTab !== "heatmap"}>
         <ComplianceHeatmap model={model.heatmap} active={activeTab === "heatmap"} />
       </section>
@@ -226,7 +257,10 @@ export function RiskProfile({ model, filters, selectedDataDate, initialNetworkId
         <RiskEntityDetailsPanel row={selectedRow} kind={model.kind} snapshotDate={model.snapshotDate} filters={filters}
           onClose={() => {
             setSelectedEntityId(null);
-            requestAnimationFrame(() => document.getElementById(idPrefix + "-tab-explorer")?.focus());
+            requestAnimationFrame(() => {
+              const returnId = isSystem ? idPrefix + "-tab-explorer" : "network-risk-details-button";
+              (document.getElementById(returnId) ?? document.getElementById(idPrefix + "-tab-profile"))?.focus();
+            });
           }} />}
   </div>;
 }

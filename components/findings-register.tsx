@@ -85,9 +85,11 @@ export function FindingsRegister(data: Awaited<ReturnType<typeof loadFindingsReg
       columns.measure = measures.length ? measures : [`SPI ${data.selectedSpi}`];
     }
     if (data.selectedPriority) columns.priority = [`P${data.selectedPriority}`];
-    if (data.selectedSeverity) columns.severity = [data.selectedSeverity];
+    const requestedSeverities = params?.getAll("severity") ?? [data.selectedSeverity ?? ""];
+    const severities = [...new Set(requestedSeverities.map(value => value.trim()).filter(Boolean))];
+    if (severities.length) columns.severity = severities;
     return { search: "", columns, ranges: { duration: data.selectedDurationRange } };
-  }, [data.selectedPriority, data.selectedSeverity, data.selectedSpi, data.selectedDurationRange, findings]);
+  }, [data.selectedPriority, data.selectedSeverity, data.selectedSpi, data.selectedDurationRange, findings, params]);
   const columns: ExplorerColumn<Finding>[] = [
     { key: "measure", label: "SPI", value: label },
     { key: "priority", label: "Priority", value: row => `P${row.priorityRank}` },
@@ -137,7 +139,7 @@ export function FindingsRegister(data: Awaited<ReturnType<typeof loadFindingsReg
     {statuses.map(({ id }) => <div key={id} id={`finding-status-panel-${id}`} role="tabpanel"
       aria-labelledby={`finding-status-tab-${id}`} hidden={id !== selectedStatus}
       className={id === selectedStatus ? "findings-table-host" : undefined}>
-      {id === selectedStatus && <FindingsDataTable key={selectedAsOf} title={id === "open" ? "Open findings" : "Closed findings"} rows={findings} columns={columns}
+      {id === selectedStatus && <FindingsDataTable key={JSON.stringify([selectedAsOf, initialFilters])} title={id === "open" ? "Open findings" : "Closed findings"} rows={findings} columns={columns}
         initialFilters={initialFilters} searchText={row => [row.id, ...Object.values(row.scope), ...Object.values(row.evidence)].join(" ")}
         actions={rows => <button type="button" className="endpoint-export" disabled={exporting || !rows.length}
           onClick={() => void exportRows(rows)}>{exporting ? "Generating Document..." : "Export Excel"}</button>}

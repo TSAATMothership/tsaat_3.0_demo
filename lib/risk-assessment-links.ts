@@ -8,7 +8,11 @@ export function riskAssessmentHref(assessment: EndpointAssessmentFilter["assessm
   filters: Filters, snapshotDate: string): string {
   if (assessment === "spi") return measuresHref("measures-spi", filters, snapshotDate,
     { search: "", columns: {}, ranges: { [status]: { min: 1 } } });
+  return riskDiscoveryCoverageHref([status], filters, snapshotDate);
+}
+
+export function riskDiscoveryCoverageHref(statuses: readonly EndpointAssessmentFilter["status"][], filters: Filters, snapshotDate: string): string {
   return discoveryExplorerHref("compliance", {
     network: filters.managedNetwork, system: filters.ictSystem, securityDomain: filters.securityDomain
-  }, snapshotDate, { search: "", columns: { compliant: [discoveryComplianceLabels[status]] } });
+  }, snapshotDate, { search: "", columns: { compliant: statuses.map(status => discoveryComplianceLabels[status]) } });
 }

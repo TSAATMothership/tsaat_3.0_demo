@@ -2,7 +2,7 @@
 
 The Findings section opens the register for the applied managed network or ICT system, security domains and snapshot date. The Open and Closed tabs show recorded workflow at the selected **As of** date, bounded by the selected snapshot and a two-year lookback. A closure after that date leaves the finding open in that view. Priority and severity use the active measure configuration. The register reads persisted findings independently of current SPI evaluation status.
 
-Use the table's standard search and column filters, including a numeric duration range and sort. Duration counts UTC calendar days open. The SPI cell opens Affected CIs, with canonical device name, IP address, model, last discovery, discovery source and asset type. Device names open CMDB at the applied snapshot. Escape closes dialogs and returns focus to the trigger.
+Use the table's standard search and column filters, including a numeric duration range and sort. Duration counts UTC calendar days open. Drill-through links can select multiple severities in the table, showing findings that match any selected severity. The SPI cell opens Affected CIs, with canonical device name, IP address, model, last discovery, discovery source and asset type. Device names open CMDB at the applied snapshot. Escape closes dialogs and returns focus to the trigger.
 
 Export Excel generates Findings and Affected CIs sheets through the browser document worker. It exports all matching rows in their current sort order and includes each affected CI once. The server checks every requested ID against the canonical scope, snapshot, date and status. Stale or out-of-scope selections are rejected. Scoped JSON/CSV and affected-CI compatibility endpoints remain available.
 
