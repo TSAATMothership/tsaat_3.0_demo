@@ -1,0 +1,32 @@
+import { loadDatasetForDate, loadDiscoveryToolsSettings } from "@/lib/data-loader";
+import { filterDiscoveryAssets } from "@/lib/discovery-filter-scope";
+import { isUnassignedNetworkId } from "@/lib/network-scope";
+import { buildScopedDiscoveryToolCoverage } from "@/lib/scoped-discovery-tool-coverage";
+import { securityDomainFilter } from "@/lib/security-domain.mjs";
+import { applyAssetFilters, parseFilters } from "@/lib/selectors";
+import { hasWorkspaceScope, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+
+export const discoveryScopeExtras = ["environment", "assetType", "mission", "service"] as const;
+
+export function discoveryCoverageScope(params: WorkspaceSearchParams): WorkspaceSearchParams {
+  const scope: WorkspaceSearchParams = {
+    network: scopeIds(params.network).filter(id => !isUnassignedNetworkId(id)),
+    system: scopeIds(params.system), securityDomain: securityDomainFilter(params.securityDomain),
+    dataDate: Array.isArray(params.dataDate) ? params.dataDate[0] : params.dataDate
+  };
+  for (const key of discoveryScopeExtras) scope[key] = Array.isArray(params[key]) ? params[key][0] : params[key];
+  return scope;
+}
+
+/** Resolve the selected snapshot once for the page, exports and tool drill-through. */
+export async function loadScopedDiscoveryCoverage(params: WorkspaceSearchParams) {
+  const scope = discoveryCoverageScope(params);
+  if (!hasWorkspaceScope(scope)) throw new Error("Select a managed network or ICT system.");
+  const [dataset, settings] = await Promise.all([
+    loadDatasetForDate(typeof scope.dataDate === "string" ? scope.dataDate : undefined, { profile: "summary" }),
+    loadDiscoveryToolsSettings()
+  ]);
+  const assets = filterDiscoveryAssets(applyAssetFilters(dataset.assets, dataset.ictSystems, parseFilters(scope)));
+  const coverage = buildScopedDiscoveryToolCoverage(assets, settings, dataset.discoveryCoverageEvaluations);
+  return { dataset, assets, settings, coverage, scope: { ...scope, dataDate: dataset.snapshotDate } };
+}

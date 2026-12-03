@@ -9,14 +9,14 @@ const rangeLabel = ({ min, max }: ExplorerNumberRange, unit: string) =>
   `${min !== undefined && max !== undefined ? `${number(min)}\u2013${number(max)}` : min !== undefined ? `At least ${number(min)}` : `Up to ${number(max!)}`} ${unit}`;
 
 /** Shared explorer controls; callers retain their cells, drill-through actions and page filters. */
-export function FindingsDataTable<T>({ title, rows, columns, renderRow, searchText, searchable = true, columnFilters = true, actions, onFilteredRowsChange, onFiltersChange, initialFilters, summaryCharts, summaryTitle = "Inventory at a glance", emptyMessage = "No records are available in the selected scope.", className = "", paginate = true, defaultPageSize = 50, pageSizeOptions = [25, 50, 100, 250] }: {
+export function FindingsDataTable<T>({ title, rows, columns, renderRow, searchText, searchable = true, columnFilters = true, actions, onFilteredRowsChange, onFiltersChange, initialFilters, summaryCharts, summaryTitle = "Inventory at a glance", matchingSummary, emptyMessage = "No records are available in the selected scope.", className = "", paginate = true, defaultPageSize = 50, pageSizeOptions = [25, 50, 100, 250] }: {
   title: string; rows: T[]; columns: ExplorerColumn<T>[]; renderRow: (row: T, index: number) => ReactNode;
   searchText?: (row: T) => string; searchable?: boolean; columnFilters?: boolean; actions?: (matchingRows: T[]) => ReactNode;
   onFilteredRowsChange?: (matchingRows: T[]) => void;
   onFiltersChange?: (filters: ExplorerTableFilters) => void;
   initialFilters?: ExplorerTableFilters;
   summaryCharts?: { key: string; title: string; subtitle: string; tone: string }[];
-  summaryTitle?: string;
+  summaryTitle?: string; matchingSummary?: (matchingRows: T[]) => ReactNode;
   emptyMessage?: ReactNode; className?: string; paginate?: boolean; defaultPageSize?: number; pageSizeOptions?: number[];
 }) {
   const [filters, setFilters] = useState(() => initialFilters ?? emptyExplorerTableFilters());
@@ -52,7 +52,7 @@ export function FindingsDataTable<T>({ title, rows, columns, renderRow, searchTe
     </>}
     <section className={`endpoint-results findings-data-table ${className}`} aria-label={`${title} results`}>
     <header className="endpoint-toolbar">
-      <div><h2>{title} <span>{number(filtered.length)}</span></h2><p role="status">{number(filtered.length)} matching records / {number(rows.length)} in current scope</p></div>
+      <div><h2>{title} <span>{number(filtered.length)}</span></h2><p role="status">{number(filtered.length)} matching records / {number(rows.length)} in current scope</p>{matchingSummary?.(filtered)}</div>
       <div className="endpoint-toolbar-actions">
         {searchable && <input type="search" aria-label={`Search ${title.toLowerCase()} table`} placeholder="Search table..." maxLength={500} value={filters.search}
           onChange={(event) => { setFilters((current) => ({ ...current, search: event.target.value })); setPage(1); }} />}

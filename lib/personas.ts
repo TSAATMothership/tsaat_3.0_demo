@@ -13,7 +13,16 @@ export const PERSONA_PAGES = PERSONA_SECTIONS.flatMap(section => section.pages.m
 const STORED_PERSONA_PAGES = PERSONA_PAGES.flatMap(page => page.id === "discovery-endpoints"
   ? [page, { id: "discovery-software-insights", section: "discovery" }] : [page]);
 // Accept known retired permissions in older settings, then discard them without granting a replacement.
-export const PERSONA_POPUPS = [{ id: "cmdb-details", label: "CMDB details" }] as const;
+export const PERSONA_POPUPS = [
+  { id: "cmdb-details", label: "CMDB details" },
+  { id: "network-details", label: "Network details" },
+  { id: "ict-system-details", label: "ICT system details" },
+  { id: "measure-scope", label: "Measure scope" },
+  { id: "risk-trend", label: "Risk trend" },
+  { id: "affected-cis", label: "Affected CIs" },
+  { id: "asset-compliance", label: "CI compliance" },
+  { id: "discovery-tool-details", label: "Discovery tool details" }
+] as const;
 export type PersonaPopupId = typeof PERSONA_POPUPS[number]["id"];
 export interface PersonaSettings {
   schemaVersion: 3;
@@ -53,12 +62,15 @@ export function parsePersonaSettings(input: unknown, { forWrite = false }: { for
     if (legacy && !original) return fail();
     const label = legacy ? original!.label : typeof entry.label === "string" ? entry.label.trim() : "";
     if (!label || label.length > 80 || /[\u0000-\u001f\u007f]/.test(label) || personas.some(persona => persona.label.toLowerCase() === label.toLowerCase())) return fail();
-    const sections = selection(entry.sections, [...PERSONA_SECTIONS.map(section => section.id), ...RETIRED_PERSONA_SECTIONS]).filter(id => !RETIRED_PERSONA_SECTIONS.includes(id));
+    const activeSections = PERSONA_SECTIONS.map(section => section.id);
+    const sections = selection(entry.sections, [...new Set([...activeSections, ...RETIRED_PERSONA_SECTIONS])])
+      .filter(id => activeSections.includes(id));
     // Version 1 had only section gates. Upgrade in memory, without rewriting storage on read.
     const pages = candidate.schemaVersion === 1 ? STORED_PERSONA_PAGES.filter(page => sections.includes(page.section)).map(page => page.id)
-      : selection(entry.pages, [...STORED_PERSONA_PAGES.map(page => page.id), ...RETIRED_PERSONA_PAGES]).filter(id => !RETIRED_PERSONA_PAGES.includes(id));
+      : selection(entry.pages, [...new Set([...STORED_PERSONA_PAGES.map(page => page.id), ...RETIRED_PERSONA_PAGES])])
+        .filter(id => STORED_PERSONA_PAGES.some(page => page.id === id));
     const popups = candidate.schemaVersion === 1 ? PERSONA_POPUPS.map(popup => popup.id)
-      : selection(entry.popups, [...PERSONA_POPUPS.map(popup => popup.id), ...RETIRED_PERSONA_POPUPS]).filter((id): id is PersonaPopupId => PERSONA_POPUPS.some(popup => popup.id === id));
+      : selection(entry.popups, [...new Set([...PERSONA_POPUPS.map(popup => popup.id), ...RETIRED_PERSONA_POPUPS])]).filter((id): id is PersonaPopupId => PERSONA_POPUPS.some(popup => popup.id === id));
     personas.push({ id: entry.id, label, sections, pages, popups });
   }
   // Only Business Reporting may be absent from older saved configurations. Never refill existing selections.

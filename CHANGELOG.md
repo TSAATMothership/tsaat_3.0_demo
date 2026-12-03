@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-03 - Restore scoped analytics workspaces
+
+- Add daily synthetic findings, an SPI-6 workstation exercise, and KPI evidence for every modelled network and ICT system in the shared sample snapshots.
+- Open SPI and discovery coverage chart selections in their respective filtered explorers. Start with all available sidebar sections expanded.
+- Display SPI compliance and discovery coverage in side-by-side doughnut cards with aligned breakdowns and a separate modelling summary.
+- Show gaps in the risk trend for days without critical or high findings for the corresponding severity.
+- Placed Discovery Compliance Explorer directly above Shadow IT Explorer in the Discovery sidebar.
+- Restored Network Risk Profile and ICT System Risk Profile under Cyber Security, including scoped evidence and remediation reports.
+- Restored Measures Summary, KPIs, SPIs and the Findings Register. Discovery Tool Coverage appears under Observed Measures, and Discovery Compliance Explorer appears under Discovery.
+- Restored original finding and operating system measure evidence for the eight bundled weekly snapshots. Existing stores retain their data and can add verified evidence through the documented upgrade.
+
 ## 2026-11-13 - Focused inventory reads and flexible build tooling
 
 - Software report labels use a small metadata read. CMDB reads the selected endpoint, and Topology reads scoped endpoint evidence; neither detail path evaluates unrelated discovery coverage or reads unused CI communication records. SQL and JSON retain the same historical results.

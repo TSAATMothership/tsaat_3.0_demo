@@ -1,4 +1,5 @@
 import { normalizeDatasetSecurityDomains } from "../lib/security-domain.mjs";
+import { auditSnapshotObservedEvidence } from "../lib/snapshot-observed-evidence.mjs";
 import { validateDemoDataset } from "./enrich-demo-dataset.mjs";
 
 const requiredTables = ["dataset_snapshot", "managed_network", "managed_network_hierarchy", "network_declared_system", "network_declared_asset", "ict_system", "ict_system_hierarchy", "system_mission_capability", "system_business_service", "system_environment", "system_environment_asset", "asset", "asset_operating_system", "asset_network_os", "asset_patch_state", "asset_installed_software", "asset_vulnerability", "ci_dependency"];
@@ -25,6 +26,17 @@ export function datasetsFromSqlExport(source) {
   const snapshots=[...tables.dataset_snapshot].sort((a,b)=>String(a.snapshot_date).localeCompare(String(b.snapshot_date)));
   const ids=new Set(), dates=new Set();
   if (!snapshots.length) throw new Error("SQL export has no snapshots.");
+  const observedBySnapshot = new Map();
+  if (tables.snapshot_analytics_evidence !== undefined) {
+    if (!Array.isArray(tables.snapshot_analytics_evidence)) throw new Error("Invalid exported observed evidence table.");
+    const snapshotIds = new Set(snapshots.map(snapshot => snapshot.snapshot_id));
+    for (const row of tables.snapshot_analytics_evidence) {
+      if (!snapshotIds.has(row.snapshot_id) || observedBySnapshot.has(row.snapshot_id) || typeof row.payload_json !== "string") {
+        throw new Error("Invalid exported observed evidence snapshot reference.");
+      }
+      observedBySnapshot.set(row.snapshot_id, JSON.parse(row.payload_json));
+    }
+  }
   return snapshots.map(snapshot=>{
     const id=snapshot.snapshot_id, date=String(snapshot.snapshot_date).slice(0,10);
     if (!Number.isSafeInteger(id)||id<1||ids.has(id)||dates.has(date)) throw new Error("Invalid SQL snapshot catalogue.");
@@ -73,6 +85,7 @@ export function datasetsFromSqlExport(source) {
     });
     const ciDependencies=scoped.ci_dependency.map(row=>({...fields(row,{id:"dependency_id",sourceAssetId:"source_asset_id",targetAssetId:"target_asset_id",dependencyType:"dependency_type",protocol:"flow_protocol",sourcePort:"source_port",targetPort:"target_port",observationMethod:"observation_method"}),...(row.observed_at?{observedAt:timestamp(row.observed_at)}:{})}));
     const dataset={snapshotId:id,snapshotDate:date,generatedAt:timestamp(snapshot.generated_at),managedNetworks,ictSystems,assets,ciDependencies};
+    if (observedBySnapshot.has(id)) dataset.observedEvidence = auditSnapshotObservedEvidence(observedBySnapshot.get(id), dataset);
     validateDemoDataset(dataset);
     return normalizeDatasetSecurityDomains(dataset);
   });

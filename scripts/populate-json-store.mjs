@@ -5,6 +5,7 @@ import { randomUUID, createHash } from "node:crypto";
 import { repositoryRoot } from "./setup-json-store.mjs";
 import { DEMO_DATA_PROFILE, enrichDemoDataset, summarizeDemoDataset } from "./enrich-demo-dataset.mjs";
 
+import { auditSnapshotObservedEvidence } from "../lib/snapshot-observed-evidence.mjs";
 import { datasetsFromSqlExport } from "./sql-export-datasets.mjs";
 
 function inside(root, relative) {
@@ -36,6 +37,22 @@ async function readPlan(target, sourceDatasets, transformDataset) {
     snapshots.push({entry:{id:source.snapshotId,date:source.snapshotDate},original:null,populated:await transformDataset(source),changed:true});
   }
   snapshots.sort((a,b)=>a.entry.date.localeCompare(b.entry.date));
+  for (const snapshot of snapshots) {
+    const { observedEvidence, ...inventory } = snapshot.populated;
+    snapshot.populated = inventory;
+    if (observedEvidence !== undefined) {
+      snapshot.observedEvidence = auditSnapshotObservedEvidence(observedEvidence, inventory);
+      snapshot.changed = true;
+    } else if (snapshot.changed && snapshot.original) {
+      const evidenceFile = snapshot.entry.observedEvidenceFile ?? "analytics/" + snapshot.entry.id + ".json";
+      try {
+        const text = await fs.readFile(inside(target, evidenceFile), "utf8");
+        auditSnapshotObservedEvidence(JSON.parse(text.replace(/^\uFEFF/, "")), inventory);
+      } catch (error) {
+        if (snapshot.entry.observedEvidenceFile || error.code !== "ENOENT") throw error;
+      }
+    }
+  }
   return { manifest, snapshots };
 }
 export async function populateJsonStore({ target = process.env.TSAAT_JSON_DATA_DIR || path.join(repositoryRoot,"NoSQL/data"), apply = false, demo = false, sourceExport, appendDatasets, transformDataset = enrichDemoDataset, profile = DEMO_DATA_PROFILE, migration, backupDirectory = path.join(repositoryRoot,".local/nosql-backups") } = {}) {
@@ -86,7 +103,14 @@ export async function populateJsonStore({ target = process.env.TSAAT_JSON_DATA_D
       const file = relativeStage + "/snapshot-" + snapshot.entry.id + ".json";
       const handle = await fs.open(inside(target,file),"wx",0o600);
       try { await handle.writeFile(JSON.stringify(snapshot.populated) + "\n"); await handle.sync(); } finally { await handle.close(); }
-      nextEntries.push({...snapshot.entry,file});
+      let evidenceFile = snapshot.entry.observedEvidenceFile;
+      if (snapshot.observedEvidence) {
+        evidenceFile = relativeStage + "/observed-evidence-" + snapshot.entry.id + ".json";
+        const evidenceHandle = await fs.open(inside(target, evidenceFile), "wx", 0o600);
+        try { await evidenceHandle.writeFile(JSON.stringify(snapshot.observedEvidence) + "\n"); await evidenceHandle.sync(); }
+        finally { await evidenceHandle.close(); }
+      }
+      nextEntries.push({ ...snapshot.entry, file, ...(evidenceFile ? { observedEvidenceFile: evidenceFile } : {}) });
     }
     const nextManifest = {...manifest,...(migration ? { dataMigrations: [...new Set([...(manifest.dataMigrations ?? []), migration])] } : { sampleDataProfile:profile }),...(provenance?{dataProvenance:provenance}:{}),snapshots:nextEntries};
     temporaryManifest = path.join(target,"store.json.populate-" + revision + ".tmp");

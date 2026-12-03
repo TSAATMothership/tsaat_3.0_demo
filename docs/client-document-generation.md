@@ -11,9 +11,13 @@ PDF and Excel generation happens in a browser worker using local bundled assets.
 | POST /api/discovery-coverage/installed-software/export | xlsx-software |
 | POST /api/discovery-coverage/security-vulnerabilities/export | xlsx-vulnerabilities |
 | POST /api/discovery-coverage/shadow-it/export | xlsx-shadow-it |
+| POST /api/discovery-coverage/compliance/export | xlsx-compliance |
+| POST /api/findings/export | xlsx-findings |
+| /api/networks/remediation-report and /api/systems/remediation-report | pdf-risk-remediation |
+| /api/tasking-report | pdf-tasking |
 | Topology Explorer / Generate Impact Report (local captured graph; no API) | pdf-topology-impact |
 
-Briefs & Reports, findings/tasking/performance/remediation PDFs, Cyber Terrain/Discovery overview PDFs, patch/compliance/target-state workbooks and risk/dependency panel Excel actions are retired. Their APIs return HTTP 410 and are excluded from the document-source allowlist. Their renderers, artwork and workbook template have been removed.
+Briefs & Reports, Cyber Terrain and Discovery overview PDFs, patch and target-state workbooks and retired dependency reports continue to return HTTP 410.
 
 Retained document data comes through the provider facade. Browser renderers never import SQL/JSON adapters. Runtime boundaries, source selection, document transport, PDF contents, XLSX integrity and actual compiled browser downloads are tested. See [Inventory Insights reports](inventory-insights-reports.md) and [feature retirement](feature-retirement.md).
 

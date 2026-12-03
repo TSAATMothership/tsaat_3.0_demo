@@ -1,6 +1,8 @@
 # Personas
 
-Personas are shared navigation preferences, not authentication or authorization. The header Persona selector uses the active SQL or JSON catalogue; Menu and the Settings configuration viewers are retired. All sections (no persona) enables the retained workspace; direct page/API/export access remains available. Scope, security domain and selected snapshot are independent.
+All sections includes the restored risk profiles, measures, discovery coverage and compliance, and Findings Register. Existing persona selections and saved permissions remain authoritative. A saved persona only shows restored pages and popup actions if its definition includes their IDs.
+
+Personas are shared navigation preferences, not authentication or authorization. The header Persona selector uses the active SQL or JSON catalogue; Menu and the Settings configuration viewers are retired. All sections enables every active workspace; direct page/API/export access remains available. Scope, security domain and selected snapshot are independent.
 
 The browser stores only the selected stable persona ID. Stored names and ordering drive the selector. Removal of a selected ID resets to All sections. Refresh/focus reload settings except during a modal; failed loads preserve the last configuration, expose Retry and allow recovery. Empty catalogues and explicit empty permissions stay empty.
 
@@ -8,7 +10,7 @@ The browser stores only the selected stable persona ID. Stored names and orderin
 
 Payload schema version 3 contains updatedAt and ordered personas with id, label, sections, pages and popups. IDs, unique labels, supported permissions and duplicates are validated. Unicode/literal punctuation round-trip through both providers. The shared bootstrap catalogue retains five named roles, including Life Cycle Management and Business Reporting as role labels, with retained permissions and the inactive compatibility value described below.
 
-Governance and Discovery are the only sections. Three Insights and five Explorers remain visible. Installed Software Dashboard is absent from the active page catalogue. Its old `discovery-software-insights` value remains accepted and preserved as inactive SQL/JSON compatibility data, with no page or navigation permission. This avoids rewriting existing settings or changing legacy upgrade results; no replacement permission is granted. CMDB and Topology popup permissions remain. Known retired permission IDs are removed by the shared parser and both storage upgrades; unrelated unknown IDs and duplicates still fail validation. Existing explicit lists never gain replacement permissions.
+Installed Software Dashboard is absent from the active page catalogue. Its old `discovery-software-insights` value remains accepted and preserved as inactive SQL/JSON compatibility data, with no page or navigation permission. This avoids rewriting existing settings or changing legacy upgrade results; no replacement permission is granted. The catalogue includes CMDB and restored analytics popup permissions. The parser filters IDs for features that remain retired; unrelated unknown IDs and duplicates still fail validation. Existing explicit lists never gain replacement permissions.
 
 SQL stores complete revisions in tsaat.persona_settings_version; JSON storage v2 uses settings/personas.json and history. Maintenance writes retain optimistic timestamps, transaction/writer-lock protection and atomic publication. Public PUT returns 405 with Allow: GET before parsing or writing. GET uses the provider facade and sanitized errors, with no caching.
 

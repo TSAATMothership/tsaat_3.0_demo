@@ -21,6 +21,7 @@
   "freshSchemaMigrations": [
     "025_cmdb_asset_type_attributes.sql",
     "031_persona_navigation_settings.sql",
-    "032_model_ci_cmdb_attributes.sql"
+    "032_model_ci_cmdb_attributes.sql",
+    "034_restore_observed_analytics.sql"
   ]
 }

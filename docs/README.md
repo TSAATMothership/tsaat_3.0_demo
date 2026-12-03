@@ -4,6 +4,7 @@ This documentation describes the current source. SQL and TypeScript define exact
 
 | Need | Document |
 | --- | --- |
+| Restored risk, measures and findings data | [Analytics storage and upgrades](observed-analytics-storage.md) |
 | Retirement scope, paired upgrade and recovery | [Feature retirement](feature-retirement.md) |
 | Product behavior and acceptance contracts | [Solution design index](../Requirements%20Documentation/TSAAT-Solution-Design-Index.md) |
 | CVE inventory, sources and upgrade/population | [Security Vulnerability Explorer](security-vulnerability-explorer.md) |

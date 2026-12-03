@@ -4,6 +4,8 @@ Requested 2026-11-11. This records the removal boundary, selected checks and coo
 
 Follow-up, 2026-11-12: Menu and the remaining Settings viewers are now retired under [ADR 0033](adr/0033-remove-menu-and-settings.md). Persona selection is in the header. Discovery rules and persona revisions remain shared runtime data; this UI removal needs no further SQL/JSON upgrade and does not alter the earlier migration or validation history below.
 
+The 2026-12-03 restoration adds selected analytics via new storage. See [restored analytics and upgrade](observed-analytics-storage.md) for current behavior. The scope, migration and results below record the earlier retirement.
+
 ## Approved scope
 
 Retire Governance Trends, Cyber Terrain Insights and Discovery Insights; all Cyber Security views (including ICT System Impact Analyser); Discovery Tool Coverage, Discovery Compliance Explorer, Patch Management Explorer and Life Cycle Management; all Observed Measures/KPI/SPI views; Findings Register; Briefs & Reports; and SPI risk/priority Settings. Remove the Cyber Security, Observed Measures and Findings sidebar sections.

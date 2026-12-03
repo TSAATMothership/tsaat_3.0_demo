@@ -8,7 +8,7 @@ Fresh SQL and JSON stores consume the same eight weekly snapshots (2026-09-19 th
 
 Retained data includes managed networks/system hierarchy, environments, mission services/business services, endpoint identities, lifecycle status, OS family/vendor/version/support/patch level, installed software, vulnerability observations, ARP ownership and directed CI communication. Model metadata remains available to scoped CMDB details. Network-device patch state remains a CMDB/discovery input.
 
-Retired data includes findings/history, SPI/KPI definitions/evaluations/calculation/task/report metadata, severity/priority matrices, reference-version matrices, network target-state inventories, server patch observations and OS major-version/N-minus calculation inputs. The exact SQL object/column inventory is Database Schema/retired-storage-v2.json. JSON projection is lib/inventory-schema.mjs.
+The original analytics tables and snapshot fields listed in the retirement inventory were removed by the v2 upgrade. The restored workspaces read a separate optional, versioned payload for finding history and OS measure evidence, plus configurable measure definitions and classification. See [analytics storage, SQL migration and JSON instructions](observed-analytics-storage.md). The exact SQL object/column inventory is Database Schema/retired-storage-v2.json. JSON projection is lib/inventory-schema.mjs.
 
 ## Shared read paths
 
@@ -22,4 +22,4 @@ CMDB uses the common field catalogue for endpoint, Business Service and Mission 
 
 Data changes require storage:check, relevant regression/provider tests, both offline guarded builds, compiled No-SQL smoke and real SQL parity on an explicitly disposable database. Compare the same selected dates and scopes. A skipped SQL test is not parity evidence. The reviewed NoSQL/calculation-contract.json fingerprints the retained schema, discovery rules and shared provider/upgrade contract.
 
-Run npm run setup:nosql only for a new empty store. populate:nosql and populate:vulnerabilities remain explicit sample-only operations with previews, backups and apply/demo acknowledgements; they cannot reintroduce retired fields. SQL exports need retained inventory tables. Migrate old stores to v2 before current population tools. See [sample evidence](sample-evidence.md), [database lifecycle](database.md), [offline builds](offline-builds.md) and [SDLC](sdlc.md).
+Run npm run setup:nosql only for a new empty store. populate:nosql and populate:vulnerabilities remain explicit sample-only operations with previews, backups and apply/demo acknowledgements; they cannot reintroduce retired fields. SQL exports need retained inventory tables and can also carry the optional observed evidence table. Migrate old stores to v2 before current population tools. See [sample evidence](sample-evidence.md), [database lifecycle](database.md), [offline builds](offline-builds.md) and [SDLC](sdlc.md).

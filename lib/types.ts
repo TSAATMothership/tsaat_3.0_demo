@@ -9,6 +9,8 @@ export type EnvironmentType = "Production" | "Development" | "UAT" | "Test";
 
 export type SupportStatus = "Supported" | "OutOfSupport" | "Unknown";
 
+export type ComplianceStatus = "Compliant" | "Non-compliant" | "Unknown";
+
 export type VulnerabilitySeverity = "Low" | "Medium" | "High" | "Critical";
 export type VulnerabilityExploitability =
   | "No Known Exploit"
@@ -242,6 +244,22 @@ export interface Dataset {
   assets: Asset[];
   discoveryCoverageEvaluations?: StoredDiscoveryCoverageEvaluation[];
   ciDependencies?: CiDependency[];
+  spiEvaluations?: StoredSpiEvaluation[];
+  findings?: Finding[];
+}
+
+export type SpiId = number;
+
+export interface SpiEvaluation {
+  spiId: SpiId;
+  outcomeKey?: string;
+  status: ComplianceStatus;
+  evidence: Record<string, string | number | boolean | null>;
+  reasons: string[];
+}
+
+export interface StoredSpiEvaluation extends SpiEvaluation {
+  assetId: string;
 }
 
 export type DiscoveryCoverageValue = 1 | 0 | null;
@@ -254,6 +272,73 @@ export interface StoredDiscoveryCoverageEvaluation {
   coverageCompliance: boolean;
 }
 
+export interface StoredKpiEvaluation {
+  kpiId: string;
+  displayOrder: number;
+  calculationKey: string;
+  score: string;
+  scorePercent: number;
+  compliantCount: number;
+  applicableCount: number;
+  nonCompliantCount: number;
+  unknownCount: number;
+  highPriorityCount: number;
+}
+
+export interface AssetSpiEvaluation {
+  assetId: string;
+  assetType: AssetType;
+  networkId: string;
+  systemId: string | null;
+  environmentType: EnvironmentType | null;
+  securityDomain: SecurityDomain;
+  systemCriticality: SystemCriticality | null;
+  discoveryCoverageCompliant: boolean;
+  evaluations: SpiEvaluation[];
+}
+
+export interface RollupCounts {
+  compliant: number;
+  nonCompliant: number;
+  unknown: number;
+  impactedAssets: number;
+}
+
+export interface RollupResult {
+  scopeType: "network" | "system" | "environment";
+  scopeId: string;
+  spiId: SpiId;
+  status: ComplianceStatus;
+  counts: RollupCounts;
+}
+
+export type FindingSeverity = string;
+
+export type FindingWorkflowStatus = "open" | "closed";
+
+export interface Finding {
+  id: string;
+  spiId: SpiId;
+  priorityRank: number;
+  severity: FindingSeverity;
+  rawPriorityRank?: number;
+  rawSeverity?: FindingSeverity;
+  sourceKind?: "persisted" | "generated";
+  status: FindingWorkflowStatus;
+  complianceStatus: ComplianceStatus;
+  timestamp: string;
+  closedTimestamp?: string | null;
+  scope: {
+    networkId: string;
+    systemId: string | null;
+    environmentType: EnvironmentType | null;
+    assetId: string;
+  };
+  title: string;
+  evidence: Record<string, string | number | boolean | null>;
+  recommendedAction: string;
+}
+
 export interface Filters {
   managedNetwork?: string;
   ictSystem?: string;
@@ -262,6 +347,18 @@ export interface Filters {
   securityDomain?: string;
   environment?: EnvironmentType;
   assetType?: AssetType;
+  severity?: FindingSeverity;
   missionCapability?: string;
   businessService?: string;
+}
+
+export interface AnalyticsResult {
+  evaluations: AssetSpiEvaluation[];
+  findings: Finding[];
+  networkRollups: RollupResult[];
+  systemRollups: RollupResult[];
+  environmentRollups: RollupResult[];
+  overallCompliancePercent: number;
+  statusTotals: RollupCounts;
+  productionCriticalExposureAssetIds: string[];
 }

@@ -31,6 +31,28 @@ export interface EndpointFilters {
   columns: Partial<Record<EndpointColumn, string[]>>;
   recency: DiscoveryAge[];
 }
+export interface EndpointAssessmentFilter {
+  assessment: "spi" | "coverage";
+  status: "compliant" | "nonCompliant" | "unknown";
+  profile: "network" | "system";
+}
+
+export const endpointAssessmentStatuses = { compliant: "Compliant", nonCompliant: "Non-compliant", unknown: "Unknown" } as const;
+
+export function parseEndpointAssessmentFilter(value: unknown): EndpointAssessmentFilter | undefined {
+  if (value === undefined) return undefined;
+  if (!value || typeof value !== "object" || !("assessment" in value) || !("status" in value) || !("profile" in value)) {
+    throw new Error("Invalid endpoint assessment filter.");
+  }
+  const { assessment, status, profile } = value;
+  if ((assessment !== "spi" && assessment !== "coverage") ||
+      (status !== "compliant" && status !== "nonCompliant" && status !== "unknown") ||
+      (profile !== "network" && profile !== "system")) {
+    throw new Error("Invalid endpoint assessment filter.");
+  }
+  return { assessment, status, profile };
+}
+
 export const emptyEndpointFilters = (): EndpointFilters => ({ search: "", columns: {}, recency: [] });
 
 export function endpointValue(row: EndpointRecord, column: EndpointColumn): string {

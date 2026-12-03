@@ -1,11 +1,11 @@
-﻿import "server-only";
+import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 
 export interface StoreManifest {
   format: "tsaat-json-store"; schemaVersion: 2;
-  snapshots: Array<{ id: number; date: string; file: string }>;
+  snapshots: Array<{ id: number; date: string; file: string; observedEvidenceFile?: string }>;
 }
 export function jsonStoreDirectory() { return path.resolve(process.env.TSAAT_JSON_DATA_DIR || path.join(process.cwd(), "NoSQL", "data")); }
 export function storePath(relative: string) {

@@ -18,26 +18,30 @@ it('lists only active pages and popups while preserving independently cloned boo
   const source=defaultPersonaSettings();
   expect(source).toEqual(initialSettings);
   expect(parsePersonaSettings(initialSettings,{forWrite:true})).toEqual(initialSettings);
-  for (const schemaVersion of [1,2]) expect(parsePersonaSettings({...initialSettings,schemaVersion})).toEqual(initialSettings);
-  expect(PERSONA_SECTIONS.map(s=>s.id)).toEqual(['governance','discovery']);
-  expect(PERSONA_POPUPS.map(p=>p.id)).toEqual(['cmdb-details']);
-  for(const persona of source.personas){
-    expect(persona.sections).toEqual(PERSONA_SECTIONS.map(s=>s.id));
-    expect(persona.pages.filter(id=>id!=='discovery-software-insights')).toEqual(PERSONA_PAGES.map(p=>p.id));
-  }
+  const parsedLegacy = parsePersonaSettings({ ...initialSettings, schemaVersion: 2 });
+  expect(parsedLegacy).toEqual(initialSettings);
+  expect(PERSONA_SECTIONS.map(section => section.id)).toEqual(['governance', 'cyber-security', 'discovery', 'observed-measures', 'findings']);
+  expect(PERSONA_POPUPS.map(popup => popup.id)).toContain('affected-cis');
+  expect(personaAllowsHref(source, null, '/findings')).toBe(true);
+  expect(personaAllowsHref(source, 'analyst', '/findings')).toBe(false);
+  expect(personaAllowsPopup(source, null, 'discovery-tool-details')).toBe(true);
+  expect(personaAllowsPopup(source, 'analyst', 'discovery-tool-details')).toBe(false);
   source.personas[0].sections.length=0;
   expect(source.personas[1].sections).toHaveLength(2);
   expect(defaultPersonaSettings().personas[0].sections).toHaveLength(2);
 });
-it('removes retired permissions across revisions without granting replacement pages or mutating the source', () => {
+it('reads restored permissions from existing revisions while dropping still-retired entries', () => {
   const defaults=defaultPersonaSettings();
   const source={...defaults,personas:defaults.personas.map((persona,index)=>index?persona:{...persona,
     sections:[...RETIRED_PERSONA_SECTIONS,'governance'],pages:[...RETIRED_PERSONA_PAGES],popups:[...RETIRED_PERSONA_POPUPS]})};
   const before=JSON.stringify(source);
   for(const forWrite of [false,true]) {
     const parsed=parsePersonaSettings(source,{forWrite});
-    expect(parsed).toEqual(retirePersonaPermissions(source));
-    expect(parsed.personas[0]).toMatchObject({sections:['governance'],pages:[],popups:[]});
+    expect(parsed.personas[0]).toMatchObject({
+      sections: ['governance', 'cyber-security', 'observed-measures', 'findings'],
+      pages: ['network-risk-profile', 'ict-system-risk-profile', 'discovery-compliance', 'measures-summary', 'measures-kpi', 'measures-spi', 'discovery-tools', 'findings-register']
+    });
+    expect(retirePersonaPermissions(source).personas[0]).toMatchObject({sections:['governance'],pages:[],popups:[]});
     expect(personaShowsSection(parsed,'analyst','governance')).toBe(false);
     expect(personaAllowsHref(parsed,'analyst','/governance/end-point-insights')).toBe(false);
   }
@@ -65,7 +69,7 @@ it('enforces page and CMDB popup permissions separately and allows login-free un
   expect(personaAllowsHref(source,null,'/governance/end-point-insights')).toBe(true);
   for(const page of PERSONA_PAGES)expect(personaDestination(page.href).pageId).toBe(page.id);
 });
-it.each(['/discovery-coverage?discoveryView=installed-software-insights','/findings','/cyber-cop','/network-risk-profile','/ict-system-risk-profile','/measures','/report','/governance/trends','/discovery-coverage?discoveryView=tools-2'])('treats retired %s as an informational compatibility URL',href=>{
+it.each(['/discovery-coverage?discoveryView=installed-software-insights','/cyber-cop','/report','/governance/trends'])('treats retired %s as an informational compatibility URL',href=>{
   expect(personaDestination(href).pageId).toBeUndefined();
 });
 it('rejects invalid revisions, unknown/duplicate permissions, ambiguous labels and invalid IDs',()=>{

@@ -14,7 +14,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const showSection = (id: string) => !settings || personaShowsSection(settings, activePersona, id);
   const noSections = settings && activePersona && !PERSONA_PAGES.some(page => page.sidebar !== false && personaShowsPage(settings, activePersona, page.id));
   const [collapsed, setCollapsed] = useState(false);
-  const [expanded, setExpanded] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState(() => WORKSPACE_GROUPS.map(group => group.id));
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const params = new URLSearchParams(useSearchParams()?.toString());
@@ -61,10 +61,10 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             if (!showSection(group.id)) return null;
             const visibleItems = group.items.filter(item => (!settings || personaShowsPage(settings, activePersona, item.id)) && isWorkspaceItemVisible(item, params, active?.href));
             if (!visibleItems.length) return null;
-            const open = expanded.includes(group.label);
-            return <div className="workspace-nav-group" key={group.label}>
+            const open = expanded.includes(group.id);
+            return <div className="workspace-nav-group" key={group.id}>
               <button type="button" className="workspace-group-toggle" aria-expanded={open} aria-controls={`workspace-group-${index}`}
-                onClick={() => setExpanded((current) => open ? current.filter((label) => label !== group.label) : [...current, group.label])}>
+                onClick={() => setExpanded((current) => open ? current.filter((id) => id !== group.id) : [...current, group.id])}>
                 <span>{group.label}</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className={open ? "rotate-90" : ""}><path d="m9 5 7 7-7 7" /></svg>
               </button>

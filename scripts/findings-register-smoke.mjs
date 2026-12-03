@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+export async function checkFindingsRegister(page, { base, date, historicalDate, directory }) {
+  const desktop = { width: 1600, height: 1000 };
+  await page.setViewport(desktop);
+  const route = `${base}/findings?network=net-1&dataDate=${date}`;
+  assert.equal((await page.goto(route, { waitUntil: "networkidle0" })).status(), 200);
+  const trigger = '#finding-status-panel-open button[data-persona-popup="affected-cis"]';
+  await page.waitForSelector(`${trigger}:enabled`);
+  await page.focus(trigger);
+  await page.keyboard.press("Enter");
+  const dialog = 'dialog[aria-labelledby="finding-affected-ci"][open]';
+  await page.waitForSelector(dialog);
+  await page.locator(`${dialog} button[data-cmdb-asset-id]`).click();
+  await page.waitForSelector("dialog.cmdb-scope-panel[open]");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("dialog.cmdb-scope-panel[open]", { hidden: true });
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(dialog, { hidden: true });
+  assert(await page.$eval(trigger, button => button === document.activeElement), "Affected CIs returned focus");
+
+  const tab = "#finding-status-tab-closed";
+  await page.focus("#finding-status-tab-open");
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector(`${tab}[aria-selected="true"]`);
+  assert(await page.$eval(tab, button => button === document.activeElement), "Findings tabs retained keyboard focus");
+  const query = `network=net-1&dataDate=${date}&findingsTab=closed`;
+  const exported = await (await fetch(`${base}/api/findings/export?${query}`)).json();
+  assert(exported.findings.length > 0);
+  const finding = exported.findings[0];
+  const selection = { scope: { network: ["net-1"], system: [], dataDate: date }, asOf: date, status: "closed", findingIds: [finding.id] };
+  const reject = await fetch(`${base}/api/findings/export`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...selection, scope: { ...selection.scope, securityDomain: "NONE" } })
+  });
+  assert.equal(reject.status, 409, "An out-of-scope export selection is rejected");
+
+  fs.mkdirSync(directory, { recursive: true });
+  const client = await page.createCDPSession();
+  try {
+    await client.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: directory });
+    await page.locator("#finding-status-panel-closed .endpoint-export:enabled").click();
+    const file = path.join(directory, `dct-findings-${date}.xlsx`);
+    const deadline = Date.now() + 45000;
+    while (!fs.existsSync(file) && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
+    const bytes = fs.readFileSync(file);
+    assert.equal(bytes.readUInt32LE(0), 0x04034b50);
+    assert(bytes.includes(Buffer.from("Affected CIs")), "Workbook includes the Affected CIs sheet");
+  } finally {
+    await client.detach();
+  }
+  await page.setViewport({ width: 390, height: 844 });
+  const old = `${base}/findings?system=sys-1&securityDomain=NONE&dataDate=${historicalDate}`;
+  assert.equal((await page.goto(old, { waitUntil: "networkidle0" })).status(), 200);
+  await page.locator('button[aria-label="Hide sidebar"]').click();
+  await page.waitForSelector("h1");
+  assert.match(await page.$eval("main", main => main.textContent), /No findings are available/);
+  assert.equal(await page.$eval("#findings-date", input => input.max), historicalDate);
+  await page.setViewport(desktop);
+}

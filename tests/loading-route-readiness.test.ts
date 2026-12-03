@@ -60,7 +60,7 @@ describe("route loading readiness", () => {
       expect(source, pagePath).toContain(markerPath);
     }
 
-    expect(readRepoFile("app/networks/[networkId]/page.tsx")).toContain("RetiredFeature");
-    expect(readRepoFile("app/systems/[systemId]/page.tsx")).toContain("RetiredFeature");
+    expect(readRepoFile("app/networks/[networkId]/page.tsx")).toContain("redirect(riskDetailsHref");
+    expect(readRepoFile("app/systems/[systemId]/page.tsx")).toContain("redirect(riskDetailsHref");
   });
 });

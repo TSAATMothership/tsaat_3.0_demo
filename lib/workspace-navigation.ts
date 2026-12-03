@@ -37,7 +37,20 @@ export function sameWorkspaceScope(left: URLSearchParams, right: URLSearchParams
 
 /** Apply a pending selection to the current sidebar view, preserving its local tab and date. */
 export function workspaceScopeUpdateHref(pathname: string, params: URLSearchParams): string {
+  if (pathname === "/network-risk-profile" || pathname === "/ict-system-risk-profile") {
+    if (scopeIds(params.getAll("network")).length) pathname = "/network-risk-profile";
+    else if (scopeIds(params.getAll("system")).length) pathname = "/ict-system-risk-profile";
+  }
   return pathname + (params.size ? "?" + params : "");
+}
+
+export function legacyRiskProfileHref(pathname: "/network-risk-profile" | "/ict-system-risk-profile", searchParams: WorkspaceSearchParams): string {
+  const scope = new URLSearchParams();
+  for (const key of ["network", "system", "securityDomain", "dataDate"]) {
+    const value = searchParams[key];
+    if (value) scope.set(key, Array.isArray(value) ? value.join(",") : value);
+  }
+  return workspaceScopeUpdateHref(pathname, scope);
 }
 
 export interface WorkspaceItem { id: string; label: string; href: string; sidebar?: boolean }
@@ -49,13 +62,27 @@ export const WORKSPACE_GROUPS: WorkspaceGroup[] = [
     { id: "governance-endpoint-insights", label: "End Point Insights", href: "/governance/end-point-insights" },
     { id: "governance-vulnerability-insights", label: "Security Vulnerability Insights", href: "/governance/security-vulnerability-insights" }
   ] },
+  { id: "cyber-security", label: "Cyber Security", items: [
+    { id: "network-risk-profile", label: "Network Risk Profile", href: "/network-risk-profile" },
+    { id: "ict-system-risk-profile", label: "ICT System Risk Profile", href: "/ict-system-risk-profile" }
+  ] },
   { id: "discovery", label: "Discovery", items: [
     { id: "discovery-endpoints", label: "End Point Explorer", href: "/discovery-coverage?discoveryView=endpoints" },
     { id: "discovery-software", label: "Installed Software Explorer", href: "/discovery-coverage?discoveryView=installed-software" },
     { id: "discovery-vulnerabilities", label: "Security Vulnerability Explorer", href: "/discovery-coverage?discoveryView=security-vulnerabilities" },
+    { id: "discovery-compliance", label: "Discovery Compliance Explorer", href: "/discovery-coverage?discoveryView=compliance" },
     { id: "discovery-shadow-it", label: "Shadow IT Explorer", href: "/discovery-coverage?discoveryView=shadow-it" },
     { id: "discovery-topology", label: "Topology Explorer", href: "/discovery-coverage?discoveryView=topology" }
   ] },
+  { id: "observed-measures", label: "Observed Measures", items: [
+    { id: "measures-summary", label: "Measures Summary", href: "/measures" },
+    { id: "measures-kpi", label: "Key Performance Indicators (KPIs)", href: "/measures?measuresTab=measures-kpi" },
+    { id: "measures-spi", label: "Security Posture Indicators (SPIs)", href: "/measures?measuresTab=measures-spi" },
+    { id: "discovery-tools", label: "Discovery Tool Coverage", href: "/discovery-coverage?discoveryView=tools" }
+  ] },
+  { id: "findings", label: "Findings", items: [
+    { id: "findings-register", label: "Findings Register", href: "/findings" }
+  ] }
 ];
 export const WORKSPACE_LINKS: WorkspaceItem[] = [
 ];
@@ -73,9 +100,24 @@ export function activeWorkspaceItem(pathname: string, params: URLSearchParams): 
   const items = [...WORKSPACE_GROUPS.flatMap(group => group.items), ...WORKSPACE_LINKS];
   return items.find(item => {
     const target = new URL(item.href, "http://localhost");
-    return target.pathname === pathname && (pathname !== "/discovery-coverage" || target.searchParams.get("discoveryView") === (params.get("discoveryView") || "endpoints"));
+    if (target.pathname !== pathname) return false;
+    if (pathname === "/discovery-coverage") {
+      const view = params.get("discoveryView") || "endpoints";
+      const canonical = ["tools-2", "tool-coverage"].includes(view) ? "tools" : view;
+      return target.searchParams.get("discoveryView") === canonical;
+    }
+    if (pathname === "/measures") {
+      const tab = params.get("measuresTab");
+      const canonical = tab === "measures-kpi" || tab === "measures-spi" ? tab : null;
+      return target.searchParams.get("measuresTab") === canonical;
+    }
+    return true;
   });
 }
-export function isWorkspaceItemVisible(item: WorkspaceItem, _params: URLSearchParams, _activeHref?: string): boolean {
-  return item.sidebar !== false;
+export function isWorkspaceItemVisible(item: WorkspaceItem, params: URLSearchParams, activeHref?: string): boolean {
+  if (item.sidebar === false) return false;
+  if (item.href === activeHref) return true;
+  if (item.id === "ict-system-risk-profile") return !scopeIds(params.getAll("network")).length;
+  if (item.id === "network-risk-profile") return !scopeIds(params.getAll("system")).length;
+  return true;
 }

@@ -10,19 +10,23 @@ import { checkVulnerabilityInsights } from './vulnerability-insights-smoke.mjs';
 import { checkInstalledSoftwareInsights } from './installed-software-insights-smoke.mjs';
 import { checkSoftwareInsightsPdf } from './software-insights-pdf-smoke.mjs';
 import { checkInventoryInsightsReports } from './inventory-insights-report-smoke.mjs';
+import { checkFindingsRegister } from './findings-register-smoke.mjs';
+import { checkRiskProfiles } from './risk-profiles-smoke.mjs';
 import { checkTopologyExplorer } from './topology-explorer-smoke.mjs';
 import { checkSettingsRetirement } from './settings-retirement-smoke.mjs';
 import { checkHeaderLayout } from './header-layout-smoke.mjs';
 import { checkWorkspaceScopeNotice } from './workspace-scope-notice-smoke.mjs';
 import { checkPersonas } from './personas-smoke.mjs';
 import { checkPersonaCatalogue } from './persona-catalogue-smoke.mjs';
+import { checkObservedMeasures } from './observed-measures-smoke.mjs';
+import { checkDiscoveryCoverage } from './discovery-coverage-smoke.mjs';
 
 /** Same compiled feature checks and selected history for both providers. All mutable stores are isolated. */
 export async function checkInventoryRuntime(provider) {
   assert(['json','sql'].includes(provider));
   // Optional focused reruns leave the common routes/API/download/restart checks
   // enabled. Release/CI callers omit this variable and exercise every feature.
-  const features = ['endpoint-insights','vulnerability-insights','software-insights','pdfs','topology','settings'];
+  const features = ['endpoint-insights','vulnerability-insights','software-insights','pdfs','topology','settings','discovery','measures','risk-profiles','findings'];
   const selected = new Set(process.env.TSAAT_SMOKE_FEATURES?.split(',').filter(Boolean) ?? features);
   assert(selected.size && [...selected].every(name => features.includes(name)), 'Unknown or empty TSAAT_SMOKE_FEATURES selection.');
   const database = process.env.TSAAT_EVIDENCE_PARITY_DATABASE;
@@ -69,12 +73,14 @@ export async function checkInventoryRuntime(provider) {
       assert(!await page.$('[data-nextjs-dialog-overlay]'),route);assert.deepEqual(errors,[],route);
     }
     const explorerViews=['endpoints','installed-software','security-vulnerabilities','shadow-it','topology'];
-    const routes=['/governance/installed-software-insights','/governance/end-point-insights','/governance/security-vulnerability-insights',...explorerViews.map(view=>'/discovery-coverage?discoveryView='+view)];
+    const routes=['/governance/installed-software-insights','/governance/end-point-insights','/governance/security-vulnerability-insights',
+      '/findings','/measures','/measures?measuresTab=measures-kpi','/measures?measuresTab=measures-spi','/network-risk-profile','/ict-system-risk-profile',
+      ...[...explorerViews,'tools','compliance'].map(view=>'/discovery-coverage?discoveryView='+view)];
     for(const route of routes)for(const [scope,selected]of [['network=net-1',date],['system=sys-1',historicalDate],['network=net-1&securityDomain=NONE',date]])await navigate(route,scope,selected);
-    for(const route of ['/findings','/measures','/report','/cyber-cop','/network-risk-profile','/ict-system-risk-profile','/governance/trends','/governance/insights','/governance/discovery-insights','/discovery-coverage?discoveryView=patch-management','/discovery-coverage?discoveryView=installed-software-insights']){
+    for(const route of ['/report','/cyber-cop','/governance/trends','/governance/insights','/governance/discovery-insights','/discovery-coverage?discoveryView=patch-management','/discovery-coverage?discoveryView=installed-software-insights']){
       await navigate(route);assert((await page.$eval('main',node=>node.textContent)).includes('retired'),route);
     }
-    for(const route of ['/api/findings/export','/api/measures/settings','/api/report/summary','/api/discovery-coverage/overview-report','/api/settings/database'])assert.equal((await fetch(base+route)).status,410,route);
+    for(const route of ['/api/measures/settings','/api/report/summary','/api/discovery-coverage/overview-report','/api/settings/database'])assert.equal((await fetch(base+route)).status,410,route);
     const settingsBefore=await(await fetch(base+'/api/settings/personas')).json();
     assert.equal((await fetch(base+'/api/settings/personas',{method:'PUT',body:'not-json'})).status,405);
     for(const method of ['GET','PUT'])assert.equal((await fetch(base+'/api/discovery-tools/settings',{method})).status,410);
@@ -101,7 +107,11 @@ export async function checkInventoryRuntime(provider) {
       await checkSoftwareInsightsPdf(page,{date,historicalDate,directory:path.join(directory,'software-pdfs'),artifacts});
       await checkInventoryInsightsReports(page,{date,historicalDate,directory:path.join(directory,'inventory-pdfs'),artifacts});
     }
+    if(selected.has('findings')) await checkFindingsRegister(page,{base,date,historicalDate,directory:path.join(directory,'findings-downloads')});
+    if(selected.has('risk-profiles')) await checkRiskProfiles(page,{base,date,historicalDate,artifacts,directory:path.join(directory,'risk-profile-downloads')});
     if(selected.has('topology')) await checkTopologyExplorer(page,{date,historicalDate,artifacts,directory,provider});
+    if(selected.has('measures')) await checkObservedMeasures(page,{base,date,historicalDate,artifacts,directory:path.join(directory,'measures-downloads')});
+    if(selected.has('discovery')) await checkDiscoveryCoverage(page,{base,date,historicalDate,artifacts,directory:path.join(directory,'discovery-downloads')});
     await navigate('/discovery-coverage?discoveryView=endpoints');
     if(selected.has('settings')) {
       await checkSettingsRetirement(page,{date,historicalDate,artifacts});await checkPersonas(page,{artifacts});await checkPersonaCatalogue(page);
@@ -114,7 +124,7 @@ export async function checkInventoryRuntime(provider) {
     assert.equal((await fetch(base+'/api/discovery-tools/settings')).status,410);
     assert(!fs.existsSync(path.join(directory,'logindetails')));
     if(provider==='json')assert(!fs.existsSync(path.join(directory,'DB_config')),'No-SQL must not create SQL configuration');
-    console.log(`Compiled ${provider} smoke passed: eight retained views, current/historical/empty scopes, retired routes/APIs, four Excel downloads, CMDB keyboard focus, restart persistence; feature checks: ${[...selected].join(', ')}.`);
+    console.log(`Compiled ${provider} smoke passed: ${routes.length} views, current/historical/empty scopes, retired routes/APIs, inventory workbook downloads, CMDB keyboard focus, restart persistence; feature checks: ${[...selected].join(', ')}.`);
   } catch(error){console.error(output.slice(-3000));throw error;}
   finally{
     await browser?.close();await stop();

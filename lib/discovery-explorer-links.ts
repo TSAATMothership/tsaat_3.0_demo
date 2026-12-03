@@ -6,6 +6,7 @@ import { scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation
 import { securityDomainFilter } from "@/lib/security-domain.mjs";
 
 type ExplorerFilters = {
+  compliance: ExplorerTableFilters;
   endpoints: EndpointFilters;
   "installed-software": SoftwareFilters;
   "security-vulnerabilities": ExplorerTableFilters;

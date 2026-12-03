@@ -1,7 +1,7 @@
-# Cyber COP — retired
+# Cyber Security
 
-Retired on 2026-11-11 at the user's request. This feature is no longer part of the current application. Its compatibility URLs return a retirement page or HTTP 410 without invoking the retired provider or report operations.
+Cyber Security contains [Network Risk Profile](03-Networks.md) and [ICT System Risk Profile](05-ICT-Systems.md). Each view uses the applied header network or ICT system selection, Security Domains and resolved snapshot date. The Explorer and compliance heatmap link directly to matching evidence. Profile summaries and remediation reports share the same scoped measure and finding calculations in both builds.
 
-Feature-exclusive code, SQL objects, JSON payloads and references have been removed. Historical SQL migration files remain immutable; fresh setup does not replay them. Existing stores require the paired, backed-up upgrade described in [Feature retirement and data alignment](../docs/feature-retirement.md).
+The legacy Cyber COP, service impact, ICT system impact and dependency pages remain retired. Their compatibility URLs retain the existing retirement behavior. [Topology Explorer](20-Topology-Explorer.md) provides current business impact and dependency views.
 
-Retained features and acceptance contracts are listed in the [solution design index](TSAAT-Solution-Design-Index.md).
+Validate both profiles with an earlier snapshot, a narrower domain selection, keyboard tab navigation, a details panel and its focus return, and the remediation report. See the [SDLC](../docs/sdlc.md).

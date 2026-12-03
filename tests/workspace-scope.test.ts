@@ -50,13 +50,13 @@ describe("workspace scope", () => {
     expect(applied.get("network")).toBe("net-a");
     expect(sameWorkspaceScope(applied, switched)).toBe(false);
   });
-  it("preserves the current view, when applying header filters", () => {
+  it("preserves the current view or selects its matching risk profile when applying header filters", () => {
     for (const item of [...WORKSPACE_GROUPS.flatMap((group) => group.items), ...WORKSPACE_LINKS]) {
       const current = new URL(workspaceHref(item.href, new URLSearchParams("network=net-a&dataDate=2026-10-31")), "http://localhost");
       current.searchParams.set("page", "3");
       const draft = updateWorkspaceScope(current.searchParams, "system", ["sys-a", "sys-b"]);
       const updated = new URL(workspaceScopeUpdateHref(current.pathname, draft), current.origin);
-      const expectedHref = item.href;
+      const expectedHref = item.id === "network-risk-profile" ? "/ict-system-risk-profile" : item.href;
       const selected = activeWorkspaceItem(updated.pathname, updated.searchParams)!;
       expect(selected.href).toBe(expectedHref);
       expect(updated.searchParams.get("dataDate")).toBe("2026-10-31");

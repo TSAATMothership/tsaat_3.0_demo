@@ -2,9 +2,16 @@ import "server-only";
 import * as sql from "@/lib/sql-data-loader";
 import { jsonDataProvider } from "@/lib/json-store/data-loader";
 import { IS_JSON_BUILD } from "@/lib/data-provider-mode";
+import { loadJsonSnapshotObservedMeasureEvidence } from "@/lib/json-store/observed-evidence";
+import { loadSqlSnapshotObservedMeasureEvidence } from "@/lib/sql-observed-evidence";
+export { loadFindingDisplayConfiguration } from "@/lib/findings-display-configuration";
+
+export const loadSnapshotObservedMeasureEvidence = IS_JSON_BUILD
+  ? loadJsonSnapshotObservedMeasureEvidence : loadSqlSnapshotObservedMeasureEvidence;
 
 // One shared contract; the build fixes the provider for every page and API.
 const provider: typeof sql = IS_JSON_BUILD ? jsonDataProvider : sql;
+export const loadObservedMeasuresConfiguration = provider.loadObservedMeasuresConfiguration;
 export type { DatasetLoadProfile, WorkspaceFilterOptions, EndpointExplorerData, InstalledSoftwareExplorerData, SecurityVulnerabilityExplorerData, ShadowItExplorerData } from "@/lib/sql-data-loader";
 export const loadCurrentDataset = provider.loadCurrentDataset;
 export const loadSnapshots = provider.loadSnapshots;

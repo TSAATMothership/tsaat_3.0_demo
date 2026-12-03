@@ -9,6 +9,14 @@ export interface DiscoveryCoverageResult {
   coverageCompliance: boolean;
 }
 
+export type DiscoveryAssessmentStatus = "compliant" | "nonCompliant" | "unknown" | "inapplicable";
+
+export function discoveryAssessmentStatus(coverage: DiscoveryCoverageResult, hasEvidence: boolean): DiscoveryAssessmentStatus {
+  if (!Object.values(coverage.toolValues).some(value => value !== null)) return "inapplicable";
+  if (!hasEvidence) return "unknown";
+  return coverage.coverageCompliance ? "compliant" : "nonCompliant";
+}
+
 export function discoveryCoverageByAssetId(
   evaluations: StoredDiscoveryCoverageEvaluation[] | undefined
 ): Map<string, StoredDiscoveryCoverageEvaluation> {

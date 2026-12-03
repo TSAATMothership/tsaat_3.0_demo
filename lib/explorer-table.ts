@@ -3,18 +3,22 @@ export type ExplorerSortDirection = "asc" | "desc";
 export type ExplorerTableSort = { key: string; direction: ExplorerSortDirection };
 export type ExplorerColumn<T> = {
   key: string; label: string; value: (row: T) => string | number | null | undefined;
+  facetValues?: (row: T) => readonly string[];
   range?: { value: (row: T) => number | null | undefined; unit: string; min?: number; step?: number; sortable?: boolean };
 };
 export type ExplorerTableFilters = { search: string; columns: Record<string, string[]>; ranges?: Record<string, ExplorerNumberRange> };
-export type ExplorerTableRow<T> = { row: T; values: Record<string, string>; rangeValues: Record<string, number | null | undefined>; search: string };
+export type ExplorerTableRow<T> = { row: T; values: Record<string, readonly string[]>; rangeValues: Record<string, number | null | undefined>; search: string };
 export const hasExplorerNumberRange = (range?: ExplorerNumberRange) => range?.min !== undefined || range?.max !== undefined;
 export const emptyExplorerTableFilters = (): ExplorerTableFilters => ({ search: "", columns: {} });
 
 export function prepareExplorerRows<T>(rows: T[], columns: ExplorerColumn<T>[], searchText?: (row: T) => string): ExplorerTableRow<T>[] {
   return rows.map((row) => {
-    const values = Object.fromEntries(columns.map((column) => [column.key, String(column.value(row) ?? "Not recorded")]));
+    const displayValues = columns.map(column => String(column.value(row) ?? "Not recorded"));
+    const values = Object.fromEntries(columns.map((column, index) => [column.key,
+      column.facetValues ? [...new Set(column.facetValues(row))] : [displayValues[index]]
+    ]));
     const rangeValues = Object.fromEntries(columns.filter(column => column.range).map(column => [column.key, column.range!.value(row)]));
-    return { row, values, rangeValues, search: [...Object.values(values), searchText?.(row) ?? ""].join(" ").toLocaleLowerCase() };
+    return { row, values, rangeValues, search: [...displayValues, searchText?.(row) ?? ""].join(" ").toLocaleLowerCase() };
   });
 }
 
@@ -27,7 +31,7 @@ export function queryExplorerRows<T>(rows: ExplorerTableRow<T>[], columns: Explo
   const matching: ExplorerTableRow<T>[] = [];
   for (const entry of rows) {
     if (search && !entry.search.includes(search)) continue;
-    const misses = new Set(selections.filter(([key, values]) => !values.includes(entry.values[key])).map(([key]) => key));
+    const misses = new Set(selections.filter(([key, values]) => !entry.values[key].some(value => values.includes(value))).map(([key]) => key));
     for (const [key, range] of ranges) {
       const value = entry.rangeValues[key];
       if (value == null || !Number.isFinite(value) || (range.min !== undefined && value < range.min) || (range.max !== undefined && value > range.max)) misses.add(key);
@@ -36,8 +40,7 @@ export function queryExplorerRows<T>(rows: ExplorerTableRow<T>[], columns: Explo
     if (misses.size > 1) continue;
     for (const { key } of columns) {
       if (misses.size && !misses.has(key)) continue;
-      const value = entry.values[key];
-      counts[key].set(value, (counts[key].get(value) ?? 0) + 1);
+      for (const value of entry.values[key]) counts[key].set(value, (counts[key].get(value) ?? 0) + 1);
     }
   }
   if (sort && columns.some(column => column.key === sort.key && column.range?.sortable)) {

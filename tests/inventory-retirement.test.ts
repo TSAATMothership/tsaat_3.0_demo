@@ -11,18 +11,21 @@ import { auditSampleEvidence, auditSampleHistory } from '../scripts/sample-evide
 
 beforeEach(() => vi.stubGlobal('React', React));
 afterEach(() => vi.unstubAllGlobals());
-it('contains only retained workspace sections and destinations', () => {
-  expect(WORKSPACE_GROUPS.map(group => group.label)).toEqual(['Governance', 'Discovery']);
+it('exposes the retained and restored workspace sections and moves coverage into Observed Measures', () => {
+  expect(WORKSPACE_GROUPS.map(group => group.label)).toEqual(['Governance', 'Cyber Security', 'Discovery', 'Observed Measures', 'Findings']);
   expect(WORKSPACE_LINKS).toEqual([]);
   expect(WORKSPACE_GROUPS.flatMap(group => group.items).filter(item => item.sidebar !== false).map(item => item.label)).toEqual([
     'Installed Software Insights', 'End Point Insights', 'Security Vulnerability Insights',
-    'End Point Explorer', 'Installed Software Explorer', 'Security Vulnerability Explorer', 'Shadow IT Explorer', 'Topology Explorer'
+    'Network Risk Profile', 'ICT System Risk Profile',
+    'End Point Explorer', 'Installed Software Explorer', 'Security Vulnerability Explorer', 'Discovery Compliance Explorer', 'Shadow IT Explorer', 'Topology Explorer',
+    'Measures Summary', 'Key Performance Indicators (KPIs)', 'Security Posture Indicators (SPIs)', 'Discovery Tool Coverage',
+    'Findings Register'
   ]);
 });
 it('keeps retirement responses uncached and links back with the selected scope, domain and date', async () => {
   const response = retiredFeatureResponse();
   expect(response.status).toBe(410); expect(response.headers.get('Cache-Control')).toBe('no-store');
-  const html = renderToStaticMarkup(React.createElement(RetiredFeature, { pathname: '/findings', searchParams: { system: 'sys-1', securityDomain: 'SECRET', dataDate: '2026-10-31' } }));
+  const html = renderToStaticMarkup(React.createElement(RetiredFeature, { pathname: '/report', searchParams: { system: 'sys-1', securityDomain: 'SECRET', dataDate: '2026-10-31' } }));
   expect(html).toContain('retired'); expect(html).toContain('system=sys-1'); expect(html).toContain('securityDomain=SECRET'); expect(html).toContain('dataDate=2026-10-31');
 });
 it('retires old APIs before any provider or document operation', async () => {

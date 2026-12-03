@@ -713,3 +713,4 @@ Apply approved missing upgrades only; 026 contains demonstration metadata.
 | [031_persona_navigation_settings.sql](../../Database%20Schema/migrations/031_persona_navigation_settings.sql) | 0c5dabbd96dc120e4238533777c8bac3c19a742c6b9de0b6e8950a0f55be7436 |
 | [032_model_ci_cmdb_attributes.sql](../../Database%20Schema/migrations/032_model_ci_cmdb_attributes.sql) | ea8b0ec1e93febdfe99b525c564d5e22dd0d7ffc1c74d61d85292ef27598f2f8 |
 | [033_retire_analytics_features.sql](../../Database%20Schema/migrations/033_retire_analytics_features.sql) | 5dbb457c78f2981e5ccd54a90ba10d8b22141fe962e39b9b9c5654e7fe5154d1 |
+| [034_restore_observed_analytics.sql](../../Database%20Schema/migrations/034_restore_observed_analytics.sql) | aa9481b97c1dd80534cf06c11cfce6f9e216c108af4da8f22b4741abe37ee335 |

@@ -1,5 +1,31 @@
 # Validation records
 
+## Synthetic findings and KPI evidence - 2026-12-03
+
+The shared sample fixture now contains 50 consecutive daily synthetic SPI-6 openings from 2026-09-19 to 2026-11-07. Eight weekly snapshots record the corresponding open and closed workflow, retain original CI records and findings, and cover all applicable SPI assessments. KPI coverage includes 12 modelled networks and 27 modelled ICT systems. The SQL sample loader preserves absent ICT system ATO and DIIS identifiers, as the JSON loader already does. Neither the schema version nor the indicator rules need an upgrade. The scope selected focused tooling/source checks, evidence/storage audit, both guarded builds, real provider parity and compiled app flows. Dependency installation, route inventory changes and release packaging were outside this change.
+
+Validation loaded fresh disposable SQL database `TSAAT_EvidenceParity_Synthetic_20261203_B` and isolated JSON directory `.local/synthetic-measure-store-20261203`. Both builds, 24 focused tests including all-eight-date real SQL/JSON parity, ten change-impact tests, storage and documentation checks passed. Compiled browser checks verified the trailing 30 days of the trend, SPI-6 register evidence and the early missing ATO versus later compliant KPI. The compiled No-SQL smoke also passed the 16-view baseline and the focused discovery, measures, risk profile, findings and topology checks. The preview processes use the dedicated sample stores, bound to loopback ports 39491 (No-SQL) and 39492 (SQL).
+
+## Filtered risk destinations and default sidebar expansion - 2026-12-03
+
+Assessment. Chart links now use the existing SPI count and discovery compliance table controls with the selected scope and snapshot. Discovery Compliance uses the same coverage status projection as the risk profiles, including unknown and inapplicable states, and exports the filtered rows. All available sidebar sections open on load and refresh. Selected checks cover navigation, keyboard interaction, display and export filtering, provider parity and both guarded builds. Schema upgrades, generated route inventories, dependency installation and release packaging were outside this change.
+
+Evidence. All 69 focused tests, both guarded builds, storage and documentation checks passed. Real SQL/No-SQL parity passed across the eight weekly snapshots with the selected disposable analytics database. Targeted browser checks on both compiled providers confirmed initial and refreshed sidebar expansion, keyboard navigation to filtered SPIs, chart navigation to filtered Discovery Compliance and matching export rows.
+
+## Risk chart drill-through destination - 2026-12-03
+
+The risk charts open the existing End Point Explorer with the selected assessment status. The displayed inventory and the Excel export use the same scoped endpoint selection. Testing covered keyboard and pointer navigation, a historical snapshot with a selected security domain, matching export rows, clearing the assessment filter and legacy chart links. The 26 focused tests and eight-date SQL/JSON calculation parity passed on the disposable analytics database. Lint, types, documentation and storage checks passed. The existing provider queries and assessment rules supply the filter, so schema upgrades, generated route inventory changes and dependency or build validation were outside this change.
+
+## Restored analytics workspaces - 2026-12-03
+
+Assessment. The port changes navigation, feature tables, modal interactions, worker exports, measure calculations and dated evidence in both providers. It also changes the shared persona catalogue, setup/population tooling and generated inventories. The application continues to use its login-free access model, existing header scope and saved SQL transport policy. Dependencies, build configuration and release packaging are unchanged. A fresh empty-cache install and full release gate were outside this source change. Validation selected lint/types, focused source and tooling checks, storage/evidence, both guarded builds, compiled browser checks, real SQL/JSON parity and documentation generation/check.
+
+Results. The focused source run passed 184 tests across 17 files. Two observed-evidence tests passed separately with live SQL, and 15 tooling tests passed. Storage/evidence validated all eight source dates. Migration 034 ran in fresh setup and reran successfully on the same selected disposable database. JSON population regression verified backup, append and repeat behavior, including publication of the corresponding evidence file. Existing installed stores were left untouched.
+
+The isolated SQL database `TSAAT_ObservedPort_20261203_A` and isolated JSON store matched across the eight weekly snapshots dated 2026-09-19 through 2026-11-07. Checks compared raw historical finding and OS evidence, classification, KPI/SPI outputs and Discovery Compliance rows for matching network, ICT system, domain subset and empty domain selections. The SQL and No-SQL risk report jobs also matched across 12 date/scope combinations.
+
+Both guarded builds passed with local archive verification. Compiled No-SQL smoke covered 16 views, current and historical scope, empty domains, compatibility routes, documents, keyboard interaction and restart persistence, with focused checks for all four restored areas. Compiled SQL browser checks used the disposable database for the same restored areas. PDF checks opened generated risk and measure documents, and workbook checks confirmed downloads for discovery compliance and the Findings Register. Documentation and repository hygiene checks passed.
+
 ## Focused reads and build compatibility - 2026-11-13
 
 Assessment and evidence: [scalability improvements](scalability-improvements.md), with the design boundary in [ADR 0034](adr/0034-focused-reads-and-toolchain-floors.md). Query/runtime and build tooling changes selected the coordinated provider checks, fresh empty-cache offline installation, full source gate, both guarded builds and compiled browser coverage. No persisted schema, evidence or calculation meaning changed, so forward migrations and operational-store upgrades are not applicable.

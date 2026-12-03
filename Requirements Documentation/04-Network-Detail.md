@@ -1,7 +1,9 @@
-# Network Detail — retired
+# Network Details panel
 
-Retired on 2026-11-11 at the user's request. This feature is no longer part of the current application. Its compatibility URLs return a retirement page or HTTP 410 without invoking the retired provider or report operations.
+A Network Explorer name opens the Network Risk Profile in a new tab with the selected network, the current Security Domains and the resolved snapshot. The details panel opens automatically and the originating explorer preserves its filters and position. Legacy /networks/[networkId] bookmarks open the same details panel.
 
-Feature-exclusive code, SQL objects, JSON payloads and references have been removed. Historical SQL migration files remain immutable; fresh setup does not replay them. Existing stores require the paired, backed-up upgrade described in [Feature retirement and data alignment](../docs/feature-retirement.md).
+The panel shows the description, owner, support email, service catalogue, ATO, DIIS, related ICT systems and a footprint grouped by canonical CI type. Missing contact and identifier values are shown explicitly. Related systems come from declared, assigned and recorded CI relationships within scope. Selecting a related system opens its details in a new tab with the same Security Domains and snapshot.
 
-Retained features and acceptance contracts are listed in the [solution design index](TSAAT-Solution-Design-Index.md).
+The native dialog supports Close and Escape. Closing returns focus to the Explorer tab. Detail access follows the existing persona popup preference. The report and CI calculations use the existing snapshot provider facades.
+
+Sources include lib/risk-profile.ts and components/risk-entity-details-panel.tsx.

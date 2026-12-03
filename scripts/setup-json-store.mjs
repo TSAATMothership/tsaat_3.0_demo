@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { SAMPLE_EVIDENCE_PROFILE, auditSampleEvidence } from "./sample-evidence.mjs";
+import { auditSnapshotObservedEvidence } from "../lib/snapshot-observed-evidence.mjs";
 export const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export async function initializeJsonStore({ target = process.env.TSAAT_JSON_DATA_DIR || path.join(repositoryRoot, "NoSQL", "data"), sourceRoot = repositoryRoot } = {}) {
   target = path.resolve(target);
@@ -30,6 +31,12 @@ export async function initializeJsonStore({ target = process.env.TSAAT_JSON_DATA
       if (value.sampleDataProfile === SAMPLE_EVIDENCE_PROFILE) {
         const audit = auditSampleEvidence(value);
         if (audit.errors.length) throw new Error('Invalid bundled sample evidence: ' + audit.errors.slice(0, 5).join(', '));
+      }
+      if (value.observedEvidence !== undefined) {
+        const evidence = auditSnapshotObservedEvidence(value.observedEvidence, value);
+        await fs.mkdir(path.join(staging, "analytics"), { recursive: true });
+        await fs.writeFile(path.join(staging, "analytics", (index + 1) + ".json"), JSON.stringify(evidence) + "\n");
+        delete value.observedEvidence;
       }
       value = normalizeDatasetSecurityDomains(value);
       const file = "snapshots/" + name;

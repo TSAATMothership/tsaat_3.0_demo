@@ -1,7 +1,9 @@
-# Findings and Evidence — retired
+# Findings Register and evidence
 
-Retired on 2026-11-11 at the user's request. This feature is no longer part of the current application. Its compatibility URLs return a retirement page or HTTP 410 without invoking the retired provider or report operations.
+The Findings section opens the register for the applied managed network or ICT system, security domains and snapshot date. The Open and Closed tabs show recorded workflow at the selected **As of** date, bounded by the selected snapshot and a two-year lookback. A closure after that date leaves the finding open in that view. Priority and severity use the active measure configuration. The register reads persisted findings independently of current SPI evaluation status.
 
-Feature-exclusive code, SQL objects, JSON payloads and references have been removed. Historical SQL migration files remain immutable; fresh setup does not replay them. Existing stores require the paired, backed-up upgrade described in [Feature retirement and data alignment](../docs/feature-retirement.md).
+Use the table's standard search and column filters, including a numeric duration range and sort. Duration counts UTC calendar days open. The SPI cell opens Affected CIs, with canonical device name, IP address, model, last discovery, discovery source and asset type. Device names open CMDB at the applied snapshot. Escape closes dialogs and returns focus to the trigger.
 
-Retained features and acceptance contracts are listed in the [solution design index](TSAAT-Solution-Design-Index.md).
+Export Excel generates Findings and Affected CIs sheets through the browser document worker. It exports all matching rows in their current sort order and includes each affected CI once. The server checks every requested ID against the canonical scope, snapshot, date and status. Stale or out-of-scope selections are rejected. Scoped JSON/CSV and affected-CI compatibility endpoints remain available.
+
+Historical findings in the eight bundled sample snapshots retain their IDs, event times, workflow and original evidence. The addition of labelled synthetic SPI-6 workstation findings gives the latest sample history at least 30 consecutive dates with new findings. The sample data has findings for each configured SPI type while retaining applicability and unknown outcomes. Existing installations can continue with empty findings until matching historical evidence is recovered. See [analytics storage](../docs/observed-analytics-storage.md).

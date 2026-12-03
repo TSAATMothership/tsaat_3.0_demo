@@ -44,9 +44,11 @@ export function isDocumentSourcePath(value: string): boolean {
   let url: URL; try { url = new URL(value, "https://tsaat.invalid"); } catch { return false; }
   if (url.origin !== "https://tsaat.invalid" || !value.startsWith("/") || value.startsWith("//")) return false;
   return [
+    /^\/api\/tasking-report$/,
     /^\/api\/governance\/(end-point-insights|security-vulnerability-insights)\/report$/,
     /^\/api\/discovery\/installed-software-insights\/report$/,
-    /^\/api\/discovery-coverage\/(endpoints|installed-software|security-vulnerabilities|shadow-it)\/export$/
+    /^\/api\/(networks|systems)\/remediation-report$/,
+    /^\/api\/discovery-coverage\/(endpoints|installed-software|security-vulnerabilities|shadow-it|compliance)\/export$/
   ].some(pattern => pattern.test(url.pathname));
 }
 

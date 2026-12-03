@@ -3,10 +3,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import type { Dataset } from '../lib/types';
+import type { SnapshotObservedEvidenceV1 } from '../lib/snapshot-observed-evidence.mjs';
 import { auditSampleEvidence, auditSampleHistory, completeSampleEvidence, redateSampleDataset } from '../scripts/sample-evidence.mjs';
 import { appendSampleEvidence } from '../scripts/append-sample-evidence.mjs';
 
-const current: Dataset = JSON.parse(await fs.readFile('data/current.json', 'utf8'));
+const current: Dataset & { observedEvidence: SnapshotObservedEvidenceV1 } = JSON.parse(await fs.readFile('data/current.json', 'utf8'));
 describe('common SQL and JSON weekly evidence', () => {
   it('requires four complete weeks, rejects gaps and duplicate dates', () => {
     const history = Array.from({ length: 5 }, (_, index) => redateSampleDataset(current, -7 * index));
@@ -37,7 +38,8 @@ describe('common SQL and JSON weekly evidence', () => {
     try {
       const target = path.join(root, 'store');
       await fs.mkdir(path.join(target, 'snapshots'), { recursive: true }); await fs.mkdir(path.join(target, 'settings'));
-      const old = { ...current, snapshotDate: '2025-01-01', snapshotId: 1 };
+      const { observedEvidence, ...sourceInventory } = current;
+      const old = { ...redateSampleDataset(sourceInventory, -7 * 8), snapshotId: 1 };
       const original = JSON.stringify(old);
       await fs.writeFile(path.join(target, 'snapshots/old.json'), original);
       await fs.writeFile(path.join(target, 'settings/custom.json'), '{"keep":true}');
@@ -51,7 +53,14 @@ describe('common SQL and JSON weekly evidence', () => {
       expect(await fs.readFile(path.join(result.backupDirectory!, 'snapshots/old.json'), 'utf8')).toBe(original);
       expect(await fs.readFile(path.join(target, 'snapshots/old.json'), 'utf8')).toBe(original);
       expect(await fs.readFile(path.join(target, 'settings/custom.json'), 'utf8')).toBe('{"keep":true}');
-      expect(JSON.parse(await fs.readFile(path.join(target, 'store.json'), 'utf8')).snapshots.map((entry: { id: number }) => entry.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const published = JSON.parse(await fs.readFile(path.join(target, 'store.json'), 'utf8'));
+      expect(published.snapshots.map((entry: { id: number }) => entry.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      expect(published.snapshots[0].observedEvidenceFile).toBeUndefined();
+      const latest = published.snapshots.at(-1);
+      const evidence = JSON.parse(await fs.readFile(path.join(target, latest.observedEvidenceFile), 'utf8'));
+      expect(evidence).toEqual(observedEvidence);
+      const inventory = JSON.parse(await fs.readFile(path.join(target, latest.file), 'utf8'));
+      expect(inventory.observedEvidence).toBeUndefined();
       expect((await appendSampleEvidence({ target, catalogue, apply: true, demo: true })).changedSnapshots).toBe(0);
       await expect(appendSampleEvidence({ target, catalogue: catalogue.map(entry => ({ ...entry, id: entry.id + 1 })) })).rejects.toThrow('identity mismatch');
     } finally {

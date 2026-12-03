@@ -9,11 +9,19 @@ Generated from routes, navigation, package metadata and SQL reference JSON. Do n
 | Installed Software Insights | `/governance/installed-software-insights` | Both scope types |
 | End Point Insights | `/governance/end-point-insights` | Both scope types |
 | Security Vulnerability Insights | `/governance/security-vulnerability-insights` | Both scope types |
+| Network Risk Profile | `/network-risk-profile` | Both scope types |
+| ICT System Risk Profile | `/ict-system-risk-profile` | Both scope types |
 | End Point Explorer | `/discovery-coverage?discoveryView=endpoints` | Both scope types |
 | Installed Software Explorer | `/discovery-coverage?discoveryView=installed-software` | Both scope types |
 | Security Vulnerability Explorer | `/discovery-coverage?discoveryView=security-vulnerabilities` | Both scope types |
+| Discovery Compliance Explorer | `/discovery-coverage?discoveryView=compliance` | Both scope types |
 | Shadow IT Explorer | `/discovery-coverage?discoveryView=shadow-it` | Both scope types |
 | Topology Explorer | `/discovery-coverage?discoveryView=topology` | Both scope types |
+| Measures Summary | `/measures` | Both scope types |
+| Key Performance Indicators (KPIs) | `/measures?measuresTab=measures-kpi` | Both scope types |
+| Security Posture Indicators (SPIs) | `/measures?measuresTab=measures-spi` | Both scope types |
+| Discovery Tool Coverage | `/discovery-coverage?discoveryView=tools` | Both scope types |
+| Findings Register | `/findings` | Both scope types |
 
 ## Pages and APIs
 

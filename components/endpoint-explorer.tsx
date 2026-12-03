@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "@/components/persona-link";
+import { discoveryExplorerHref } from "@/lib/discovery-explorer-links";
 import { generateDocumentFromUrl } from "@/lib/documents/client";
 
 import { useMemo, useState } from "react";
@@ -7,17 +9,18 @@ import { FilterHeader, SummaryChart } from "@/components/inventory-explorer-cont
 import { CmdbDeviceName } from "@/components/cmdb-drill-through";
 import {
   DISCOVERY_AGE_BUCKETS, ENDPOINT_COLUMNS, NOT_RECORDED, discoveryAge, emptyEndpointFilters,
-  endpointFacetCounts, endpointValue, filterEndpointRows,
-  type DiscoveryAge, type EndpointColumn, type EndpointFilters, type EndpointRecord
+  endpointAssessmentStatuses, endpointFacetCounts, endpointValue, filterEndpointRows,
+  type DiscoveryAge, type EndpointAssessmentFilter, type EndpointColumn, type EndpointFilters, type EndpointRecord
 } from "@/lib/endpoint-explorer";
 
 type Count = { value: string; count: number };
 const number = (value: number) => value.toLocaleString("en-AU");
 const toggle = <T extends string,>(values: T[], value: T): T[] => values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 
-export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters }: {
+export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters, assessment }: {
   rows: EndpointRecord[]; snapshotDate: string; scope: { network: string[]; system: string[]; securityDomain?: string; dataDate: string };
   initialFilters?: EndpointFilters;
+  assessment?: EndpointAssessmentFilter;
 }) {
   const [filters, setFilters] = useState<EndpointFilters>(() => initialFilters ?? emptyEndpointFilters());
   const [openColumn, setOpenColumn] = useState<EndpointColumn | null>(null);
@@ -47,7 +50,7 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters }: 
     setExporting(true); setExportError("");
     try {
       await generateDocumentFromUrl("/api/discovery-coverage/endpoints/export", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scope, filters }), cache: "no-store" });
+        body: JSON.stringify({ scope, filters, assessment }), cache: "no-store" });
     } catch (reason) {
       if (reason instanceof DOMException && reason.name === "AbortError") return;
       setExportError(reason instanceof Error ? reason.message : "Unable to export records.");
@@ -58,8 +61,14 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters }: 
     <header className="endpoint-hero">
       <div><p className="endpoint-eyebrow">Discovery / CMDB inventory</p><h1>End Point Explorer</h1>
         <p className="endpoint-description">Find, filter and inspect the endpoints in your selected scope.</p></div>
-      <div className="endpoint-total"><span>Total records in scope</span><strong>{number(rows.length)}</strong><small>Snapshot · {snapshotDate}</small></div>
+      <div className="endpoint-total"><span>{assessment ? "Endpoints matching assessment" : "Total records in scope"}</span><strong>{number(rows.length)}</strong><small>Snapshot · {snapshotDate}</small></div>
     </header>
+    {assessment && <div className="endpoint-active-filters" aria-label="Assessment filter">
+      <span>{assessment.assessment === "spi" ? "SPI compliance" : "Discovery coverage"}: {endpointAssessmentStatuses[assessment.status]}</span>
+      <Link className="endpoint-clear-all" href={discoveryExplorerHref("endpoints", scope, snapshotDate, filters)} prefetch={false}>
+        Clear assessment filter
+      </Link>
+    </div>}
     <div className="endpoint-summary-caption"><span>Inventory at a glance</span><span>Click a chart bar to filter · Counts respect other filters</span></div>
     <div className="endpoint-charts">
       <SummaryChart title="CI type" subtitle="Composition of the endpoint estate" counts={facets.ciType} selected={filters.columns.ciType ?? []}
@@ -73,7 +82,7 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters }: 
     </div>
     <section className="endpoint-results" aria-label="Endpoint results">
       <div className="endpoint-toolbar">
-        <div><h2>Endpoints <span>{number(filtered.length)}</span></h2><p role="status">{number(filtered.length)} matching records · {number(rows.length)} total in scope</p></div>
+        <div><h2>Endpoints <span>{number(filtered.length)}</span></h2><p role="status">{number(filtered.length)} matching records · {number(rows.length)} {assessment ? "in this assessment selection" : "total in scope"}</p></div>
         <div className="endpoint-toolbar-actions"><input type="search" maxLength={500} aria-label="Search all endpoint fields" placeholder="Search all endpoint fields..." value={filters.search}
           onChange={(event) => { setFilters((current) => ({ ...current, search: event.target.value })); setPage(1); }} />
           <button type="button" className="endpoint-export" onClick={exportRows} disabled={exporting || !filtered.length}>
@@ -97,7 +106,7 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters }: 
           {key === "name" ? <><CmdbDeviceName assetId={row.assetId} name={row.name} /><small>{row.assetId}</small></>
             : key === "ciType" ? <span className="endpoint-type-badge">{row.ciType}</span> : endpointValue(row, key)}
         </td>)}
-      </tr>)}{!filtered.length && <tr><td colSpan={ENDPOINT_COLUMNS.length}><div className="endpoint-empty"><strong>No endpoints found</strong><p>{rows.length ? "Clear or adjust your filters to see more records." : "No CMDB endpoints are available for this scope and date."}</p></div></td></tr>}</tbody></table></div>
+      </tr>)}{!filtered.length && <tr><td colSpan={ENDPOINT_COLUMNS.length}><div className="endpoint-empty"><strong>No endpoints found</strong><p>{rows.length ? "Clear or adjust your filters to see more records." : assessment ? "No endpoints match this assessment for the selected scope and date." : "No CMDB endpoints are available for this scope and date."}</p></div></td></tr>}</tbody></table></div>
       <footer className="endpoint-pagination"><span>{filtered.length ? `${number(start + 1)}–${number(Math.min(start + pageSize, filtered.length))}` : "0"} of {number(filtered.length)} records</span>
         <div><label>Rows per page <select aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>{[25, 50, 100, 250].map((size) => <option key={size}>{size}</option>)}</select></label>
           <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>{currentPage} / {pages}</span>

@@ -52,9 +52,11 @@ npm run check, npm run build:all and npm run test:nosql remain the comprehensive
 
 Governance: Installed Software Insights, End Point Insights and Security Vulnerability Insights, each retaining scoped PDF export. Discovery: End Point, Installed Software, Security Vulnerability, Shadow IT and Topology Explorers; the former Installed Software Dashboard URL shows a retirement notice. Retained tabular Explorers keep Excel exports and CMDB drill-through.
 
-The header provides Persona, Security Domain, Managed Network, ICT System and Date controls. Menu and Settings, Database Settings, both SPI matrix tabs, Cyber Security, Observed Measures, Findings and Briefs & Reports are retired. Old URLs show an explicit retirement response.
+Cyber Security contains Network Risk Profile and ICT System Risk Profile. Observed Measures contains Measures Summary, KPIs, SPIs and Discovery Tool Coverage. Discovery includes Discovery Compliance Explorer, and Findings contains the Findings Register.
 
-Existing SQL and JSON stores require the [explicit backed-up storage-v2 upgrade](docs/feature-retirement.md). Fresh setup uses the reduced schema and the same eight weekly snapshots. Builds never overwrite existing JSON data. See [the current solution contracts](Requirements%20Documentation/TSAAT-Solution-Design-Index.md).
+The header provides Persona, Security Domain, Managed Network, ICT System and Date controls. Select **All sections** to see every workspace. Menu and Settings, Database Settings, the SPI settings matrices and Briefs & Reports are retired. Legacy network and ICT system URLs resolve to their risk profiles.
+
+Existing SQL and JSON stores require the [explicit backed-up storage-v2 upgrade](docs/feature-retirement.md). Fresh setup uses inventory storage v2 with additive analytics storage and the same eight weekly snapshots. [Analytics upgrade and evidence recovery](docs/observed-analytics-storage.md) covers existing v2 stores. Builds never overwrite existing JSON data. See [the current solution contracts](Requirements%20Documentation/TSAAT-Solution-Design-Index.md).
 
 ## Repository boundary
 

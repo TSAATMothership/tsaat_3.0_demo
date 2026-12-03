@@ -334,6 +334,17 @@ BEGIN
     @SnapshotFile
   );
 
+  DECLARE @ObservedEvidence NVARCHAR(MAX) = JSON_QUERY(@Json, '$.observedEvidence');
+  IF @ObservedEvidence IS NOT NULL
+  BEGIN
+    IF TRY_CONVERT(INT, JSON_VALUE(@ObservedEvidence, '$.version')) IS NULL
+      OR TRY_CONVERT(INT, JSON_VALUE(@ObservedEvidence, '$.version')) <> 1
+      OR COALESCE(JSON_VALUE(@ObservedEvidence, '$.snapshotDate'), N'') <> JSON_VALUE(@Json, '$.snapshotDate')
+      THROW 51000, 'Observed evidence snapshot does not match the inventory snapshot.', 1;
+    INSERT INTO [tsaat].[snapshot_analytics_evidence] ([snapshot_id], [payload_json])
+      VALUES (@SnapshotId, @ObservedEvidence);
+  END;
+
   ;WITH network_source AS (
     SELECT
       n.*,
@@ -573,17 +584,11 @@ BEGIN
     s.[adf_platform],
     s.[enterprise_platform],
     s.[description],
-    COALESCE(
-      NULLIF(LTRIM(RTRIM(s.[diis_id])), N''),
-      CONCAT(N'DIIS-SYS-', RIGHT(CONCAT(N'000', CONVERT(NVARCHAR(10), s.[system_ordinal])), 3))
-    ),
+    NULLIF(LTRIM(RTRIM(s.[diis_id])), N''),
     s.[owner],
     s.[support_email],
     s.[service_catalogue_url],
-    COALESCE(
-      NULLIF(LTRIM(RTRIM(s.[ato_number])), N''),
-      CONCAT(N'ATO-SYS-', RIGHT(CONCAT(N'000', CONVERT(NVARCHAR(10), s.[system_ordinal])), 3))
-    ),
+    NULLIF(LTRIM(RTRIM(s.[ato_number])), N''),
     COALESCE(
       NULLIF(LTRIM(RTRIM(s.[apm_number])), N''),
       CONCAT(N'APM-SYS-', RIGHT(CONCAT(N'000', CONVERT(NVARCHAR(10), s.[system_ordinal])), 3))

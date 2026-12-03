@@ -155,8 +155,11 @@ export async function loadSecurityVulnerabilityExplorerData(params: WorkspaceSea
   return { snapshotDate: dataset.snapshotDate, rows: buildSecurityVulnerabilityRows(assets.filter(asset => asset.networkId.trim()), dataset.snapshotDate) };
 }
 
+import { loadObservedMeasuresConfiguration } from "@/lib/json-store/observed-measures-configuration";
+
 // Compile-time parity: adding a SQL provider operation requires its JSON implementation.
 export const jsonDataProvider = {
+  loadObservedMeasuresConfiguration,
   loadCurrentDataset,
   loadSnapshots,
   loadLatestSnapshots,

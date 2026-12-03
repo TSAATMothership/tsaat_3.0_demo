@@ -1,6 +1,7 @@
 import { normalizeNetworkSecurityDomain, normalizeSecurityDomain, securityDomainSelection } from "@/lib/security-domain.mjs";
 import "server-only";
 export { loadPersonaSettings, savePersonaSettings } from "@/lib/sql-persona-settings";
+export { loadObservedMeasuresConfiguration } from "@/lib/sql-observed-measures-configuration";
 
 import { ASSET_TYPES as CANONICAL_ASSET_TYPES, createAssetTypeRecord, formatAssetTypeLabel } from "@/lib/asset-taxonomy";
 import { normalizeDataDate, subtractCalendarMonthsDateKey, todayDateKey } from "@/lib/data-date";
