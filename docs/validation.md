@@ -1,5 +1,13 @@
 # Validation records
 
+## 90-day synthetic findings trend - 2026-12-03
+
+The shared demo bundle adds three weekly snapshots and a 3 December supplemental capture. Staggered critical and high openings and closures produce 90 daily points from 5 September. The original eight installed No-SQL snapshots retained their IDs and byte-identical inventory and finding evidence. The installed store was backed up before append. The SQL sample was loaded into the fresh disposable database `TSAAT_EvidenceParity_Trend_20261203`.
+
+Both guarded builds passed. Storage and documentation checks, lint, types, 20 focused regressions and 10 change-impact tests passed. The two observed-evidence tests included live SQL/No-SQL parity for all 12 dates across network, ICT system, domain-filtered and empty scopes. The compiled No-SQL smoke passed 16 views and the focused risk profile, Findings Register, Measures and Discovery checks. The development app on port 3000 displayed the full 90-day trend by default and rendered matching records in the Findings Register. The sample network checks recorded both increases and decreases, with daily changes of at most five critical findings and four high findings.
+
+The selected checks cover the shared fixture, SQL and JSON imports, calculations and visible trend. The change does not affect authentication, scope rules, schema versions, dependencies or release packaging. The generated application inventory records the new capture count.
+
 ## Synthetic findings and KPI evidence - 2026-12-03
 
 The shared sample fixture now contains 50 consecutive daily synthetic SPI-6 openings from 2026-09-19 to 2026-11-07. Eight weekly snapshots record the corresponding open and closed workflow, retain original CI records and findings, and cover all applicable SPI assessments. KPI coverage includes 12 modelled networks and 27 modelled ICT systems. The SQL sample loader preserves absent ICT system ATO and DIIS identifiers, as the JSON loader already does. Neither the schema version nor the indicator rules need an upgrade. The scope selected focused tooling/source checks, evidence/storage audit, both guarded builds, real provider parity and compiled app flows. Dependency installation, route inventory changes and release packaging were outside this change.

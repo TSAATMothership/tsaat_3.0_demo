@@ -101,7 +101,7 @@ const profileColumns = (kind: RiskProfileKind): ExplorerColumn<RiskProfileRow>[]
   { key: "modelled", label: "Modelled", value: row => row.modellingStatus ? "Yes" : "No" }
 ];
 
-export function RiskProfile({ model, filters, initialNetworkId, initialSystemId }: { model: RiskProfileModel; filters: Filters; initialNetworkId?: string; initialSystemId?: string }) {
+export function RiskProfile({ model, filters, selectedDataDate, initialNetworkId, initialSystemId }: { model: RiskProfileModel; filters: Filters; selectedDataDate: string; initialNetworkId?: string; initialSystemId?: string }) {
   const isSystem = model.kind === "system";
   const entityLabel = isSystem ? "ICT System" : "Network";
   const entities = isSystem ? "ICT systems" : "networks";
@@ -179,14 +179,14 @@ export function RiskProfile({ model, filters, initialNetworkId, initialSystemId 
           {model.unassessedCis > 0 && <p className="discovery-overview-note">{number(model.unassessedCis)} CIs have no SPI assessments and are excluded from the SPI percentage.</p>}
           <dl className="network-risk-metadata">{model.metadata.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{number(item.count)} <span>/ {number(item.total)}</span></dd></div>)}</dl>
         </section>
+        <NetworkRiskTrend model={model} selectedDataDate={selectedDataDate} active={activeTab === "profile"} />
+        <FindingsDurationPanel model={model} filters={filters} snapshotDate={model.snapshotDate} />
         <section className="discovery-overview-panel" aria-labelledby="network-risk-severity-title"><header><h2 id="network-risk-severity-title">Open findings by severity</h2><Link href={findingsHref()} prefetch={false}>Findings ↗</Link></header>
           <p className="discovery-overview-note">{number(model.openFindings)} open findings · {number(model.p1p2)} at priority P1 or P2.</p>
           <div className="measures-severity-bars">{model.severities.map(severity => <Link prefetch={false} key={severity.key} href={findingsHref(undefined, { severity: severity.key })}>
             <span>{severity.label}</span><div aria-hidden="true"><span style={{ width: `${model.openFindings ? severity.count / model.openFindings * 100 : 0}%`, backgroundColor: severityBarColors[severity.key] ?? "#94a3b8" }} /></div><strong>{number(severity.count)}</strong><span aria-hidden="true">↗</span>
           </Link>)}</div>{!model.openFindings && <p className="discovery-overview-empty">No open findings in this scope.</p>}
         </section>
-        <FindingsDurationPanel model={model} filters={filters} snapshotDate={model.snapshotDate} />
-        <NetworkRiskTrend model={model} active={activeTab === "profile"} />
       </div>
       <details className="discovery-overview-method"><summary>How to read this profile</summary><div>
         <p>All summaries use the {entities} and snapshot selected in the header. Explorer focus, search, ordering and column filters apply to the {isSystem ? "ICT system" : "network"} table; CSV exports include all matching rows. The remediation report uses the full header scope.</p>

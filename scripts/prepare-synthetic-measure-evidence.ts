@@ -13,7 +13,7 @@ import { isSpiApplicableToAssetType } from "../lib/spi-definitions";
 import type { Dataset, Finding, ICTSystem, ManagedNetwork, WorkstationAsset } from "../lib/types";
 import { auditSampleEvidence, completeSampleEvidence } from "./sample-evidence.mjs";
 
-type SampleSnapshot = Dataset & { observedEvidence: SnapshotObservedEvidenceV1 };
+export type SampleSnapshot = Dataset & { observedEvidence: SnapshotObservedEvidenceV1 };
 const day = 86_400_000;
 const firstObservation = "2026-09-19";
 const evidenceLabel = "TSAAT synthetic measure exercise";
@@ -111,7 +111,7 @@ function syntheticFindings(workstations: WorkstationAsset[], snapshotDate: strin
   return findings;
 }
 
-function addSyntheticMeasureEvidence(input: SampleSnapshot) {
+export function addSyntheticMeasureEvidence(input: SampleSnapshot) {
   const dataset = structuredClone(input);
   const networks = dataset.managedNetworks.filter(network => network.modellingStatus && isRealNetworkId(network.id));
   if (networks.length < 7) throw new Error("The synthetic exercise requires at least seven sample networks.");

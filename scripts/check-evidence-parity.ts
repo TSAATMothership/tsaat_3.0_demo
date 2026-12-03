@@ -94,5 +94,5 @@ export async function checkEvidenceParity() {
   await fs.mkdir('.local', { recursive: true });
   await fs.writeFile('.local/evidence-parity-results.json', JSON.stringify({ database, snapshots: manifest.snapshots.map((entry: { date: string }) => entry.date), failures }, null, 2));
   if (failures.length) throw new Error(`${failures.length} parity differences:\n${failures.slice(0, 25).join('\n')}`);
-  console.log('SQL/JSON evidence parity passed across all weekly snapshots and selected scopes.');
+  console.log('SQL/JSON evidence parity passed across all bundled snapshots and selected scopes.');
 }

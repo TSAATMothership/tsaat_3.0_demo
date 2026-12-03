@@ -2,6 +2,10 @@
 
 ## 2026-12-03 - Restore scoped analytics workspaces
 
+- Swap the findings trend and severity panels on the risk profiles.
+- Keep posture and coverage doughnuts visually steady when opening a filtered drill-through.
+- Extend the shared sample history through 3 December and stagger critical and high finding openings and closures across the latest 90 days.
+- End the risk findings trend on the header date and remove the Inspect day slider.
 - Add daily synthetic findings, an SPI-6 workstation exercise, and KPI evidence for every modelled network and ICT system in the shared sample snapshots.
 - Open SPI and discovery coverage chart selections in their respective filtered explorers. Start with all available sidebar sections expanded.
 - Display SPI compliance and discovery coverage in side-by-side doughnut cards with aligned breakdowns and a separate modelling summary.

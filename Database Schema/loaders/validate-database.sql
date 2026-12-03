@@ -93,7 +93,12 @@ IF NOT EXISTS(SELECT 1 FROM tsaat.persona_settings_version) THROW 52000, 'Person
 IF NOT EXISTS(SELECT 1 FROM tsaat.discovery_tools_settings_version) THROW 52000, 'Discovery settings are empty.', 1;
 IF (SELECT COUNT(*) FROM tsaat.dataset_snapshot)<5 OR (SELECT DATEDIFF(day,MIN(snapshot_date),MAX(snapshot_date)) FROM tsaat.dataset_snapshot)<28
  THROW 52000, 'At least four complete weeks of evidence are required.', 1;
-IF EXISTS(SELECT 1 FROM (SELECT snapshot_date,LAG(snapshot_date) OVER(ORDER BY snapshot_date) previous_date FROM tsaat.dataset_snapshot) d WHERE DATEDIFF(day,previous_date,snapshot_date)<>7)
+IF EXISTS(SELECT 1 FROM (
+ SELECT snapshot_date, LAG(snapshot_date) OVER(ORDER BY snapshot_date) previous_date,
+   MAX(snapshot_date) OVER() last_date, COUNT(*) OVER() capture_count
+ FROM tsaat.dataset_snapshot
+) d WHERE DATEDIFF(day,previous_date,snapshot_date)<>7
+ AND NOT (snapshot_date=last_date AND capture_count>=6 AND DATEDIFF(day,previous_date,snapshot_date) BETWEEN 1 AND 6))
  THROW 52000, 'Evidence snapshots must be weekly.', 1;
 IF EXISTS(SELECT 1 FROM tsaat.dataset_snapshot s WHERE NOT EXISTS(SELECT 1 FROM tsaat.asset a WHERE a.snapshot_id=s.snapshot_id))
  THROW 52000, 'An inventory snapshot is empty.', 1;

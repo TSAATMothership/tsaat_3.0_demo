@@ -45,10 +45,8 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     await page.keyboard.press("Enter");
     await page.waitForSelector(trend);
     await page.select(trend + " select", "30");
-    const slider = trend + " input[type=range]";
-    await page.focus(slider);
-    await page.keyboard.press("ArrowLeft");
-    assert.equal(await page.$eval(slider, node => Number(node.value)), 28);
+    assert.equal(await page.$(trend + " input[type=range]"), null);
+    assert((await page.$eval(trend + " canvas", node => node.getAttribute("aria-label"))).endsWith(date));
     await page.keyboard.press("Escape");
     await page.waitForSelector(trend, { hidden: true });
     assert(await page.$eval(expand, node => node === document.activeElement));

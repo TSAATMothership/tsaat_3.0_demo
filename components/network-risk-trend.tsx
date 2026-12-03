@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { PersonaPopupButton } from "@/components/persona-popup-button";
 import { usePersonaAccess } from "@/components/persona-provider";
 import { RiskDialog } from "@/components/risk-dialog";
@@ -9,10 +9,9 @@ import type { RiskProfileModel } from "@/lib/risk-profile";
 
 type TrendPoints = RiskProfileModel["trend"]["points"];
 
-function TrendChart({ points }: { points: TrendPoints }) {
+function TrendChart({ points, snapshotDate }: { points: TrendPoints; snapshotDate: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [cursor, setCursor] = useState<number | null>(null);
-  const labelId = useId();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -96,21 +95,29 @@ function TrendChart({ points }: { points: TrendPoints }) {
         const position = Math.max(0, Math.min(1, (event.clientX - bounds.left - 38) / Math.max(1, bounds.width - 52)));
         setCursor(Math.round(position * (points.length - 1)));
       }} />
-    <label className="risk-trend-day">Inspect day
-      <input type="range" min={0} max={points.length - 1} value={selectedIndex}
-        aria-valuetext={point.date} aria-describedby={labelId} onChange={event => setCursor(Number(event.target.value))} />
-    </label>
-    <p id={labelId} className="discovery-overview-note">{point.date} · {point.critical} critical · {point.high} high</p>
+    {cursor !== null && <p className="discovery-overview-note">
+      {point.date} ? {point.date > snapshotDate ? "No snapshot evidence" : `${point.critical} critical ? ${point.high} high`}
+    </p>}
   </div>;
 }
 
-export function NetworkRiskTrend({ model, active }: { model: RiskProfileModel; active: boolean }) {
+export function NetworkRiskTrend({ model, active, selectedDataDate }: { model: RiskProfileModel; active: boolean; selectedDataDate: string }) {
   const [days, setDays] = useState(90);
   const [expanded, setExpanded] = useState(false);
   const { canOpenPopup } = usePersonaAccess();
   const titleId = useId();
   const dialogTitleId = useId();
-  const points = model.trend.points.slice(-days);
+  const points = useMemo(() => {
+    const requestedEnd = Date.parse(selectedDataDate + "T00:00:00Z");
+    const end = Number.isFinite(requestedEnd) ? requestedEnd : Date.parse(model.snapshotDate + "T00:00:00Z");
+    if (!Number.isFinite(end)) return [];
+    const series = new Map(model.trend.points.map(point => [point.date, point]));
+    return Array.from({ length: days }, (_, index) => {
+      const date = new Date(end - (days - index - 1) * 86400000).toISOString().slice(0, 10);
+      // Keep the time axis complete without carrying finding counts past recorded evidence.
+      return series.get(date) ?? { date, critical: 0, high: 0 };
+    });
+  }, [days, model.snapshotDate, model.trend.points, selectedDataDate]);
   const period = <select className="report-sort" aria-label="Risk trend period" value={days} onChange={event => setDays(Number(event.target.value))}>
     <option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={365}>Last 12 months</option>
   </select>;
@@ -125,9 +132,9 @@ export function NetworkRiskTrend({ model, active }: { model: RiskProfileModel; a
           aria-expanded={expanded && active} onClick={() => setExpanded(true)}>Expand chart ↗</PersonaPopupButton>
       </div>
     </header>
-    <p className="discovery-overview-note">Recorded opening and closure dates, ending at the selected snapshot.</p>
+    <p className="discovery-overview-note">Through {points.at(-1)?.date}. Findings evidence through {model.snapshotDate}.</p>
     {legend}
-    {active && <TrendChart points={points} key={days} />}
+    {active && <TrendChart points={points} snapshotDate={model.snapshotDate} key={selectedDataDate + days} />}
     {model.trend.undated > 0 && <p className="discovery-overview-note">{model.trend.undated} findings with missing or invalid dates are excluded.</p>}
     {expanded && active && canOpenPopup("risk-trend") && <RiskDialog className="risk-trend-dialog panel" labelledBy={dialogTitleId} onClose={() => setExpanded(false)}>
       <header><h2 id={dialogTitleId}>Critical &amp; high findings over time</h2>
@@ -135,7 +142,7 @@ export function NetworkRiskTrend({ model, active }: { model: RiskProfileModel; a
       </header>
       <p className="discovery-overview-note">Snapshot {model.snapshotDate}</p>
       <div className="network-risk-trend-actions">{period}{legend}</div>
-      <TrendChart points={points} key={days} />
+      <TrendChart points={points} snapshotDate={model.snapshotDate} key={selectedDataDate + days} />
     </RiskDialog>}
   </section>;
 }

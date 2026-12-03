@@ -40,7 +40,7 @@ async function legacyStore() {
 describe("No-SQL population", () => {
     it("fills all endpoint, software and entity profile fields and retains real source history", () => {
         const dataset = enrichDemoDataset(original), summary = summarizeDemoDataset(dataset);
-        expect(summary).toMatchObject({ knownEndpoints: 1000, shadowNodes: 240, assets: 1240, systems: 60, networks: 14, installations: 4277, dependencies: 27441 });
+        expect(summary).toMatchObject({ knownEndpoints: 1012, shadowNodes: 261, assets: 1273, systems: 67, networks: 14, installations: 4289, dependencies: 27441 });
         for (const missing of [summary.missingEndpointFields, summary.missingSoftwareFields, summary.missingNetworkFields, summary.missingSystemFields])
             expect(Object.values(missing).every(n => n === 0)).toBe(true);
         expect(dataset.ciDependencies).toEqual(original.ciDependencies);
@@ -60,16 +60,16 @@ describe("No-SQL population", () => {
         expect(unmodelled.every(s => s.networkId === 'net-unassigned' && s.environments.length === 0)).toBe(true);
         const nodes = dataset.assets.filter(a => a.type === "ip-node");
         expect(nodes.filter(a => a.discoveryApproach === "IP Scan")).toHaveLength(144);
-        expect(nodes.filter(a => a.discoveryApproach === "ARP Table")).toHaveLength(96);
+        expect(nodes.filter(a => a.discoveryApproach === "ARP Table")).toHaveLength(117);
         expect(nodes.every(a => !a.macAddress && !a.deviceModel && !("operatingSystem" in a) && !("installedSoftware" in a))).toBe(true);
         expect(enrichDemoDataset(dataset)).toEqual(dataset);
         expect(original.assets[0].ipAddress).toBeUndefined();
     });
-    it("keeps identities stable and discovery dates historical across all eight snapshots", async () => {
+    it("keeps identities stable and discovery dates historical across all bundled snapshots", async () => {
         const ids = new Map<string, string>();
         for (const name of (await fs.readdir("data/snapshots")).filter(n => n.endsWith(".json")).sort()) {
             const dataset = enrichDemoDataset(JSON.parse(await fs.readFile(path.join("data/snapshots", name), "utf8")));
-            expect(dataset.assets).toHaveLength(1240);
+            expect(dataset.assets).toHaveLength(original.assets.length);
             for (const asset of dataset.assets) {
                 if (ids.has(asset.id))
                     expect(asset.ipAddress).toBe(ids.get(asset.id));
@@ -133,6 +133,6 @@ describe("No-SQL population", () => {
         expect(manifest.sampleDataProfile).toBe("tsaat-aligned-evidence-v1");
         const latest = JSON.parse(await fs.readFile(path.join(target, manifest.snapshots.at(-1).file), "utf8"));
         expect(summarizeDemoDataset(latest).missingEndpointFields.deviceModel).toBe(0);
-        expect(latest.assets).toHaveLength(1240);
+        expect(latest.assets).toHaveLength(original.assets.length);
     });
 });

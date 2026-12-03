@@ -1469,7 +1469,9 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
 .network-risk-doughnut svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #64748b; }
 .network-risk-doughnut svg .compliant { fill: #22c55e; }
 .network-risk-doughnut svg .nonCompliant { fill: #ef4444; }
-.network-risk-doughnut svg a:hover { filter: brightness(1.25); }
+/* The matching breakdown links provide the keyboard focus stops. */
+.network-risk-doughnut svg a { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.network-risk-doughnut svg a:focus { outline: none; }
 .network-risk-doughnut > span { pointer-events: none; position: relative; display: grid; place-items: center; width: 80%; aspect-ratio: 1; border-radius: 50%; background: #102532; color: #e2f1f9; font-size: 1.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .network-risk-coverage ul { flex: 1 1 7.5rem; list-style: none; margin: 0; padding: 0; }
 .network-risk-coverage li { display: flex; justify-content: space-between; gap: .5rem; padding: .25rem 0; color: #b9cedd; font-size: .75rem; }
@@ -1515,8 +1517,6 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
 .network-risk-severe a:first-child { color: #ff8787; }.network-risk-severe a:last-child { color: #ffb27b; }
 .network-risk-page .discovery-overview-metric:hover { border-color: var(--metric-color); }
 .network-risk-trend { display: block; width: 100%; height: 14rem; margin-block: .25rem; }
-.risk-trend-day { display: flex; align-items: center; gap: .5rem; color: #a8c4d6; font-size: .73rem; }
-.risk-trend-day input { min-width: 0; flex: 1; }
 .risk-trend-dialog { inset: 0; margin: auto; width: min(62rem, 94vw); max-height: 94dvh; overflow: auto; padding: 1.15rem; color: #d5eaf5; }
 .risk-trend-dialog::backdrop { background: #02061790; }
 .risk-trend-dialog header { display: flex; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: .65rem; }

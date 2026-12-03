@@ -56,7 +56,7 @@ Cyber Security contains Network Risk Profile and ICT System Risk Profile. Observ
 
 The header provides Persona, Security Domain, Managed Network, ICT System and Date controls. Select **All sections** to see every workspace. Menu and Settings, Database Settings, the SPI settings matrices and Briefs & Reports are retired. Legacy network and ICT system URLs resolve to their risk profiles.
 
-Existing SQL and JSON stores require the [explicit backed-up storage-v2 upgrade](docs/feature-retirement.md). Fresh setup uses inventory storage v2 with additive analytics storage and the same eight weekly snapshots. [Analytics upgrade and evidence recovery](docs/observed-analytics-storage.md) covers existing v2 stores. Builds never overwrite existing JSON data. See [the current solution contracts](Requirements%20Documentation/TSAAT-Solution-Design-Index.md).
+Existing SQL and JSON stores require the [explicit backed-up storage-v2 upgrade](docs/feature-retirement.md). Fresh setup uses inventory storage v2 with additive analytics storage and the same bundled snapshot history. [Analytics upgrade and evidence recovery](docs/observed-analytics-storage.md) covers existing v2 stores. Builds never overwrite existing JSON data. See [the current solution contracts](Requirements%20Documentation/TSAAT-Solution-Design-Index.md).
 
 ## Repository boundary
 

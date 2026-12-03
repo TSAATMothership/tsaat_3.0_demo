@@ -39,9 +39,9 @@ it('retires old APIs before any provider or document operation', async () => {
     for (const method of ['GET','POST','PUT','PATCH','DELETE']) if (typeof handlers[method] === 'function') expect((await handlers[method]()).status, route + ' ' + method).toBe(410);
   }
 });
-it('keeps eight complete weekly snapshots with applicable evidence and no retired payloads', () => {
+it('keeps the full bundled snapshot history with applicable evidence and no retired payloads', () => {
   const datasets = fs.readdirSync('data/snapshots').filter(name => /^week-\d+\.json$/.test(name)).sort().map(name => JSON.parse(fs.readFileSync(path.join('data/snapshots', name), 'utf8')));
-  expect(datasets).toHaveLength(8); expect(auditSampleHistory(datasets).errors).toEqual([]);
+  expect(datasets).toHaveLength(12); expect(auditSampleHistory(datasets).errors).toEqual([]);
   for (const dataset of datasets) { expect(() => assertRetainedDataset(dataset)).not.toThrow(); expect(auditSampleEvidence(dataset).errors).toEqual([]); }
   expect(JSON.parse(fs.readFileSync('data/current.json','utf8'))).toEqual(datasets.at(-1));
 });

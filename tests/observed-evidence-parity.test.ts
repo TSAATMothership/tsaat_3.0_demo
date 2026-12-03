@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import path from "node:path";
+import { buildRiskTrend } from "@/lib/risk-profile";
 import { buildAnalytics } from "@/lib/analytics";
 import { buildScopedDiscoveryToolCoverage } from "@/lib/scoped-discovery-tool-coverage";
 import { buildDiscoveryComplianceRows } from "@/lib/discovery-compliance-explorer";
@@ -38,12 +39,13 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
   expect(await resolveAppDatabaseName()).toBe(database);
   if (!directory || !path.isAbsolute(directory)) throw Error("Select an isolated No-SQL store.");
   const { snapshots } = await initializeJsonStore({ target: directory });
-  expect(snapshots).toBe(8);
+  expect(snapshots).toBe(12);
   const [sqlConfiguration, jsonConfiguration, sqlTools, jsonTools] = await Promise.all([
     loadSqlConfiguration(), loadJsonConfiguration(), sql.loadDiscoveryToolsSettings(), json.loadDiscoveryToolsSettings()
   ]);
   expect(sqlConfiguration).toEqual(jsonConfiguration);
-  const dates = ["2026-09-19", "2026-09-26", "2026-10-03", "2026-10-10", "2026-10-17", "2026-10-24", "2026-10-31", "2026-11-07"];
+  const dates = ["2026-09-19", "2026-09-26", "2026-10-03", "2026-10-10", "2026-10-17", "2026-10-24", "2026-10-31", "2026-11-07",
+    "2026-11-14", "2026-11-21", "2026-11-28", "2026-12-03"];
   for (const date of dates) {
     const [left, right] = await Promise.all([
       sql.loadDatasetForDate(date, { profile: "full" }), json.loadDatasetForDate(date, { profile: "full" })
@@ -72,6 +74,7 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
       const b = buildAnalytics(jsonDataset, jsonDataset.ictSystems, filters, jsonConfiguration.spiDefinitions);
       expect(parityValue(a.statusTotals), name).toEqual(parityValue(b.statusTotals));
       expect(parityValue(a.findings), name).toEqual(parityValue(b.findings));
+      expect(buildRiskTrend(a.findings, date), name).toEqual(buildRiskTrend(b.findings, date));
       expect(parityValue(buildSpiRows(a, sqlConfiguration.spiDefinitions)), name)
         .toEqual(parityValue(buildSpiRows(b, jsonConfiguration.spiDefinitions)));
       const leftKpis = evaluateObservedKpis(sqlDataset, a, resolveKpiScope(sqlDataset, filters), sqlConfiguration.kpiDefinitions);

@@ -27,6 +27,6 @@ async function main() {
   const history = auditSampleHistory(datasets);
   assert.deepEqual(history.errors, [], 'At least four complete weeks of evidence');
   assert.deepEqual(JSON.parse(await fs.readFile(path.join(root, 'data/current.json'), 'utf8')), datasets.at(-1), 'Current dataset must equal latest SQL/JSON snapshot');
-  console.log(`Shared SQL/JSON evidence verified: ${datasets.length} weekly snapshots, ${history.dates[0]} to ${history.dates.at(-1)}, complete applicable fields, retained relationships, applicable SPI findings, modelled network and ICT system KPIs, and daily synthetic evidence.`);
+  console.log(`Shared SQL/JSON evidence verified: ${datasets.length} snapshots, ${history.dates[0]} to ${history.dates.at(-1)}, complete applicable fields, retained relationships, applicable SPI findings, modelled network and ICT system KPIs, and daily synthetic evidence.`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -15,7 +15,11 @@
     "week-05.json",
     "week-06.json",
     "week-07.json",
-    "week-08.json"
+    "week-08.json",
+    "week-09.json",
+    "week-10.json",
+    "week-11.json",
+    "week-12.json"
   ],
   "storageSchemaVersion": 2,
   "freshSchemaMigrations": [

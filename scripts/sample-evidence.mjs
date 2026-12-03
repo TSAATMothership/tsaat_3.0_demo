@@ -100,6 +100,10 @@ export function auditSampleHistory(datasets) {
   const errors = [];
   if (new Set(dates).size !== dates.length) errors.push('Duplicate snapshot dates');
   if (dates.length < 5 || Date.parse(dates.at(-1)) - Date.parse(dates[0]) < 28 * 86400000) errors.push('At least four complete weeks of weekly evidence are required');
-  for (let index = 1; index < dates.length; index++) if (Date.parse(dates[index]) - Date.parse(dates[index - 1]) !== 7 * 86400000) errors.push('Snapshots must be exactly one week apart');
+  for (let index = 1; index < dates.length; index++) {
+    const gap = (Date.parse(dates[index]) - Date.parse(dates[index - 1])) / 86400000;
+    const finalCapture = index === dates.length - 1 && dates.length >= 6 && gap > 0 && gap < 7;
+    if (gap !== 7 && !finalCapture) errors.push('Snapshots must be exactly one week apart');
+  }
   return { dates, errors };
 }

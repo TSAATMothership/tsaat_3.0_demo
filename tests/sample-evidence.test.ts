@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import type { Dataset } from '../lib/types';
+import { buildRiskTrend } from '../lib/risk-profile';
 import type { SnapshotObservedEvidenceV1 } from '../lib/snapshot-observed-evidence.mjs';
 import { auditSampleEvidence, auditSampleHistory, completeSampleEvidence, redateSampleDataset } from '../scripts/sample-evidence.mjs';
 import { appendSampleEvidence } from '../scripts/append-sample-evidence.mjs';
@@ -12,9 +13,25 @@ describe('common SQL and JSON weekly evidence', () => {
   it('requires four complete weeks, rejects gaps and duplicate dates', () => {
     const history = Array.from({ length: 5 }, (_, index) => redateSampleDataset(current, -7 * index));
     expect(auditSampleHistory(history).errors).toEqual([]);
+    expect(auditSampleHistory([...history, redateSampleDataset(current, 5)]).errors).toEqual([]);
+    expect(auditSampleHistory([...history, redateSampleDataset(current, 5), redateSampleDataset(current, 12)]).errors)
+      .toContain('Snapshots must be exactly one week apart');
     expect(auditSampleHistory(history.slice(0, 4)).errors).toContain('At least four complete weeks of weekly evidence are required');
     expect(auditSampleHistory([...history, history[0]]).errors).toContain('Duplicate snapshot dates');
     expect(auditSampleHistory([history[0], ...history.slice(2)]).errors).toContain('Snapshots must be exactly one week apart');
+  });
+  it('captures 90 days of gradual increases and decreases in both severe series', () => {
+    const findings = current.observedEvidence.findings.filter(finding => finding.scope.networkId === 'net-1');
+    const points = buildRiskTrend(findings, current.snapshotDate).points.slice(-90);
+    expect(points).toHaveLength(90);
+    expect(points[0].date).toBe('2026-09-05');
+    expect(points.at(-1)?.date).toBe('2026-12-03');
+    for (const severity of ['critical', 'high'] as const) {
+      const changes = points.slice(1).map((point, index) => point[severity] - points[index][severity]);
+      expect(changes.filter(change => change > 0).length).toBeGreaterThan(5);
+      expect(changes.filter(change => change < 0).length).toBeGreaterThan(5);
+      expect(Math.max(...changes.map(Math.abs))).toBeLessThanOrEqual(5);
+    }
   });
   it('covers applicable attributes without inventing identity or patch completion and remains idempotent', () => {
     expect(auditSampleEvidence(current).errors).toEqual([]);
@@ -39,13 +56,13 @@ describe('common SQL and JSON weekly evidence', () => {
       const target = path.join(root, 'store');
       await fs.mkdir(path.join(target, 'snapshots'), { recursive: true }); await fs.mkdir(path.join(target, 'settings'));
       const { observedEvidence, ...sourceInventory } = current;
-      const old = { ...redateSampleDataset(sourceInventory, -7 * 8), snapshotId: 1 };
+      const old = { ...redateSampleDataset(sourceInventory, -100), snapshotId: 1 };
       const original = JSON.stringify(old);
       await fs.writeFile(path.join(target, 'snapshots/old.json'), original);
       await fs.writeFile(path.join(target, 'settings/custom.json'), '{"keep":true}');
       await fs.writeFile(path.join(target, 'store.json'), JSON.stringify({ format: 'tsaat-json-store', schemaVersion: 2, snapshots: [{ id: 1, date: old.snapshotDate, file: 'snapshots/old.json' }] }));
       const catalogue = (await Promise.all((await fs.readdir('data/snapshots')).filter(name => /^week-\d+\.json$/.test(name)).sort().map(async (name, index) => ({ id: index + 2, date: JSON.parse(await fs.readFile(path.join('data/snapshots', name), 'utf8')).snapshotDate }))));
-      expect((await appendSampleEvidence({ target, catalogue })).changedSnapshots).toBe(8);
+      expect((await appendSampleEvidence({ target, catalogue })).changedSnapshots).toBe(catalogue.length);
       await expect(appendSampleEvidence({ target, catalogue: catalogue.map(entry => ({ ...entry, id: -1 })) })).rejects.toThrow('Invalid source snapshot identity');
       await expect(appendSampleEvidence({ target, catalogue, apply: true })).rejects.toThrow('--apply --demo');
       const result = await appendSampleEvidence({ target, catalogue, apply: true, demo: true, backupDirectory: path.join(root, 'backup') });
@@ -54,7 +71,7 @@ describe('common SQL and JSON weekly evidence', () => {
       expect(await fs.readFile(path.join(target, 'snapshots/old.json'), 'utf8')).toBe(original);
       expect(await fs.readFile(path.join(target, 'settings/custom.json'), 'utf8')).toBe('{"keep":true}');
       const published = JSON.parse(await fs.readFile(path.join(target, 'store.json'), 'utf8'));
-      expect(published.snapshots.map((entry: { id: number }) => entry.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      expect(published.snapshots.map((entry: { id: number }) => entry.id)).toEqual([1, ...catalogue.map(entry => entry.id)]);
       expect(published.snapshots[0].observedEvidenceFile).toBeUndefined();
       const latest = published.snapshots.at(-1);
       const evidence = JSON.parse(await fs.readFile(path.join(target, latest.observedEvidenceFile), 'utf8'));

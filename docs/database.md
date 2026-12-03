@@ -2,7 +2,7 @@
 
 ## Authoritative artifacts
 
-The current storage contract is inventory v2. The fresh schema, common eight-week JSON evidence bundle and SQL/JSON readers/writers evolve together. See [provider contracts](data-providers.md) and [retirement upgrade and recovery](feature-retirement.md).
+The current storage contract is inventory v2. The fresh schema, common JSON evidence bundle and SQL/JSON readers/writers evolve together. See [provider contracts](data-providers.md) and [retirement upgrade and recovery](feature-retirement.md).
 
 - `Database Schema/database-schema.sql` is destructive fresh-install DDL; never apply it to an existing operational database.
 - Published migrations 001–032 remain unchanged. Migration 033 is the explicit forward retirement upgrade for existing installations through 032.
@@ -27,7 +27,7 @@ Interactive setup prepares **TSAATDB**, including when an existing DB_config nam
 
 The endpoint and credential questions are shown on every interactive setup, even with an existing DB_config. Answer No to enter a different endpoint. If a named instance cannot be reached, enter its configured `tcp:server,port` endpoint. Check administrator credentials and mixed mode when connection/login preflight fails. Passwords follow the server's password policy; setup accepts up to 128 characters without line breaks or semicolons and trims surrounding whitespace, consistent with DB_config. Passwords are not printed or passed as process arguments.
 
-For a missing database, setup confirms the target, creates it with a race-safe CREATE, applies the inventory-v2 base schema and only the fresh-schema additions listed in the build manifest, streams local reference JSON and eight sample snapshots through the administrator connection, and populates the existing sample entity/CVE details. No SQL Server file shares are needed. The data is bundled demonstration material. After schema validation, setup creates the login and matching database user in a transaction. The user receives `db_datareader`, `db_datawriter`, `EXECUTE` on the `tsaat` schema and `VIEW DEFINITION` in this database. It receives neither `db_owner` nor server administrator roles. Login creation enforces the server password policy, with password expiration disabled for this application account.
+For a missing database, setup confirms the target, creates it with a race-safe CREATE, applies the inventory-v2 base schema and only the fresh-schema additions listed in the build manifest, streams local reference JSON and the sample snapshot catalogue through the administrator connection, and populates the existing sample entity/CVE details. No SQL Server file shares are needed. The data is bundled demonstration material. After schema validation, setup creates the login and matching database user in a transaction. The user receives `db_datareader`, `db_datawriter`, `EXECUTE` on the `tsaat` schema and `VIEW DEFINITION` in this database. It receives neither `db_owner` nor server administrator roles. Login creation enforces the server password policy, with password expiration disabled for this application account.
 
 The final connection/schema/snapshot checks use the new application login; SSL diagnostics are skipped because SSL is disabled. Only after these checks succeed does setup save DPAPI-encrypted DB_config. Run `npm run dev:sql`, or `npm run build:sql` followed by `npm run start:sql` for a compiled app. Runtime SQL passwords are sent through the child process's `SQLCMDPASSWORD` environment. Failed SQL authentication no longer automatically retries as the Windows runtime account; the legacy fallback requires explicit `TSAAT_SQL_TRUSTED_FALLBACK=true`.
 
@@ -46,6 +46,8 @@ Repository JSON is demo/test material, not an export of the running database. Da
 Fresh guarded bootstrap also applies the reviewed CVE inventory population after sample import. This is limited to the new disposable database and is separate from additive migration 028; existing/operational databases are never populated by an application build.
 
 Inventory-v2 bootstrap does not invoke the legacy server-patch population: `server_patch_observation` is retired. If an older setup stopped with that missing-table error, the imported database may remain but the new DB_config was not saved. Inspect the selected target before retrying the repaired `setup:database`; replacing it still requires its exact database-name acknowledgement and deletes its contents. This setup repair changes no stored fields and requires no new SQL or JSON migration. Existing pre-v2 stores still need the explicit paired upgrade below.
+
+Existing demo stores can append new sample captures through the verified backup workflow for each provider. See [sample evidence](sample-evidence.md).
 
 For lower-level `SqlServerFiles` loading, stage the reference files and snapshots selected by the current build manifest. File-read preflight selects its reference probe from that manifest; the retired `reference-versions.json` is not required. Ordinary setup continues to stream local JSON using `ClientPayload`.
 

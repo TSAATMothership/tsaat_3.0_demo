@@ -69,7 +69,7 @@ function applicationInventory(root) {
   text += '\n## Locked package baseline\n\nInstalled versions are resolved by package-lock.json; this table lists declared requirements.\n\n| Package | Requirement | Use |\n| --- | --- | --- |\n';
   for (const [kind, packages] of [['Runtime', pkg.dependencies], ['Development', pkg.devDependencies]]) for (const [name, version] of Object.entries(packages).sort()) text += `| ${name} | ${version} | ${kind} |\n`;
   const manifest = JSON.parse(read(path.join(root, 'Database Schema/data/database-build-manifest.json')));
-  text += '\n## Shared inventory evidence\n\nStorage schema version: ' + manifest.storageSchemaVersion + '. SQL and JSON consume the same ' + manifest.snapshotFiles.length + ' weekly snapshots.\n\n';
+  text += '\n## Shared inventory evidence\n\nStorage schema version: ' + manifest.storageSchemaVersion + '. SQL and JSON consume the same ' + manifest.snapshotFiles.length + ' bundled snapshots.\n\n';
   text += 'Fresh reference files:\n\n' + Object.values(manifest.packageDataFiles).map(file => `- \`${file}\``).join('\n') + '\n';
   return text;
 }
