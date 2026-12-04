@@ -2,6 +2,10 @@
 
 ## 2026-12-04 - Remediation priorities
 
+- Animate a glowing pulse along the priority arrow line on both risk profiles.
+
+- Highlight the 31 to 60 days-open row with a red guide across all priorities.
+
 - Place Remediation Priorities before Compliance Heatmap on both risk profiles.
 
 - Group the days-open charts into seven age bands and filter drill-throughs by the selected range.

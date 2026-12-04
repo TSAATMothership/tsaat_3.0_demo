@@ -79,7 +79,9 @@ export function RemediationPriorities({ model, findingsHref }: {
             {remediationAgeBands.map(({ label }, index) => <span key={label} style={{ top: `${bandOffset(index)}%` }}>{label}</span>)}
           </div>
           <div className="remediation-priorities-ages">
-            {remediationAgeBands.map(({ label }, index) => <span className="remediation-priorities-rule" key={label} style={{ top: `${bandOffset(index)}%` }} />)}
+            {remediationAgeBands.map(({ label, min, max }, index) => <span className="remediation-priorities-rule" key={label}
+              data-highlighted={min === 31 && max === 60 ? true : undefined}
+              style={{ top: `${bandOffset(index)}%` }} aria-hidden="true" />)}
             <div className="remediation-priorities-columns">
               {columns.map((column, index) => <div key={column.label} className="remediation-priorities-age-column" style={priorityStyle(index)}>
                 <svg viewBox={`0 0 ${ageScale} ${remediationAgeBands.length * 10}`} preserveAspectRatio="none" className="remediation-priorities-age-bars">

@@ -35,6 +35,7 @@ export async function checkRemediationPriorities(page, { base, date, historicalD
   const stacks = bars + " .remediation-priorities-severity-stack";
   const histogram = chart + " .remediation-priorities-age-bars rect";
   const viewport = chart + " .remediation-priorities-scroll";
+  const rail = chart + " .remediation-priorities-rail-track";
   const priorityOrder = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "Unknown"];
 
   try {
@@ -55,6 +56,7 @@ export async function checkRemediationPriorities(page, { base, date, historicalD
       assert(await page.$eval(tab, node => node === document.activeElement));
       await page.waitForSelector(histogram);
       assert.deepEqual(await page.$$eval(labels, nodes => nodes.map(node => node.textContent)), priorityOrder);
+      assert.equal(await page.$eval(rail, node => getComputedStyle(node, "::after").animationName), "remediation-priorities-rail-pulse");
       const counts = await page.$$eval(bars, nodes => nodes.map(node => ({
         label: node.dataset.priority, count: Number(node.querySelector("strong").textContent.replaceAll(",", "")),
         segments: node.querySelectorAll(".remediation-priorities-severity-stack > a").length
@@ -65,6 +67,11 @@ export async function checkRemediationPriorities(page, { base, date, historicalD
       assert.deepEqual(await page.$$eval(chart + " .remediation-priorities-age-axis > span",
         nodes => nodes.map(node => node.textContent.replaceAll("–", "-"))),
       ["0-7", "8-15", "16-30", "31-60", "61-90", "91-180", "181+"]);
+      assert(await page.$eval(chart + " .remediation-priorities-rule[data-highlighted]", guide => {
+        const style = getComputedStyle(guide);
+        return guide.style.top === "50%" && style.borderTopColor === "rgb(239, 68, 68)" &&
+          style.pointerEvents === "none" && Math.abs(guide.clientWidth - guide.parentElement.clientWidth) <= 1;
+      }));
       await page.waitForFunction(selector => {
         const plot = document.querySelector(selector);
         return [...plot.querySelectorAll("svg")].every(svg => Math.abs(svg.clientHeight - plot.clientHeight) <= 1);
@@ -132,6 +139,7 @@ export async function checkRemediationPriorities(page, { base, date, historicalD
       await page.waitForFunction(() => document.querySelector(".workspace-sidebar")?.getBoundingClientRect().width <= 45);
     }
     assert.equal(await page.$eval(stacks, node => getComputedStyle(node).animationName), "none");
+    assert.equal(await page.$eval(rail, node => getComputedStyle(node, "::after").animationName), "none");
     assert(await page.$eval(viewport, node => node.scrollWidth > node.clientWidth));
     assert(await page.$eval(profile, node => node.scrollWidth <= node.clientWidth + 2));
     if (artifacts) await page.screenshot({ path: path.join(artifacts, "remediation-priorities-narrow.png"), fullPage: true });

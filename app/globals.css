@@ -1678,6 +1678,7 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
 .remediation-priorities-counts, .remediation-priorities-ages { position: relative; border-left: 1px solid #375466; }
 .remediation-priorities-counts { height: clamp(8rem, 17vh, 13rem); }
 .remediation-priorities-rule { position: absolute; inset-inline: 0; border-top: 1px solid #213c4c; }
+.remediation-priorities-rule[data-highlighted] { z-index: 1; border-top: 2px solid #ef4444; transform: translateY(-50%); pointer-events: none; }
 .remediation-priorities-columns {
   position: relative; display: grid; grid-template-columns: repeat(var(--priority-column-count, 8), minmax(0, 1fr)); height: 100%;
 }
@@ -1706,6 +1707,11 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
 .remediation-priorities-rail-track {
   position: absolute; top: 50%; inset-inline: 0; height: 2px; transform-origin: left center;
   background: linear-gradient(90deg, #235063, #5db7c7 28%, #407b91 76%, #76c7d6);
+}
+.remediation-priorities-rail-track::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent 40%, #6ee7f9 48%, #d8fbff 50%, #6ee7f9 52%, transparent 60%) 50% 0 / 260% 100% no-repeat;
+  filter: drop-shadow(0 0 3px #67e8f9) drop-shadow(0 0 6px #22d3ee);
 }
 .remediation-priorities-rail-step { position: relative; display: grid; place-items: center; }
 .remediation-priorities-rail-step::after {
@@ -1757,7 +1763,12 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
   }
   .remediation-priorities-severity-stack { animation: remediation-priorities-severity-rise 590ms cubic-bezier(.22, .76, .34, 1) var(--priority-delay) both; }
   .remediation-priorities-count-bar > strong { animation: remediation-priorities-rank-in 320ms ease-out var(--priority-delay) both; }
+  @keyframes remediation-priorities-rail-pulse {
+    0%, 10% { background-position: 100% 0; }
+    76%, 100% { background-position: 0 0; }
+  }
   .remediation-priorities-rail-track { animation: remediation-priorities-age-grow 520ms ease-out both; }
+  .remediation-priorities-rail-track::after { animation: remediation-priorities-rail-pulse 3.4s linear 520ms infinite both; }
   .remediation-priorities-rank, .remediation-priorities-rail-step::after {
     animation: remediation-priorities-rank-in 280ms ease-out var(--priority-delay) both;
   }
