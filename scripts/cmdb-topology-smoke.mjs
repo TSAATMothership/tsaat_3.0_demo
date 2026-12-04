@@ -25,6 +25,8 @@ export async function checkCmdbTopologyNavigation(page, { date, historicalDate, 
       return panel?.open && panel.classList.contains('is-open') && panel.getBoundingClientRect().left >= -0.5;
     }, {}, popup);
     assert.equal(await page.$eval(button, node => node.disabled), false);
+    assert.equal(await page.$eval(button, node => node.textContent.trim()), 'Explore Impact Topology');
+    assert(await page.$(`${button} svg[aria-hidden="true"]`));
     await page.focus(button);
     assert(await page.$eval(button, node => node === document.activeElement), 'Explore Topology receives keyboard focus');
     await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0', timeout: 120000 }), page.keyboard.press('Enter')]);

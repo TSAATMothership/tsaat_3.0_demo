@@ -2,6 +2,18 @@
 
 ## 2026-12-03 - Restore scoped analytics workspaces
 
+- Add an animated connected-node icon and the Explore Impact Topology label to the CMDB button.
+- Add a scoped Shadow IT Quick Drill Through tile to both risk profiles.
+- Let Network Details and ICT System Details switch between entities in the current scope.
+- Match ICT System Risk Profile to the network profile layout, charts and drill-throughs.
+- Clarify how to open coverage gaps from the radar.
+- Animate the risk profile doughnuts, findings trend lines and Quick Drill Throughs accents on entry.
+- Show 100% tool coverage values in green.
+- Space tool names and percentages around the outside of the radar, with a list on narrow screens.
+- Make radar tool labels larger and open their filtered coverage gaps in Discovery Compliance Explorer.
+- Animate the observed coverage shape when the Coverage by tool radar comes into view.
+- Align the bottoms of Discovery tool coverage and Findings by Duration on wide screens.
+- Place Open findings by severity between posture and duration and show the Coverage by tool radar on Network Risk Profile.
 - Reserve space for the daily findings counts beneath the inline trend chart.
 - Group the Network Risk Profile tiles in a Quick Drill Throughs panel.
 - Link the risk highlight tiles to filtered Findings Register and Discovery Compliance views.

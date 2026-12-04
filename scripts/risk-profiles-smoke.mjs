@@ -7,6 +7,14 @@ const desktop = { width: 1600, height: 1000 };
 const profile = ".network-risk-page";
 const trend = "dialog.risk-trend-dialog[open]";
 const details = "dialog.network-details-panel[open]";
+const overviewColumns = ".network-risk-overview-grid > .network-risk-overview-column";
+const overviewHeadings = [
+  ["Posture & coverage", "Open findings by severity", "Findings by Duration"],
+  ["Critical & high findings over time", "Discovery tool coverage"]
+];
+const quickDrillThroughs = '.network-risk-quick-drill-throughs[aria-labelledby="network-risk-quick-drill-throughs-title"]';
+const highlights = quickDrillThroughs + " .discovery-overview-metrics";
+const toolCoverage = ".network-risk-tool-coverage";
 
 async function waitForDownload(page, directory, button, suffix) {
   const before = new Set(fs.readdirSync(directory));
@@ -32,12 +40,35 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     await page.waitForSelector(profile);
   }
 
+  async function navigateLegacy(url, pathname) {
+    try {
+      await page.goto(new URL(url, base).href, { waitUntil: "domcontentloaded", timeout: 120000 });
+    } catch (error) {
+      if (!String(error).includes("net::ERR_ABORTED")) throw error;
+    }
+    await page.waitForFunction(expected => location.pathname === expected, {}, pathname);
+    await page.waitForSelector(details);
+  }
+
+  async function assertOverview() {
+    assert.deepEqual(await page.$$eval(overviewColumns, columns => columns.map(column =>
+      [...column.children].map(panel => panel.querySelector("h2")?.textContent))), overviewHeadings);
+    assert.equal(await page.$eval(quickDrillThroughs + " > header > h2", node => node.textContent), "Quick Drill Throughs");
+    assert.match(await page.$eval(toolCoverage + " canvas", chart => chart.getAttribute("aria-label")), /^Target 100% coverage\. .+: [0-9.]+%/);
+  }
+
   try {
     await page.setViewport(desktop);
     await navigate("/network-risk-profile?network=net-1&securityDomain=PROTECTED&dataDate=" + date);
     assert.equal(await page.$eval(profile + " h1", node => node.textContent), "Network Risk Profile");
     assert.equal(await page.$eval(".discovery-overview-snapshot strong", node => node.textContent), date);
     assert(await page.$eval(".network-risk-trend", node => node.width > 0 && node.height > 0));
+    await assertOverview();
+    const toolLink = new URL(await page.$eval(toolCoverage + " header a", link => link.href));
+    assert.equal(toolLink.searchParams.get("discoveryView"), "tools");
+    assert.equal(toolLink.searchParams.get("dataDate"), date);
+    assert.equal(toolLink.searchParams.get("network"), "net-1");
+    assert.equal(toolLink.searchParams.get("securityDomain"), "PROTECTED");
     if (artifacts) await page.screenshot({ path: path.join(artifacts, "network-risk-profile.png"), fullPage: true });
     const expand = "button[data-persona-popup='risk-trend']";
     await page.waitForFunction(selector => !document.querySelector(selector)?.disabled, {}, expand);
@@ -64,14 +95,13 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     await page.keyboard.press("Enter");
     await page.waitForSelector(details);
     assert.match(await page.$eval(details + " h2", node => node.textContent), /Aegis Mesh North/);
+    const networkPicker = details + " .risk-details-picker select";
+    assert.equal(await page.$(networkPicker), null);
     await page.keyboard.press("Escape");
     await page.waitForSelector(details, { hidden: true });
     await page.waitForFunction(selector => document.querySelector(selector) === document.activeElement, {}, networkDetails);
 
-    const quickDrillThroughs = '.network-risk-quick-drill-throughs[aria-labelledby="network-risk-quick-drill-throughs-title"]';
-    assert.equal(await page.$eval(quickDrillThroughs + " > header > h2", node => node.textContent), "Quick Drill Throughs");
-    const highlights = quickDrillThroughs + " .discovery-overview-metrics";
-    const [critical, severe, ageing, gaps] = await page.$$eval(highlights + " a[href^='/']", nodes => nodes.map(node => node.href));
+    const [critical, severe, ageing, gaps, shadow] = await page.$$eval(highlights + " a[href^='/']", nodes => nodes.map(node => node.href));
     const criticalTile = highlights + " a.tone-critical";
     assert.equal(await page.$eval(criticalTile + " > div > span", node => node.textContent), "Critical findings");
     assert.equal(await page.$eval(criticalTile, node => getComputedStyle(node).borderTopColor), "rgb(239, 68, 68)");
@@ -93,7 +123,13 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert.equal(gapsLink.pathname, "/discovery-coverage");
     assert.equal(gapsLink.searchParams.get("discoveryView"), "compliance");
     assert.deepEqual(JSON.parse(gapsLink.searchParams.get("discoveryFilters")).columns.compliant, ["Coverage gaps", "Unknown"]);
-    for (const link of [criticalLink, severeLink, ageingLink, gapsLink]) {
+    const shadowLink = new URL(shadow);
+    assert.equal(shadowLink.pathname, "/discovery-coverage");
+    assert.equal(shadowLink.searchParams.get("discoveryView"), "shadow-it");
+    const shadowTile = highlights + " a.tone-blue";
+    assert.equal(await page.$eval(shadowTile + " > div > span", node => node.textContent), "Shadow IT");
+    assert.match(await page.$eval(shadowTile + " > strong", node => node.textContent), /^[0-9,]+$/);
+    for (const link of [criticalLink, severeLink, ageingLink, gapsLink, shadowLink]) {
       assert.equal(link.searchParams.get("network"), "net-1");
       assert.equal(link.searchParams.get("securityDomain"), "PROTECTED");
       assert.equal(link.searchParams.get("dataDate"), date);
@@ -111,14 +147,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     const findingSeverities = await page.$$eval("#finding-status-panel-open tbody td:nth-child(3)", cells => cells.map(cell => cell.textContent));
     assert(findingSeverities.every(value => value === "Critical Exposure" || value === "High Risk"));
 
-    const legacyNetwork = new URL("/networks/net-1?dataDate=" + date + "&securityDomain=PROTECTED", base);
-    try {
-      await page.goto(legacyNetwork.href, { waitUntil: "domcontentloaded", timeout: 120000 });
-    } catch (error) {
-      if (!String(error).includes("net::ERR_ABORTED")) throw error;
-    }
-    await page.waitForFunction(() => location.pathname === "/network-risk-profile");
-    await page.waitForSelector(details);
+    await navigateLegacy("/networks/net-1?dataDate=" + date + "&securityDomain=PROTECTED", "/network-risk-profile");
     const query = new URL(page.url()).searchParams;
     assert.equal(query.get("networkDetails"), "net-1");
     assert.equal(query.get("securityDomain"), "PROTECTED");
@@ -145,19 +174,36 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     await page.waitForSelector("dialog.cmdb-scope-panel[open]", { hidden: true });
     assert(await page.$eval(cmdb, node => node === document.activeElement));
 
-    await navigate("/systems/sys-1?dataDate=" + historicalDate + "&securityDomain=PROTECTED,UNKNOWN");
-    await page.waitForSelector(details);
+    const domains = "PROTECTED,UNKNOWN";
+    await navigateLegacy("/systems/sys-1?dataDate=" + historicalDate + "&securityDomain=" + domains, "/ict-system-risk-profile");
+    assert.equal(new URL(page.url()).searchParams.get("systemDetails"), "sys-1");
     assert.equal(await page.$eval(profile + " h1", node => node.textContent), "ICT System Risk Profile");
     assert.equal(await page.$eval(".discovery-overview-snapshot strong", node => node.textContent), historicalDate);
     assert.match(await page.$eval(details, node => node.textContent), /APP-ID/);
     if (artifacts) await page.screenshot({ path: path.join(artifacts, "ict-system-risk-details.png"), fullPage: true });
     await page.keyboard.press("Escape");
     await page.waitForSelector(details, { hidden: true });
-    const systemExplorer = "#ict-system-risk-tab-explorer";
-    assert.equal(await page.$eval(systemExplorer, node => node.getAttribute("aria-selected")), "true");
-    const csv = await waitForDownload(page, directory, "#ict-system-risk-panel-explorer .endpoint-export", "-" + historicalDate + ".csv");
-    assert(csv.toString("utf8").includes("Falcon Ops Hub"));
-    assert(csv.toString("utf8").includes("SPI compliance (%)"));
+    const systemDetails = "#ict-system-risk-details-button";
+    await page.waitForFunction(selector => document.querySelector(selector) === document.activeElement, {}, systemDetails);
+    assert.equal(await page.$eval("#ict-system-risk-tab-profile", node => node.getAttribute("aria-selected")), "true");
+    assert.deepEqual(await page.$$eval('.network-risk-tabs [role="tab"]', nodes => nodes.map(node => node.textContent)),
+      ["ICT System Risk Profile", "Compliance Heatmap"]);
+    assert.equal(await page.$("#ict-system-risk-panel-explorer"), null);
+    await assertOverview();
+    assert.deepEqual(await page.$$eval(highlights + " a > div > span", nodes => nodes.map(node => node.textContent)),
+      ["Critical findings", "Critical & high findings", "Open over 90 days", "CIs with discovery gaps", "Shadow IT"]);
+    assert.equal(new URL(await page.$eval(shadowTile, node => node.href)).searchParams.get("discoveryView"), "shadow-it");
+    const scopedLinks = await page.$$eval(highlights + " a, " + toolCoverage + " a", nodes => nodes.map(node => node.href));
+    for (const link of scopedLinks) {
+      const { searchParams } = new URL(link);
+      assert.equal(searchParams.get("system"), "sys-1");
+      assert.equal(searchParams.get("securityDomain"), domains);
+      assert.equal(searchParams.get("dataDate"), historicalDate);
+    }
+    await page.focus("#ict-system-risk-tab-profile");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForSelector(grid, { visible: true });
+    assert.equal(await page.$eval("#ict-system-risk-tab-heatmap", node => node.getAttribute("aria-selected")), "true");
     const source = "button[data-document-source*='/api/systems/remediation-report']";
     const href = await page.$eval(source, node => node.dataset.documentSource);
     const response = await fetch(new URL(href, base));
@@ -171,7 +217,53 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert.equal(pdf.getTitle(), "ICT System Scope Remediation Report");
     assert(pdf.getPageCount() >= 3);
 
+    await navigate("/ict-system-risk-profile?system=sys-2,sys-3&securityDomain=PROTECTED&dataDate=" + date);
+    await page.waitForSelector(systemDetails + ":enabled");
+    await page.focus(systemDetails);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(networkPicker);
+    assert.equal(await page.$eval(details + " .risk-details-picker > span", node => node.textContent), "ICT System");
+    const systemOptions = await page.$$eval(networkPicker + " option", nodes =>
+      nodes.map(node => ({ id: node.value, name: node.textContent })));
+    assert.deepEqual(systemOptions.map(option => option.id).sort(), ["sys-2", "sys-3"]);
+    const originalSystemUrl = page.url();
+    assert.equal(await page.$eval(details + " h2", node => node.textContent), systemOptions[0].name);
+    await page.select(networkPicker, systemOptions[1].id);
+    await page.waitForFunction((selector, name) => document.querySelector(selector)?.textContent === name, {}, details + " h2", systemOptions[1].name);
+    assert.equal(page.url(), originalSystemUrl);
+    assert.match(await page.$eval(details, node => node.textContent), /APP-ID/);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(details, { hidden: true });
+    await page.waitForFunction(selector => document.querySelector(selector) === document.activeElement, {}, systemDetails);
+
+    const multiNetwork = "/network-risk-profile?network=net-1,net-2&securityDomain=PROTECTED&dataDate=" + date;
+    await navigate(multiNetwork);
+    await page.waitForSelector(networkDetails + ":enabled");
+    await page.focus(networkDetails);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(networkPicker);
+    const originalUrl = page.url();
+    const choices = await page.$$eval(networkPicker + " option", options =>
+      options.map(option => ({ id: option.value, name: option.textContent })));
+    assert.deepEqual(choices.map(option => option.id).sort(), ["net-1", "net-2"]);
+    assert.equal(await page.$eval(details + " h2", node => node.textContent), choices[0].name);
+    await page.focus(networkPicker);
+    await page.select(networkPicker, choices[1].id);
+    await page.waitForFunction((selector, name) => document.querySelector(selector)?.textContent === name, {}, details + " h2", choices[1].name);
+    assert(await page.$eval(networkPicker, node => node === document.activeElement));
+    assert.equal(page.url(), originalUrl);
+    assert.match(await page.$eval(details + " .network-details-meta", node => node.textContent), new RegExp(date));
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(details, { hidden: true });
+    await page.waitForFunction(selector => document.querySelector(selector) === document.activeElement, {}, networkDetails);
+
     await page.setViewport({ width: 390, height: 844 });
+    await navigate(multiNetwork + "&networkDetails=net-2");
+    await page.waitForSelector(networkPicker);
+    assert.equal(await page.$eval(networkPicker, node => node.value), "net-2");
+    assert(await page.$eval(details, node => node.scrollWidth <= node.clientWidth + 1));
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(details, { hidden: true });
     await navigate("/network-risk-profile?network=net-1&securityDomain=NONE&dataDate=" + historicalDate);
     await page.click("button[aria-label='Hide sidebar']");
     await page.waitForFunction(() => document.querySelector(".workspace-sidebar")?.getBoundingClientRect().width <= 45);

@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/discovery-coverage/compliance/export/route";
 import { GET } from "@/app/api/discovery-coverage/tool-assets/route";
 import { createAssetTypeRecord } from "@/lib/asset-taxonomy";
-import { buildDiscoveryComplianceRows, discoveryComplianceColumns, discoveryComplianceSearch } from "@/lib/discovery-compliance-explorer";
+import { buildDiscoveryComplianceRows, discoveryComplianceColumns, discoveryComplianceSearch, parseDiscoveryComplianceFilters } from "@/lib/discovery-compliance-explorer";
+import { discoveryToolGapsHref } from "@/lib/discovery-explorer-links";
 import { loadScopedDiscoveryCoverage } from "@/lib/discovery-coverage-data";
 import { emptyExplorerTableFilters, prepareExplorerRows, queryExplorerRows } from "@/lib/explorer-table";
 import type { Asset, StoredDiscoveryCoverageEvaluation } from "@/lib/types";
@@ -59,13 +60,21 @@ describe("restored discovery coverage", () => {
   it("uses the existing applicability and scoped snapshot and facets individual missing tools", async () => {
     const { assets, dataset, coverage } = await loadScopedDiscoveryCoverage(scope);
     const rows = buildDiscoveryComplianceRows(assets, coverage, dataset);
+    const target = new URL(discoveryToolGapsHref({ ...scope, environment: "Production", assetType: "other",
+      mission: "Mission + One", service: "Service & Support" }, "Inventory Agent"), "http://localhost");
+    expect(target.pathname).toBe("/discovery-coverage");
+    const { discoveryFilters, ...query } = Object.fromEntries(target.searchParams);
+    expect(query).toEqual({ discoveryView: "compliance", network: "net-a", securityDomain: "SECRET", dataDate: date,
+      environment: "Production", assetType: "other", mission: "Mission + One", service: "Service & Support" });
+    const filters = parseDiscoveryComplianceFilters(JSON.parse(discoveryFilters));
+    expect(filters.columns).toEqual({ compliant: ["Coverage gaps"], missingTools: ["Inventory Agent"] });
     const result = queryExplorerRows(prepareExplorerRows(rows, discoveryComplianceColumns, discoveryComplianceSearch),
-      discoveryComplianceColumns, { search: "", columns: { missingTools: ["Inventory Agent"] } });
+      discoveryComplianceColumns, filters);
     expect(loadDataset).toHaveBeenCalledWith(date, { profile: "summary" });
     expect(rows.map(row => row.assetId)).toEqual(["both-tools-missing", "compliant", "only-scanner-missing"]);
     expect(result.filtered.map(row => row.assetId)).toEqual(["both-tools-missing"]);
     expect(result.facets.missingTools).toEqual([
-      { value: "Inventory Agent", count: 1 }, { value: "None", count: 1 }, { value: "Scanner", count: 2 }
+      { value: "Inventory Agent", count: 1 }, { value: "Scanner", count: 2 }
     ]);
     expect(coverage.toolCards.map(({ id, applicable, covered }) => ({ id, applicable, covered })))
       .toEqual([{ id: "scanner", applicable: 3, covered: 1 }, { id: "inventory", applicable: 3, covered: 2 }]);

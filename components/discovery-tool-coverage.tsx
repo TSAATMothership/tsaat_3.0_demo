@@ -182,7 +182,7 @@ export function DiscoveryToolCoverage({ tools, totals, compliant, total, scope }
           <td><div className="coverage-percent"><span>{tool.coveragePercent}%</span><progress max={100} value={tool.coveragePercent} aria-label={`${tool.label} coverage`} /></div></td>
         </tr>} />
       <aside className="coverage-explorer-radar" aria-label="Tool coverage percentages radar chart">
-        <CoverageByToolRadar data={visibleTools} />
+        <CoverageByToolRadar data={visibleTools} scope={scope} />
         <p>Chart follows the table filters.</p>
       </aside>
     </div>

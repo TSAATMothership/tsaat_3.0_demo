@@ -289,14 +289,28 @@ export function CmdbDrillThroughProvider({ children }: { children: ReactNode }) 
                 {(details?.snapshotDate ?? selection.dataDate) && <span>Snapshot · {details?.snapshotDate ?? selection.dataDate}</span>}
               </p>
               <div className="cmdb-scope-actions">
-                <button type="button" className="endpoint-export" data-cmdb-explore-topology
+                <button type="button" className="cmdb-topology-button" data-cmdb-explore-topology
                   disabled={!topologyHref || !topologyAllowed} data-persona-disabled={!topologyAllowed || undefined}
                   title={!topologyAllowed ? "Unavailable for the active persona" : !topologyHref ? "Load the CI details to explore its topology" : "Open Topology Explorer with this CI selected"}
                   onClick={() => {
                     // A document navigation also clears any underlying stacked dialogs and
                     // initializes the selected CI when already viewing Topology Explorer.
                     if (topologyHref && topologyAllowed) window.location.assign(topologyHref);
-                  }}>Explore Topology</button>
+                  }}>
+                  <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                    <path className="cmdb-topology-edges" d="M7 9L16 16 25 7M7 25L16 16 25 24M7 9V25M25 7V24" />
+                    <path className="cmdb-topology-signal" d="M16 16L25 7" pathLength="1" />
+                    <path className="cmdb-topology-signal cmdb-topology-signal-delayed" d="M16 16L7 25" pathLength="1" />
+                    <g className="cmdb-topology-nodes">
+                      <circle cx="7" cy="9" r="2.5" />
+                      <circle cx="25" cy="7" r="2.5" />
+                      <circle cx="7" cy="25" r="2.5" />
+                      <circle cx="25" cy="24" r="2.5" />
+                      <circle className="cmdb-topology-root" cx="16" cy="16" r="3.8" />
+                    </g>
+                  </svg>
+                  <span>Explore Impact Topology</span>
+                </button>
               </div>
                 {selection.state === "loading" ? (
                   <div className="cmdb-scope-state" role="status">

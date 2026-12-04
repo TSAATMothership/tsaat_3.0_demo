@@ -23,8 +23,10 @@ function webUrl(value?: string): string | undefined {
   } catch { /* Stored values need not be links. */ }
 }
 
-export function RiskEntityDetailsPanel({ row, kind, snapshotDate, filters, onClose }: {
-  row: RiskProfileRow; kind: RiskProfileKind; snapshotDate: string; filters: Filters; onClose: () => void;
+export function RiskEntityDetailsPanel({ row, kind, snapshotDate, filters, entitySelector, onClose }: {
+  row: RiskProfileRow; kind: RiskProfileKind; snapshotDate: string; filters: Filters;
+  entitySelector?: { options: ReadonlyArray<Pick<RiskProfileRow, "id" | "name">>; onChange: (id: string) => void };
+  onClose: () => void;
 }) {
   const titleId = useId();
   const isSystem = kind === "system";
@@ -39,7 +41,13 @@ export function RiskEntityDetailsPanel({ row, kind, snapshotDate, filters, onClo
           <p className="network-details-meta">{row.id} · Security Domain {row.securityDomain} · Snapshot {snapshotDate}</p></div>
         <button type="button" autoFocus onClick={onClose} aria-label={"Close " + label + " Details panel"}>Close</button>
       </header>
-      <div className={"network-details-body" + (isSystem ? " network-details-with-app-id" : "")}>
+      {entitySelector && <label className="risk-details-picker">
+        <span>{label}</span>
+        <select className="report-sort" value={row.id} onChange={event => entitySelector.onChange(event.target.value)}>
+          {entitySelector.options.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+        </select>
+      </label>}
+      <div key={row.id} className={"network-details-body" + (isSystem ? " network-details-with-app-id" : "")}>
         <section className="network-details-card network-details-wide"><h3>{label} Description</h3>
           <p className="network-details-description">{row.description || "No description recorded."}</p>
         </section>

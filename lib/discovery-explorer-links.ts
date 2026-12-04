@@ -1,3 +1,6 @@
+import { firstSearchParam } from "@/lib/data-date";
+import { discoveryComplianceLabels } from "@/lib/discovery-compliance-explorer";
+import { discoveryScopeExtras } from "@/lib/discovery-filter-scope";
 import type { EndpointFilters } from "@/lib/endpoint-explorer";
 import type { SoftwareFilters } from "@/lib/installed-software-explorer";
 import type { ShadowFilters } from "@/lib/shadow-it-explorer";
@@ -26,6 +29,19 @@ export function discoveryExplorerHref<V extends keyof ExplorerFilters>(
   }
   if (filters) query.set("discoveryFilters", JSON.stringify(filters));
   return `/discovery-coverage?${query}`;
+}
+
+export function discoveryToolGapsHref(scope: WorkspaceSearchParams & { dataDate: string }, tool: string): string {
+  const href = discoveryExplorerHref("compliance", scope, scope.dataDate, {
+    search: "", columns: { compliant: [discoveryComplianceLabels.nonCompliant], missingTools: [tool] }
+  });
+  const [path, search] = href.split("?");
+  const query = new URLSearchParams(search);
+  for (const key of discoveryScopeExtras) {
+    const value = firstSearchParam(scope[key]);
+    if (value) query.set(key, value);
+  }
+  return `${path}?${query}`;
 }
 
 /** Treat a malformed or out-of-date deep link as the unfiltered explorer. */

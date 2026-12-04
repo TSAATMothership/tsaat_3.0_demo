@@ -6,6 +6,7 @@ import {
 } from "@/lib/network-scope";
 
 export { isUnassignedNetworkId, UNASSIGNED_NETWORK_ID };
+export const discoveryScopeExtras = ["environment", "assetType", "mission", "service"] as const;
 
 type SearchParamValue = string | string[] | undefined;
 

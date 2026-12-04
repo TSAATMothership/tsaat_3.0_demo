@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent, type MutableRefObject } from "react";
 import { PersonaPopupButton } from "@/components/persona-popup-button";
 import { usePersonaAccess } from "@/components/persona-provider";
 import { RiskDialog } from "@/components/risk-dialog";
@@ -12,21 +12,40 @@ type TrendPoints = RiskProfileModel["trend"]["points"];
 const fullDate = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const shortDate = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
 
-function TrendChart({ points, snapshotDate, expanded = false }: { points: TrendPoints; snapshotDate: string; expanded?: boolean }) {
+function TrendChart({ points, snapshotDate, expanded = false, entrance }: {
+  points: TrendPoints; snapshotDate: string; expanded?: boolean; entrance?: MutableRefObject<boolean>;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const drawRef = useRef<(() => void) | null>(null);
+  const cursorRef = useRef<number | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
+
+  function updateCursor(index: number | null) {
+    if (cursorRef.current === index) return;
+    cursorRef.current = index;
+    setCursor(index);
+    drawRef.current?.();
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !points.length) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let progress = entrance && !entrance.current && !motion.matches ? 0 : 1;
+    let frame = 0;
+    let startedAt: number | undefined;
     const draw = () => {
       const { width, height } = canvas.getBoundingClientRect();
       const paint = canvas.getContext("2d");
       if (!paint || width <= 0 || height <= 0) return;
       const ratio = window.devicePixelRatio || 1;
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      paint.scale(ratio, ratio);
+      const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+      paint.setTransform(ratio, 0, 0, ratio, 0, 0);
+      paint.clearRect(0, 0, width, height);
+      paint.setLineDash([]);
+      paint.lineWidth = 1;
       const left = 38, right = width - 14, top = 10, bottom = height - 26;
       if (right <= left || bottom <= top) return;
       const maximum = Math.max(1, ...points.map(point => Math.max(point.critical, point.high)));
@@ -53,6 +72,12 @@ function TrendChart({ points, snapshotDate, expanded = false }: { points: TrendP
         const date = points[index].date;
         paint.fillText(expanded ? shortDate.format(new Date(date)) : date.slice(5), x(index), height - 6);
       }
+      paint.save();
+      if (progress < 1) {
+        paint.beginPath();
+        paint.rect(left - 2, 0, progress * (right - left + 4), height);
+        paint.clip();
+      }
       const series = [["high", "High Risk"], ["critical", "Critical Exposure"]] as const;
       for (const [key, name] of series) {
         paint.beginPath();
@@ -76,6 +101,8 @@ function TrendChart({ points, snapshotDate, expanded = false }: { points: TrendP
         });
         paint.stroke();
       }
+      paint.restore();
+      const cursor = cursorRef.current;
       if (cursor !== null) {
         paint.beginPath();
         paint.lineWidth = 1;
@@ -86,11 +113,42 @@ function TrendChart({ points, snapshotDate, expanded = false }: { points: TrendP
         paint.stroke();
       }
     };
-    const observer = new ResizeObserver(draw);
-    observer.observe(canvas);
+    function animate(now: number) {
+      startedAt ??= now;
+      const elapsed = Math.min(1, (now - startedAt) / 880);
+      progress = 1 - (1 - elapsed) ** 2;
+      draw();
+      if (elapsed < 1) frame = window.requestAnimationFrame(animate);
+    }
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (progress === 1 || entry.intersectionRatio < 0.15) return;
+      visibility.disconnect();
+      if (entrance) entrance.current = true;
+      frame = window.requestAnimationFrame(animate);
+    }, { threshold: 0.15 });
+    function respectReducedMotion() {
+      if (!motion.matches) return;
+      if (entrance) entrance.current = true;
+      window.cancelAnimationFrame(frame);
+      visibility.disconnect();
+      progress = 1;
+      draw();
+    }
+    const resize = new ResizeObserver(draw);
+    resize.observe(canvas);
+    if (progress < 1) visibility.observe(canvas);
+    else if (entrance && motion.matches) entrance.current = true;
+    motion.addEventListener("change", respectReducedMotion);
+    drawRef.current = draw;
     draw();
-    return () => observer.disconnect();
-  }, [points, cursor, expanded]);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      visibility.disconnect();
+      resize.disconnect();
+      motion.removeEventListener("change", respectReducedMotion);
+      drawRef.current = null;
+    };
+  }, [points, expanded, entrance]);
 
   if (!points.length) return <p className="discovery-overview-note risk-trend-empty">No dated evidence for the selected snapshot.</p>;
   const point = points[cursor ?? points.length - 1];
@@ -98,13 +156,13 @@ function TrendChart({ points, snapshotDate, expanded = false }: { points: TrendP
   function inspectPoint(event: PointerEvent<HTMLCanvasElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
     const position = Math.max(0, Math.min(1, (event.clientX - bounds.left - 38) / Math.max(1, bounds.width - 52)));
-    setCursor(Math.round(position * (points.length - 1)));
+    updateCursor(Math.round(position * (points.length - 1)));
   }
   return <div className="network-risk-trend-chart">
     <canvas className="network-risk-trend" ref={canvasRef} role="img"
       aria-label={"Daily open critical and high findings from " + points[0].date + " to " + points.at(-1)?.date}
       onPointerMove={inspectPoint} onPointerDown={expanded ? inspectPoint : undefined}
-      onPointerLeave={expanded ? event => { if (event.pointerType === "mouse") setCursor(null); } : undefined} />
+      onPointerLeave={expanded ? event => { if (event.pointerType === "mouse") updateCursor(null); } : undefined} />
     {expanded ? <div className="risk-trend-readout">
       <time dateTime={point.date}>{fullDate.format(new Date(point.date))}</time>
       {hasEvidence ? <div className="risk-trend-counts">
@@ -120,6 +178,7 @@ function TrendChart({ points, snapshotDate, expanded = false }: { points: TrendP
 export function NetworkRiskTrend({ model, active, selectedDataDate }: { model: RiskProfileModel; active: boolean; selectedDataDate: string }) {
   const [days, setDays] = useState(90);
   const [expanded, setExpanded] = useState(false);
+  const entrance = useRef(false);
   const { canOpenPopup } = usePersonaAccess();
   const titleId = useId();
   const dialogTitleId = useId();
@@ -152,7 +211,7 @@ export function NetworkRiskTrend({ model, active, selectedDataDate }: { model: R
     </header>
     <p className="discovery-overview-note">Through {endDate}. Findings evidence through {model.snapshotDate}.</p>
     {legend}
-    {active && <TrendChart points={points} snapshotDate={model.snapshotDate} key={selectedDataDate + days} />}
+    {active && <TrendChart points={points} snapshotDate={model.snapshotDate} entrance={entrance} key={selectedDataDate + days} />}
     {model.trend.undated > 0 && <p className="discovery-overview-note">{model.trend.undated} findings with missing or invalid dates are excluded.</p>}
     {expanded && active && canOpenPopup("risk-trend") && <RiskDialog className="risk-trend-dialog panel" labelledBy={dialogTitleId} onClose={() => setExpanded(false)}>
       <header className="risk-trend-dialog-header">

@@ -1,12 +1,12 @@
 import { loadDatasetForDate, loadDiscoveryToolsSettings } from "@/lib/data-loader";
-import { filterDiscoveryAssets } from "@/lib/discovery-filter-scope";
+import { discoveryScopeExtras, filterDiscoveryAssets } from "@/lib/discovery-filter-scope";
 import { isUnassignedNetworkId } from "@/lib/network-scope";
 import { buildScopedDiscoveryToolCoverage } from "@/lib/scoped-discovery-tool-coverage";
 import { securityDomainFilter } from "@/lib/security-domain.mjs";
 import { applyAssetFilters, parseFilters } from "@/lib/selectors";
 import { hasWorkspaceScope, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
-export const discoveryScopeExtras = ["environment", "assetType", "mission", "service"] as const;
+export { discoveryScopeExtras };
 
 export function discoveryCoverageScope(params: WorkspaceSearchParams): WorkspaceSearchParams {
   const scope: WorkspaceSearchParams = {

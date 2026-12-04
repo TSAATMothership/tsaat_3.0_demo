@@ -35,7 +35,7 @@ Selecting a graph node inspects it without changing the starting CI or camera. *
 
 In-scope Explore actions are buttons that change the current trace without reloading the document or changing header scope.
 
-Every CMDB popup includes **Explore Topology**. Once CI details load, it opens this page with that exact CI selected, retaining the originating network/system and security-domain scope and pinning the resolved CMDB snapshot. Without a header scope it uses an endpoint's recorded network or a model CI's related systems. Unrelated explorer filters and old topology lookup/selection parameters are dropped. The action is disabled while details are loading/unavailable or Topology Explorer is disabled for the active persona. Document navigation clears stacked popups and initializes the new root even when launched from Topology Explorer itself.
+Every CMDB popup includes an **Explore Impact Topology** button with a connected-node icon. A short pulse traces the connections when the action becomes available. Reduced-motion preferences show the static icon. Once CI details load, it opens this page with that exact CI selected, retaining the originating network/system and security-domain scope and pinning the resolved CMDB snapshot. Without a header scope it uses an endpoint's recorded network or a model CI's related systems. Unrelated explorer filters and old topology lookup/selection parameters are dropped. The action is disabled while details are loading/unavailable or Topology Explorer is disabled for the active persona. Document navigation clears stacked popups and initializes the new root even when launched from Topology Explorer itself.
 
 ## Interaction and state
 

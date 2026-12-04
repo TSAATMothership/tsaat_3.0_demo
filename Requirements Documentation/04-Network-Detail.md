@@ -1,6 +1,6 @@
 # Network Details panel
 
-When one network is in scope, select Network details in the Network Risk Profile header to open its details. A link from ICT system details opens the panel with the linked network, Security Domains and snapshot. Legacy /networks/[networkId] bookmarks open the same details panel.
+Select Network details in the Network Risk Profile header to open the panel. When several networks are in scope, the Network selector lists them alphabetically and shows one network at a time. Switching networks keeps the header scope and snapshot. Opening the panel from the header starts with the first network in the list. A link from ICT system details opens the panel with the linked network, Security Domains and snapshot. Legacy /networks/[networkId] bookmarks open the same details panel.
 
 The panel shows the description, owner, support email, service catalogue, ATO, DIIS, related ICT systems and a footprint grouped by canonical CI type. Missing contact and identifier values are shown explicitly. Related systems come from declared, assigned and recorded CI relationships within scope. Selecting a related system opens its details in a new tab with the same Security Domains and snapshot.
 
