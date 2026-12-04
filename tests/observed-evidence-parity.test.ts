@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import path from "node:path";
-import { buildRiskTrend } from "@/lib/risk-profile";
+import { projectFindingsAsOf } from "@/lib/findings-register-data";
+import { buildRemediationPriorities } from "@/lib/remediation-priorities";
+import { buildRiskTrend, riskProfileScope } from "@/lib/risk-profile";
 import { buildAnalytics } from "@/lib/analytics";
 import { buildScopedDiscoveryToolCoverage } from "@/lib/scoped-discovery-tool-coverage";
 import { buildDiscoveryComplianceRows } from "@/lib/discovery-compliance-explorer";
@@ -75,6 +77,15 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
       expect(parityValue(a.statusTotals), name).toEqual(parityValue(b.statusTotals));
       expect(parityValue(a.findings), name).toEqual(parityValue(b.findings));
       expect(buildRiskTrend(a.findings, date), name).toEqual(buildRiskTrend(b.findings, date));
+      for (const kind of ["network", "system"] as const) {
+        const priorities = (dataset: typeof sqlDataset, definitions: typeof sqlConfiguration.severityDefinitions) => {
+          const assets = riskProfileScope(dataset, filters, kind).assets;
+          const findings = projectFindingsAsOf(dataset.findings ?? [], new Set(assets.map(asset => asset.id)), date);
+          return buildRemediationPriorities(findings, date, definitions);
+        };
+        expect(priorities(sqlDataset, sqlConfiguration.severityDefinitions), name + " " + kind)
+          .toEqual(priorities(jsonDataset, jsonConfiguration.severityDefinitions));
+      }
       expect(parityValue(buildSpiRows(a, sqlConfiguration.spiDefinitions)), name)
         .toEqual(parityValue(buildSpiRows(b, jsonConfiguration.spiDefinitions)));
       const leftKpis = evaluateObservedKpis(sqlDataset, a, resolveKpiScope(sqlDataset, filters), sqlConfiguration.kpiDefinitions);

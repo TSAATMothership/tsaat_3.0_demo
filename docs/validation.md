@@ -1,5 +1,11 @@
 # Validation records
 
+## Remediation Priorities - 2026-12-04
+
+The two risk profiles share an open-findings aggregation over the resolved scope and snapshot. The change covers tab navigation, chart presentation, and severity and duration totals. It reuses persisted finding evidence, the existing access model, and the current dependency and build configuration. The feature specifications describe the local tab on the two existing routes.
+
+Lint, type checking, 16 focused tests, the shared storage audit, documentation checks and both guarded builds passed. Live SQL and No-SQL parity compared both risk profile projections across 12 snapshots and network, ICT system and security domain scopes using the disposable database `TSAAT_EvidenceParity_Trend_20261203` and an isolated JSON store. Browser checks covered keyboard tab selection, chart scales, empty results, refresh, snapshot changes, reduced motion, and horizontal scrolling on narrow screens.
+
 ## 90-day synthetic findings trend - 2026-12-03
 
 The shared demo bundle adds three weekly snapshots and a 3 December supplemental capture. Staggered critical and high openings and closures produce 90 daily points from 5 September. The original eight installed No-SQL snapshots retained their IDs and byte-identical inventory and finding evidence. The installed store was backed up before append. The SQL sample was loaded into the fresh disposable database `TSAAT_EvidenceParity_Trend_20261203`.

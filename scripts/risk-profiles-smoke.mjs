@@ -28,6 +28,127 @@ async function waitForDownload(page, directory, button, suffix) {
   throw new Error("Risk profile download did not complete: " + suffix);
 }
 
+export async function checkRemediationPriorities(page, { base, date, historicalDate, artifacts }) {
+  const chart = ".remediation-priorities";
+  const labels = chart + " .remediation-priorities-rank";
+  const bars = chart + " .remediation-priorities-count-bar";
+  const stacks = bars + " .remediation-priorities-severity-stack";
+  const histogram = chart + " .remediation-priorities-age-bars rect";
+  const viewport = chart + " .remediation-priorities-scroll";
+  const priorityOrder = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "Unknown"];
+
+  try {
+    await page.setViewport(desktop);
+    for (const [prefix, pathname, scope, snapshot] of [
+      ["network-risk", "/network-risk-profile", "network=net-1", date],
+      ["ict-system-risk", "/ict-system-risk-profile", "system=sys-1", historicalDate]
+    ]) {
+      const url = `${base}${pathname}?${scope}&dataDate=${snapshot}`;
+      assert.equal((await page.goto(url, { waitUntil: "networkidle0" })).status(), 200);
+      const tab = `#${prefix}-tab-remediation-priorities`;
+      const profileTab = `#${prefix}-tab-profile`;
+      const profileNote = await page.$eval("#network-risk-severity-title", node => node.closest("section").querySelector("p").textContent);
+      const expectedTotal = Number(profileNote.match(/^[\d,]+/)[0].replaceAll(",", ""));
+      await page.focus(profileTab);
+      await page.keyboard.press("ArrowRight");
+      await page.waitForSelector(`${tab}[aria-selected="true"]`);
+      assert(await page.$eval(tab, node => node === document.activeElement));
+      await page.waitForSelector(histogram);
+      assert.deepEqual(await page.$$eval(labels, nodes => nodes.map(node => node.textContent)), priorityOrder);
+      const counts = await page.$$eval(bars, nodes => nodes.map(node => ({
+        label: node.dataset.priority, count: Number(node.querySelector("strong").textContent.replaceAll(",", "")),
+        segments: node.querySelectorAll(".remediation-priorities-severity-stack > a").length
+      })));
+      assert(counts.length > 0 && counts.length < priorityOrder.length, "Empty priorities omit the finding bar");
+      assert(counts.every(row => row.count > 0 && row.segments > 0));
+      assert.equal(counts.reduce((sum, row) => sum + row.count, 0), expectedTotal);
+      assert.deepEqual(await page.$$eval(chart + " .remediation-priorities-age-axis > span",
+        nodes => nodes.map(node => node.textContent.replaceAll("–", "-"))),
+      ["0-7", "8-15", "16-30", "31-60", "61-90", "91-180", "181+"]);
+      await page.waitForFunction(selector => {
+        const plot = document.querySelector(selector);
+        return [...plot.querySelectorAll("svg")].every(svg => Math.abs(svg.clientHeight - plot.clientHeight) <= 1);
+      }, {}, chart + " .remediation-priorities-ages");
+      assert.notEqual(await page.$eval(stacks, node => getComputedStyle(node).animationName), "none");
+      assert.equal(new URL(page.url()).searchParams.get("riskView"), "remediation-priorities");
+      await page.reload({ waitUntil: "networkidle0" });
+      await page.waitForSelector(`${tab}[aria-selected="true"]`);
+      assert.equal(await page.$eval(".discovery-overview-snapshot strong", node => node.textContent), snapshot);
+      assert.notEqual(await page.$eval(stacks, node => getComputedStyle(node).animationName), "none");
+      if (artifacts) {
+        await page.waitForFunction(selector => document.querySelector(selector)?.getAnimations().every(animation => animation.playState === "finished"),
+          {}, chart + " .remediation-priorities-age-column:last-child svg");
+        await page.screenshot({ path: path.join(artifacts, `${prefix}-remediation-priorities.png`), fullPage: true });
+      }
+      const chartUrl = page.url();
+      const ageLinks = await page.$$eval(chart + " .remediation-priorities-age-bars a[href]", nodes => nodes.map(node => ({
+        href: node.getAttribute("href"), band: node.querySelector("rect").dataset.ageBand
+      })));
+      for (const { href, band } of ageLinks) {
+        const { searchParams } = new URL(href, chartUrl);
+        const [min, max] = band.replace("+", "").split("–");
+        assert.equal(searchParams.get("durationMin"), min);
+        assert.equal(searchParams.get("durationMax"), max ?? null);
+      }
+      for (const selector of [stacks + " a[href]", chart + " .remediation-priorities-age-bars a[href]"]) {
+        const href = await page.$eval(selector, node => node.getAttribute("href"));
+        const { searchParams } = new URL(href, chartUrl);
+        const [scopeKey, scopeId] = scope.split("=");
+        assert.equal(searchParams.get(scopeKey), scopeId);
+        assert.equal(searchParams.get("dataDate"), snapshot);
+        assert.equal(searchParams.get("asOf"), snapshot);
+        assert(await page.$eval(selector, node => { node.focus(); return document.activeElement === node; }));
+        await page.keyboard.press("Enter");
+        await page.waitForSelector('button[aria-label="Clear Priority table filter"]');
+        const rows = await page.$$eval("#finding-status-panel-open tbody tr", nodes =>
+          nodes.filter(node => node.cells.length > 1).map(node => Array.from(node.cells, cell => cell.textContent)));
+        assert(rows.length > 0 && rows.every(row => row[1] === searchParams.get("priority")));
+        const severity = searchParams.get("severity");
+        if (severity) assert(rows.every(row => row[2] === severity));
+        if (searchParams.has("durationMin")) {
+          const min = Number(searchParams.get("durationMin"));
+          const max = searchParams.has("durationMax") ? Number(searchParams.get("durationMax")) : Infinity;
+          assert(rows.every(row => Number(row[4]) >= min && Number(row[4]) <= max));
+        }
+        await page.goto(chartUrl, { waitUntil: "networkidle0" });
+      }
+
+      if (prefix === "network-risk") {
+        await page.$eval('[aria-label="Data date"]', (input, selectedDate) => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, selectedDate);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }, historicalDate);
+        await page.waitForFunction(selectedDate => document.querySelector(".discovery-overview-snapshot strong")?.textContent === selectedDate, {}, historicalDate);
+        assert.equal(await page.$eval(tab, node => node.getAttribute("aria-selected")), "true");
+        assert.deepEqual(await page.$$eval(labels, nodes => nodes.map(node => node.textContent)), priorityOrder);
+      }
+    }
+
+    await page.setViewport({ width: 390, height: 844 });
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    await page.goto(`${base}/network-risk-profile?network=net-1&dataDate=${date}&riskView=remediation-priorities`, { waitUntil: "networkidle0" });
+    if (await page.$('button[aria-label="Hide sidebar"]')) {
+      await page.click('button[aria-label="Hide sidebar"]');
+      await page.waitForFunction(() => document.querySelector(".workspace-sidebar")?.getBoundingClientRect().width <= 45);
+    }
+    assert.equal(await page.$eval(stacks, node => getComputedStyle(node).animationName), "none");
+    assert(await page.$eval(viewport, node => node.scrollWidth > node.clientWidth));
+    assert(await page.$eval(profile, node => node.scrollWidth <= node.clientWidth + 2));
+    if (artifacts) await page.screenshot({ path: path.join(artifacts, "remediation-priorities-narrow.png"), fullPage: true });
+    await page.$eval(viewport, node => { node.scrollLeft = node.scrollWidth; });
+    assert(await page.$eval(viewport, node => node.scrollLeft > 0));
+
+    await page.goto(`${base}/network-risk-profile?network=net-1&securityDomain=NONE&dataDate=${historicalDate}&riskView=remediation-priorities`,
+      { waitUntil: "networkidle0" });
+    assert.match(await page.$eval(chart, node => node.textContent), /No open findings in this scope/);
+    assert.equal(await page.$(bars), null);
+    assert.equal(await page.$(histogram), null);
+  } finally {
+    await page.emulateMediaFeatures([]);
+    await page.setViewport(desktop);
+  }
+}
+
 export async function checkRiskProfiles(page, { base, date, historicalDate, artifacts, directory }) {
   fs.mkdirSync(directory, { recursive: true });
   if (artifacts) fs.mkdirSync(artifacts, { recursive: true });
@@ -86,8 +207,8 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     await page.waitForSelector(trend, { hidden: true });
     assert(await page.$eval(expand, node => node === document.activeElement));
 
-    assert.deepEqual(await page.$$eval("#network-risk-tab-profile, #network-risk-tab-heatmap", nodes => nodes.map(node => node.textContent)),
-      ["Network Risk Profile", "Compliance Heatmap"]);
+    assert.deepEqual(await page.$$eval('.network-risk-tabs [role="tab"]', nodes => nodes.map(node => node.textContent)),
+      ["Network Risk Profile", "Remediation Priorities", "Compliance Heatmap"]);
     assert.equal(await page.$("#network-risk-tab-explorer, #network-risk-panel-explorer"), null);
     const networkDetails = "#network-risk-details-button";
     await page.waitForFunction(selector => !document.querySelector(selector)?.disabled, {}, networkDetails);
@@ -157,7 +278,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert.equal(await page.$eval("#network-risk-tab-profile", node => node.getAttribute("aria-selected")), "true");
 
     await page.focus("#network-risk-tab-profile");
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("End");
     assert.equal(await page.$eval("#network-risk-tab-heatmap", node => node.getAttribute("aria-selected")), "true");
     const grid = ".compliance-heatmap-viewport";
     await page.waitForSelector(grid, { visible: true });
@@ -187,7 +308,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     await page.waitForFunction(selector => document.querySelector(selector) === document.activeElement, {}, systemDetails);
     assert.equal(await page.$eval("#ict-system-risk-tab-profile", node => node.getAttribute("aria-selected")), "true");
     assert.deepEqual(await page.$$eval('.network-risk-tabs [role="tab"]', nodes => nodes.map(node => node.textContent)),
-      ["ICT System Risk Profile", "Compliance Heatmap"]);
+      ["ICT System Risk Profile", "Remediation Priorities", "Compliance Heatmap"]);
     assert.equal(await page.$("#ict-system-risk-panel-explorer"), null);
     await assertOverview();
     assert.deepEqual(await page.$$eval(highlights + " a > div > span", nodes => nodes.map(node => node.textContent)),
@@ -201,7 +322,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
       assert.equal(searchParams.get("dataDate"), historicalDate);
     }
     await page.focus("#ict-system-risk-tab-profile");
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("End");
     await page.waitForSelector(grid, { visible: true });
     assert.equal(await page.$eval("#ict-system-risk-tab-heatmap", node => node.getAttribute("aria-selected")), "true");
     const source = "button[data-document-source*='/api/systems/remediation-report']";
@@ -270,6 +391,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert.match(await page.$eval(profile, node => node.textContent), /No managed networks in this scope/);
     assert(await page.$eval(profile, node => node.scrollWidth <= node.clientWidth + 2));
     if (artifacts) await page.screenshot({ path: path.join(artifacts, "risk-profile-narrow-empty.png"), fullPage: true });
+    await checkRemediationPriorities(page, { base, date, historicalDate, artifacts });
   } finally {
     await page.setViewport(desktop);
     await client.detach();

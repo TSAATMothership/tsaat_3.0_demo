@@ -6,21 +6,24 @@ import { DocumentDownloadButton } from "@/components/document-download-button";
 import Link from "@/components/persona-link";
 import { PersonaPopupButton } from "@/components/persona-popup-button";
 import { WorkspaceTabs } from "@/components/workspace-tabs";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ComplianceHeatmap } from "@/components/compliance-heatmap";
 import { CoverageByToolRadar, type CoverageByToolPoint } from "@/components/coverage-by-tool-radar";
 import { FindingsDurationPanel, severityBarColors } from "@/components/findings-duration-panel";
 import { NetworkRiskTrend } from "@/components/network-risk-trend";
+import { RemediationPriorities } from "@/components/remediation-priorities";
 import { RiskEntityDetailsPanel } from "@/components/risk-entity-details-panel";
 import { riskAssessmentHref, riskDiscoveryCoverageHref } from "@/lib/risk-assessment-links";
 import type { EndpointAssessmentFilter } from "@/lib/endpoint-explorer";
+import type { RemediationPrioritiesModel } from "@/lib/remediation-priorities";
 import { riskProfileHref, type RiskProfileModel, type RiskProfileRow } from "@/lib/risk-profile";
 import type { Filters } from "@/lib/types";
 
 const number = (value: number) => value.toLocaleString("en-AU");
 const criticalSeverity = "Critical Exposure";
 const highSeverity = "High Risk";
-type RiskProfileTab = "profile" | "heatmap";
+type RiskProfileTab = "profile" | "heatmap" | "remediation-priorities";
 
 function doughnutSlice(start: number, end: number) {
   const point = (fraction: number, radius: number) => {
@@ -70,8 +73,9 @@ function CoverageDoughnut({ label, counts, note, assessmentHref }: {
   </section>;
 }
 
-export function RiskProfile({ model, filters, toolCoverage, shadowItCount, selectedDataDate, initialEntityId }: {
-  model: RiskProfileModel; filters: Filters; toolCoverage: CoverageByToolPoint[]; shadowItCount: number | null; selectedDataDate: string;
+export function RiskProfile({ model, filters, remediationPriorities, toolCoverage, shadowItCount, selectedDataDate, initialEntityId }: {
+  model: RiskProfileModel; filters: Filters; remediationPriorities: RemediationPrioritiesModel; toolCoverage: CoverageByToolPoint[];
+  shadowItCount: number | null; selectedDataDate: string;
   initialEntityId?: string;
 }) {
   const isSystem = model.kind === "system";
@@ -84,14 +88,22 @@ export function RiskProfile({ model, filters, toolCoverage, shadowItCount, selec
   const idPrefix = isSystem ? "ict-system-risk" : "network-risk";
   const detailsButtonId = idPrefix + "-details-button";
   const detailsPopup = isSystem ? "ict-system-details" : "network-details";
-  const tabs = [{ id: "profile", label: title }, { id: "heatmap", label: "Compliance Heatmap" }] as const;
+  const tabs = [{ id: "profile", label: title }, { id: "remediation-priorities", label: "Remediation Priorities" },
+    { id: "heatmap", label: "Compliance Heatmap" }] as const;
+  const requestedTab = useSearchParams().get("riskView");
+  const activeTab = tabs.find(tab => tab.id === requestedTab)?.id ?? "profile";
   const detailOptions = useMemo(() => [...model.rows].sort((left, right) =>
     left.name.localeCompare(right.name, "en-AU") || left.id.localeCompare(right.id)), [model.rows]);
   const defaultDetails = detailOptions[0];
-  const [activeTab, setActiveTab] = useState<RiskProfileTab>("profile");
   const [selectedEntityId, setSelectedEntityId] = useState(initialEntityId);
   const selectedRow = model.rows.find(row => row.id === selectedEntityId);
   const { canOpenPopup } = usePersonaAccess();
+  function selectTab(tab: RiskProfileTab) {
+    const url = new URL(window.location.href);
+    if (tab === "profile") url.searchParams.delete("riskView");
+    else url.searchParams.set("riskView", tab);
+    window.history.replaceState(null, "", url);
+  }
   const href = (path: string, extra?: Record<string, string>) => riskProfileHref(path, filters, model.snapshotDate, model.kind, undefined, extra);
   const findingsHref = (extra?: Record<string, string>) => href("/findings", { findingsTab: "open", asOf: model.snapshotDate, ...extra });
   const posturePanel = <section className="discovery-overview-panel" aria-labelledby="network-risk-coverage-title"><header><h2 id="network-risk-coverage-title">Posture &amp; coverage</h2><Link href={href("/measures")} prefetch={false}>Measures ↗</Link></header>
@@ -121,7 +133,7 @@ export function RiskProfile({ model, filters, toolCoverage, shadowItCount, selec
         </PersonaPopupButton>}
         <DocumentDownloadButton className="report-generate" href={href(isSystem ? "/api/systems/remediation-report" : "/api/networks/remediation-report")}>Remediation report <span aria-hidden="true">↗</span></DocumentDownloadButton></div>
     </header>
-    <WorkspaceTabs id={idPrefix} label={entityLabel + " risk views"} tabs={tabs} active={activeTab} onChange={setActiveTab} />
+    <WorkspaceTabs id={idPrefix} label={entityLabel + " risk views"} tabs={tabs} active={activeTab} onChange={selectTab} />
     <section className="network-risk-profile-panel" role="tabpanel" id={`${idPrefix}-panel-profile`} aria-labelledby={`${idPrefix}-tab-profile`} hidden={activeTab !== "profile"} tabIndex={0}>
     {!model.entityCount ? <section className="discovery-overview-panel"><h2>No {isSystem ? "ICT systems" : "managed networks"} in this scope</h2><p className="discovery-overview-note">Choose {isSystem ? "an ICT system" : "a managed network"} in the header or select a different snapshot.</p></section> : <>
       <section className="discovery-overview-panel network-risk-quick-drill-throughs"
@@ -170,6 +182,10 @@ export function RiskProfile({ model, filters, toolCoverage, shadowItCount, selec
     </section>
       <section role="tabpanel" id={`${idPrefix}-panel-heatmap`} aria-labelledby={`${idPrefix}-tab-heatmap`} hidden={activeTab !== "heatmap"}>
         <ComplianceHeatmap model={model.heatmap} active={activeTab === "heatmap"} />
+      </section>
+      <section role="tabpanel" id={`${idPrefix}-panel-remediation-priorities`} aria-labelledby={`${idPrefix}-tab-remediation-priorities`}
+        hidden={activeTab !== "remediation-priorities"} tabIndex={0}>
+        {activeTab === "remediation-priorities" && <RemediationPriorities model={remediationPriorities} findingsHref={findingsHref} />}
       </section>
       {selectedRow && canOpenPopup(detailsPopup) &&
         <RiskEntityDetailsPanel row={selectedRow} kind={model.kind} snapshotDate={model.snapshotDate} filters={filters}

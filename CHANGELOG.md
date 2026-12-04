@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 - Remediation priorities
+
+- Place Remediation Priorities before Compliance Heatmap on both risk profiles.
+
+- Group the days-open charts into seven age bands and filter drill-throughs by the selected range.
+
+- Add an animated Remediation Priorities tab to both risk profiles, with open finding totals by severity and a days-open distribution for each priority. Select chart bars to open the filtered Findings Register.
+
 ## 2026-12-04 - Findings priority labels
 
 - Show P1 through P7 and Unknown in findings filters and reports. Existing P90 drill-through links select Unknown.
