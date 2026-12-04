@@ -111,7 +111,7 @@ function TrendChart({ points, snapshotDate, expanded = false }: { points: TrendP
         <span><strong>{point.critical}</strong> critical</span>
         <span><strong>{point.high}</strong> high</span>
       </div> : <span>No snapshot evidence</span>}
-    </div> : cursor !== null && <p className="discovery-overview-note">
+    </div> : <p className="discovery-overview-note" style={{ visibility: cursor === null ? "hidden" : "visible" }}>
       {point.date} · {hasEvidence ? `${point.critical} critical · ${point.high} high` : "No snapshot evidence"}
     </p>}
   </div>;

@@ -2,6 +2,7 @@
 
 ## 2026-12-03 - Restore scoped analytics workspaces
 
+- Reserve space for the daily findings counts beneath the inline trend chart.
 - Group the Network Risk Profile tiles in a Quick Drill Throughs panel.
 - Link the risk highlight tiles to filtered Findings Register and Discovery Compliance views.
 - Match the Critical findings tile to the other Quick Drill Throughs tiles with a red top accent.
