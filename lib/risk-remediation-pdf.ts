@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { InventoryReportPdf } from "@/lib/inventory-report-layout";
+import { findingPriorityLabel } from "@/lib/finding-priority";
 import type { DocumentRenderContext } from "@/lib/documents/contracts";
 import type { RiskRemediationReportData } from "@/lib/risk-remediation-report";
 
@@ -37,7 +38,7 @@ export async function createRiskRemediationPdf(data: RiskRemediationReportData, 
   context.onProgress("Drawing the findings register");
   pdf.table(["Finding / CI", "Severity / Priority", "Workflow", "Remediation"],
     data.findings.map(row => [row.id + " - " + row.asset + " - " + row.title,
-      row.severity + " / P" + row.priority, row.status === "closed" ? "Closed" : row.days === null ? "Open (age unknown)" : "Open (" + row.days + " days)", row.action || "Not recorded"]),
+      row.severity + " / " + findingPriorityLabel(row.priority), row.status === "closed" ? "Closed" : row.days === null ? "Open (age unknown)" : "Open (" + row.days + " days)", row.action || "Not recorded"]),
     [172, 103, 73, 183]);
 
   pdf.heading("Server discovery coverage gaps");

@@ -1,6 +1,7 @@
 import { buildAssetDetailsRow, type AssetDeviceDetails } from "@/lib/findings-assets";
 import type { FindingDisplayConfiguration } from "@/lib/findings-config";
 import { findingDurationDays } from "@/lib/findings-duration";
+import { findingPriorityLabel } from "@/lib/finding-priority";
 import { buildInventoryWorkbookSheets } from "@/lib/inventory-explorer-workbook";
 import type { Finding } from "@/lib/types";
 
@@ -18,7 +19,7 @@ export function buildFindingsWorkbook(
     {
       name: "Findings",
       columns: [
-        { label: "Finding ID", width: 40 }, { label: "Priority", width: 12, numeric: true },
+        { label: "Finding ID", width: 40 }, { label: "Priority", width: 12 },
         { label: "SPI", width: 10, numeric: true }, { label: "Severity", width: 22 },
         { label: "Status", width: 14 }, { label: "Compliance Status", width: 24 },
         { label: "Timestamp (UTC)", width: 28, date: true }, { label: "Duration (days)", width: 20, numeric: true },
@@ -28,7 +29,7 @@ export function buildFindingsWorkbook(
         { label: "Recommended Action", width: 70 }
       ],
       rows: findings.map((finding) => [
-        finding.id, finding.priorityRank, finding.spiId, finding.severity, finding.status, finding.complianceStatus,
+        finding.id, findingPriorityLabel(finding.priorityRank), finding.spiId, finding.severity, finding.status, finding.complianceStatus,
         finding.timestamp, findingDurationDays(finding, asOf), finding.scope.networkId, finding.scope.systemId,
         finding.scope.environmentType, finding.scope.assetId, finding.title, JSON.stringify(finding.evidence), finding.recommendedAction
       ])

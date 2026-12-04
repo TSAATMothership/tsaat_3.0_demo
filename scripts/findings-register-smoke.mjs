@@ -21,6 +21,31 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
   await page.waitForSelector(dialog, { hidden: true });
   assert(await page.$eval(trigger, button => button === document.activeElement), "Affected CIs returned focus");
 
+  const priorityFilter = 'button[aria-label="Filter Priority"]';
+  const priorityDialog = '[role="dialog"][aria-label="Filter Priority"]';
+  await page.focus(priorityFilter);
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(priorityDialog);
+  const options = await page.$$eval(`${priorityDialog} .endpoint-filter-values label span`, labels => labels.map(label => label.textContent));
+  assert(options.includes("Unknown") && options.every(label => /^(P[1-7]|Unknown)$/.test(label)),
+    "Priority filter groups the legacy data gap under Unknown");
+  await page.type(`${priorityDialog} input[type="search"]`, "Unknown");
+  const unknownOption = `${priorityDialog} label:has(span[title="Unknown"]) input[type="checkbox"]`;
+  await page.waitForSelector(unknownOption);
+  await page.focus(unknownOption);
+  await page.keyboard.press("Space");
+  await page.waitForSelector('button[aria-label="Clear Priority table filter"]');
+  await page.keyboard.press("Escape");
+  const cells = await page.$$eval("#finding-status-panel-open tbody tr td:nth-child(2)", items => items.map(item => item.textContent));
+  assert(cells.length > 0 && cells.every(value => value === "Unknown"), "The Unknown filter shows only unknown priorities");
+  await page.locator('button[aria-label="Clear Priority table filter"]').click();
+
+  const openExport = `${base}/api/findings/export?network=net-1&dataDate=${date}`;
+  const unknown = await (await fetch(openExport + "&priority=Unknown")).json();
+  const legacy = await (await fetch(openExport + "&priority=90")).json();
+  assert(unknown.findings.length > 0 && unknown.findings.every(finding => finding.priorityRank === 90));
+  assert.deepEqual(legacy.findings, unknown.findings, "Existing priority links preserve their finding selection");
+
   const tab = "#finding-status-tab-closed";
   await page.focus("#finding-status-tab-open");
   await page.keyboard.press("ArrowRight");
@@ -48,6 +73,8 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
     const bytes = fs.readFileSync(file);
     assert.equal(bytes.readUInt32LE(0), 0x04034b50);
     assert(bytes.includes(Buffer.from("Affected CIs")), "Workbook includes the Affected CIs sheet");
+    assert(bytes.includes(Buffer.from(">Unknown</t>")), "Workbook shows the Unknown priority label");
+    assert(!bytes.includes(Buffer.from(">90</v></c><c r=\"C")), "Workbook priority cells use display labels");
   } finally {
     await client.detach();
   }

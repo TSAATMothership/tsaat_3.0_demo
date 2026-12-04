@@ -3,6 +3,7 @@ import type { MeasuresSettings, FindingPriorityDefinition } from "@/lib/measures
 import type { SeverityDefinition, SpiDefinition } from "@/lib/spi-definitions";
 import type { AnalyticsResult } from "@/lib/types";
 import { findingsByDuration } from "@/lib/findings-duration";
+import { findingPriorityLabel } from "@/lib/finding-priority";
 
 function indicatorSummary(rows: readonly MeasureRecord[], order: "non-compliant" | "compliance" = "non-compliant") {
   return {
@@ -40,10 +41,11 @@ export function buildMeasuresSummary({ kpis, spis, analytics, settings, spiDefin
   }
   const priorityFocus = spiDefinitions.map((definition) => {
     const rank = settings.priorityMatrix[String(definition.spiId)] ?? definition.priorityOrder;
+    const label = findingPriorityLabel(rank);
     const configured = priorityDefinitions.find((item) => item.priorityRank === rank);
     return {
       id: `SPI-${definition.spiId}`, name: definition.name, rank,
-      priority: configured?.label ?? `P${rank}`,
+      priority: label === "Unknown" ? label : configured?.label ?? label,
       nonCompliant: open.filter((finding) => finding.spiId === definition.spiId && finding.complianceStatus === "Non-compliant").length
     };
   }).filter((row) => row.nonCompliant > 0).sort((a, b) => a.rank - b.rank || b.nonCompliant - a.nonCompliant || a.id.localeCompare(b.id));

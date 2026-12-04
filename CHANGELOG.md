@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 - Findings priority labels
+
+- Show P1 through P7 and Unknown in findings filters and reports. Existing P90 drill-through links select Unknown.
+
 ## 2026-12-03 - Restore scoped analytics workspaces
 
 - Add an animated connected-node icon and the Explore Impact Topology label to the CMDB button.

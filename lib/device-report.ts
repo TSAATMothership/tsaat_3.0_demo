@@ -1,3 +1,4 @@
+import { findingPriorityLabel } from "@/lib/finding-priority";
 import type { Asset, Dataset, Finding } from "@/lib/types";
 
 export interface DeviceReportDetails {
@@ -63,7 +64,7 @@ export function deviceFindingRows(findings: Finding[], dataset: Dataset): Device
   return findings.map(finding => ({
     device: deviceReportDetails(assetById.get(finding.scope.assetId), finding.scope.assetId),
     details: [
-      `${finding.id}\nP${finding.priorityRank} | SPI-${finding.spiId}\n${finding.severity}\n${finding.complianceStatus} | ${finding.status}\n${finding.timestamp}`,
+      `${finding.id}\n${findingPriorityLabel(finding.priorityRank)} | SPI-${finding.spiId}\n${finding.severity}\n${finding.complianceStatus} | ${finding.status}\n${finding.timestamp}`,
       `CI ID: ${finding.scope.assetId}\nHostname: ${recorded(assetById.get(finding.scope.assetId)?.hostname)}\nNetwork: ${networks.get(finding.scope.networkId) ?? finding.scope.networkId}\nICT System: ${systems.get(finding.scope.systemId ?? "") ?? finding.scope.systemId ?? "Not recorded"}\nEnvironment: ${finding.scope.environmentType ?? "Not recorded"}\n${finding.title}\nAction: ${finding.recommendedAction}`
     ]
   }));

@@ -9,6 +9,7 @@ import { PersonaPopupButton } from "@/components/persona-popup-button";
 import { WorkspaceTabs } from "@/components/workspace-tabs";
 import { generateDocumentFromUrl } from "@/lib/documents/client";
 import type { ExplorerColumn, ExplorerTableFilters } from "@/lib/explorer-table";
+import { findingPriorityLabel } from "@/lib/finding-priority";
 import { csvCell } from "@/lib/findings-csv";
 import { buildAssetDetailsRow, type AssetDetailsRow } from "@/lib/findings-assets";
 import { buildConfiguredEvidencePreview, findingBucketsOfType, findingMatchesBucket, toneBadgeClass } from "@/lib/findings-config";
@@ -84,7 +85,7 @@ export function FindingsRegister(data: Awaited<ReturnType<typeof loadFindingsReg
       const measures = [...new Set(findings.filter(row => row.spiId === data.selectedSpi).map(label))];
       columns.measure = measures.length ? measures : [`SPI ${data.selectedSpi}`];
     }
-    if (data.selectedPriority) columns.priority = [`P${data.selectedPriority}`];
+    if (data.selectedPriority) columns.priority = [data.selectedPriority];
     const requestedSeverities = params?.getAll("severity") ?? [data.selectedSeverity ?? ""];
     const severities = [...new Set(requestedSeverities.map(value => value.trim()).filter(Boolean))];
     if (severities.length) columns.severity = severities;
@@ -92,7 +93,7 @@ export function FindingsRegister(data: Awaited<ReturnType<typeof loadFindingsReg
   }, [data.selectedPriority, data.selectedSeverity, data.selectedSpi, data.selectedDurationRange, findings, params]);
   const columns: ExplorerColumn<Finding>[] = [
     { key: "measure", label: "SPI", value: label },
-    { key: "priority", label: "Priority", value: row => `P${row.priorityRank}` },
+    { key: "priority", label: "Priority", value: row => findingPriorityLabel(row.priorityRank) },
     { key: "severity", label: "Severity", value: row => row.severity },
     { key: "timestamp", label: "Timestamp", value: row => formatTimestamp(row.timestamp) },
     { key: "duration", label: "Duration", value: row => findingDurationDays(row, selectedAsOf)?.toString() ?? "?",
@@ -147,7 +148,7 @@ export function FindingsRegister(data: Awaited<ReturnType<typeof loadFindingsReg
         renderRow={row => <tr key={row.id}>
           <td><PersonaPopupButton popup="affected-cis" className="text-left text-cyan-200" type="button"
             onClick={() => setActive(row)}>{label(row)}</PersonaPopupButton></td>
-          <td>P{row.priorityRank}</td>
+          <td>{findingPriorityLabel(row.priorityRank)}</td>
           <td><span className={`inline-block rounded-full border px-2 py-0.5 ${toneBadgeClass(severityBuckets.find(bucket => findingMatchesBucket(row, bucket))?.toneKey ?? "info")}`}>{row.severity}</span></td>
           <td className="whitespace-nowrap">{formatTimestamp(row.timestamp)}</td>
           <td>{findingDurationDays(row, selectedAsOf) ?? "?"}</td>

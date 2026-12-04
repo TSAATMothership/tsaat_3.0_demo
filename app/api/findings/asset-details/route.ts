@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildAssetDetailsRow } from "@/lib/findings-assets";
 import { findingBucketsOfType, findingMatchesBucket } from "@/lib/findings-config";
+import { findingPriorityLabel } from "@/lib/finding-priority";
 import { loadFindingsRegisterData } from "@/lib/findings-register-data";
 import { hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
@@ -22,7 +23,8 @@ export async function GET(request: NextRequest) {
     const { findings, assetDetailsByAssetId, findingDisplayConfiguration: configuration,
       selectedSpi, selectedPriority, selectedSeverity } = await loadFindingsRegisterData(params);
     const filtered = findings.filter(finding =>
-      (!selectedSpi || finding.spiId === selectedSpi) && (!selectedPriority || finding.priorityRank === selectedPriority) &&
+      (!selectedSpi || finding.spiId === selectedSpi) &&
+      (!selectedPriority || findingPriorityLabel(finding.priorityRank) === selectedPriority) &&
       (!selectedSeverity || finding.severity === selectedSeverity));
     const matching = filtered.filter(finding => finding.spiId === spi && finding.title === title);
     const related = matching.length ? matching : filtered.filter(finding => finding.id === id && finding.spiId === spi);

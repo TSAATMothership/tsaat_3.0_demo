@@ -4,6 +4,7 @@ import { firstSearchParam, subtractCalendarMonthsDateKey } from "@/lib/data-date
 import { deviceReportDetails } from "@/lib/device-report";
 import { parseFindingDurationRange } from "@/lib/findings-duration";
 import type { FindingsExportContext } from "@/lib/findings-export";
+import { parseFindingPriorityFilter } from "@/lib/finding-priority";
 import { applyMeasuresPrioritySettings, applyMeasuresSeveritySettings } from "@/lib/measures-settings";
 import { isRealNetworkId } from "@/lib/network-scope";
 import { applyAssetFilters, parseFilters } from "@/lib/selectors";
@@ -61,9 +62,8 @@ export async function loadFindingsRegisterData(searchParams: WorkspaceSearchPara
     .map(asset => [asset.id, { ...deviceReportDetails(asset, asset.id), assetType: asset.type }]));
 
   const requestedSpi = Number(firstSearchParam(searchParams.spi));
-  const requestedPriority = Number(firstSearchParam(searchParams.priority));
   const selectedSpi = Number.isSafeInteger(requestedSpi) && requestedSpi > 0 ? requestedSpi : undefined;
-  const selectedPriority = Number.isSafeInteger(requestedPriority) && requestedPriority > 0 ? requestedPriority : undefined;
+  const selectedPriority = parseFindingPriorityFilter(firstSearchParam(searchParams.priority));
   const selectedSeverity = firstSearchParam(searchParams.severity)?.trim() || undefined;
   const selectedDurationRange = parseFindingDurationRange(firstSearchParam(searchParams.durationMin), firstSearchParam(searchParams.durationMax));
   const exportContext: FindingsExportContext = { scope: { network, system, securityDomain, dataDate: today }, asOf: selectedAsOf, status: selectedStatus };

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { documentResponse } from "@/lib/documents/server-response";
 import { isFindingsDate, loadFindingsRegisterData } from "@/lib/findings-register-data";
 import { csvCell } from "@/lib/findings-csv";
+import { findingPriorityLabel } from "@/lib/finding-priority";
 import type { FindingsExportContext } from "@/lib/findings-export";
 import type { WorkbookDocumentJob } from "@/lib/documents/workbooks";
 import { parseSecurityDomainScope } from "@/lib/security-domain.mjs";
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
     const search = query.get("search")?.trim().toLowerCase();
     const findings = data.findings.filter(row =>
       (!data.selectedSpi || row.spiId === data.selectedSpi) &&
-      (!data.selectedPriority || row.priorityRank === data.selectedPriority) &&
+      (!data.selectedPriority || findingPriorityLabel(row.priorityRank) === data.selectedPriority) &&
       (!data.selectedSeverity || row.severity === data.selectedSeverity) &&
       (!search || [row.id, row.title, row.severity, row.recommendedAction, ...Object.values(row.evidence)]
         .join(" ").toLowerCase().includes(search)));
