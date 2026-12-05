@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { documentResponse } from "@/lib/documents/server-response";
 import { filterFindingsRegisterSelection, isFindingsDate, loadFindingsRegisterData } from "@/lib/findings-register-data";
 import { csvCell } from "@/lib/findings-csv";
+import { findingDurationDays } from "@/lib/findings-duration";
 import type { FindingsExportContext } from "@/lib/findings-export";
 import type { WorkbookDocumentJob } from "@/lib/documents/workbooks";
 import { parseSecurityDomainScope } from "@/lib/security-domain.mjs";
@@ -30,13 +31,15 @@ export async function GET(request: NextRequest) {
     const search = query.get("search")?.trim().toLowerCase();
     const findings = filterFindingsRegisterSelection(data).filter(row =>
       !search || [row.id, row.title, row.severity, row.recommendedAction, ...Object.values(row.evidence)]
-        .join(" ").toLowerCase().includes(search));
+        .join(" ").toLowerCase().includes(search))
+      .map(row => ({ ...row, openTimestamp: row.timestamp, closeTimestamp: row.closedTimestamp ?? null,
+        durationDays: findingDurationDays(row, data.selectedAsOf) }));
     if (query.get("format") !== "csv") return NextResponse.json({ findings, generatedAt: new Date().toISOString() });
     const header = ["id", "priorityRank", "spiId", "severity", "status", "complianceStatus", "timestamp", "networkId",
-      "systemId", "environment", "assetId", "title", "evidence", "recommendedAction"];
+      "systemId", "environment", "assetId", "title", "evidence", "recommendedAction", "openTimestamp", "closeTimestamp", "durationDays"];
     const rows = findings.map(row => [row.id, row.priorityRank, row.spiId, row.severity, row.status, row.complianceStatus,
       row.timestamp, row.scope.networkId, row.scope.systemId, row.scope.environmentType, row.scope.assetId, row.title,
-      JSON.stringify(row.evidence), row.recommendedAction]);
+      JSON.stringify(row.evidence), row.recommendedAction, row.openTimestamp, row.closeTimestamp, row.durationDays]);
     return new NextResponse([header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n"), {
       headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=dct-findings.csv" }
     });

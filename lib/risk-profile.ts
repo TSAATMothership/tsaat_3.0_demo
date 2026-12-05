@@ -1,14 +1,12 @@
 import { ASSET_TYPES, formatAssetTypeLabel } from "@/lib/asset-taxonomy";
 import { discoveryAssessmentStatus } from "@/lib/discovery-coverage";
-import { buildComplianceHeatmap } from "@/lib/compliance-heatmap";
 import type { DiscoveryToolsSettings } from "@/lib/discovery-tools-settings";
 import { findingDurationDays, findingsByDuration } from "@/lib/findings-duration";
-import type { MeasuresSettings } from "@/lib/measures-settings";
 import { isRealNetworkId } from "@/lib/network-scope";
 import { buildScopedDiscoveryToolCoverage } from "@/lib/scoped-discovery-tool-coverage";
 import { matchesSecurityDomain } from "@/lib/security-domain.mjs";
 import { applyAssetFilters, filterSystems } from "@/lib/selectors";
-import type { SeverityDefinition, SpiDefinition } from "@/lib/spi-definitions";
+import type { SeverityDefinition } from "@/lib/spi-definitions";
 import type { Asset, AssetSpiEvaluation, Dataset, Filters, Finding, ICTSystem, ManagedNetwork } from "@/lib/types";
 import { scopeIds } from "@/lib/workspace-navigation";
 
@@ -79,10 +77,9 @@ function relatedEntities(entities: Entity[], ids: Set<string>) {
     .sort((a, b) => a.name.localeCompare(b.name, "en-AU") || a.id.localeCompare(b.id));
 }
 
-export function buildRiskProfile({ dataset, scope, settings, kind, evaluations, findings, spiDefinitions, severityDefinitions, measuresSettings }: {
+export function buildRiskProfile({ dataset, scope, settings, kind, evaluations, findings, severityDefinitions }: {
   dataset: Dataset; scope: ReturnType<typeof riskProfileScope>; settings: DiscoveryToolsSettings; kind: RiskProfileKind;
-  evaluations: AssetSpiEvaluation[]; findings: Finding[]; spiDefinitions: SpiDefinition[];
-  severityDefinitions: SeverityDefinition[]; measuresSettings: MeasuresSettings;
+  evaluations: AssetSpiEvaluation[]; findings: Finding[]; severityDefinitions: SeverityDefinition[];
 }) {
   const { networks, systems, relatedSystems, relatedAssets, assets } = scope;
   const summarize = summarizeDiscovery(assets, dataset, settings);
@@ -168,7 +165,6 @@ export function buildRiskProfile({ dataset, scope, settings, kind, evaluations, 
   return { ...summarizeRisk(assets), ...summarizeRiskFindings(scopedFindings, dataset.snapshotDate, severityDefinitions),
     kind, snapshotDate: dataset.snapshotDate, rows, ciCount: assets.length, discovery: summarize(assets), entityCount, metadata,
     compliantCount: rows.filter(row => row.status === "Compliant").length,
-    heatmap: buildComplianceHeatmap({ assets, evaluations: scopedEvaluations, spiDefinitions, severityDefinitions, measuresSettings }),
     networkCount: contributingNetworkIds.size, systemCount: relatedSystems.filter(system => contributingSystemIds.has(system.id)).length };
 }
 

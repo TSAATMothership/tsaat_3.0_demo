@@ -1,8 +1,32 @@
 # Changelog
 
+## 2026-12-05 - Risk Profile tabs
+
+- Remove the Compliance Heatmap from Network and ICT System Risk Profiles. Saved Heatmap links open the profile overview.
+
+## 2026-12-05 - Findings SPI details
+
+- Select SPI Name in the Findings Register to open a centred dialog with the configured measure definition, assessment rule, remediation and contacts.
+
+## 2026-12-05 - Findings Register date selection
+
+- Use the header snapshot date throughout the Findings Register and remove the separate As of control.
+- Show the interactive Days Open chart on the Closed Findings tab using elapsed time to closure.
+
+## 2026-12-05 - Finding timestamps and duration
+
+- Show open and close timestamps in the Findings Register and exports. Closed findings show their elapsed duration, and open findings age to the selected As of date.
+
+## 2026-12-05 - Findings Register summary
+
+- Summarize the scoped Findings Register by severity, priority and days open.
+- Select chart bars to apply the same Severity, Priority and Duration filters used by the Findings table and its Excel export.
+- Split SPI codes and configured SPI names into separately filterable columns.
+
 ## 2026-12-05 - Findings trend animation
 
 - Animate a left-to-right glow along the critical and high findings trend lines on both risk profiles.
+- Color Days Open bars red for age bands below the 31–60 day guide.
 
 ## 2026-12-05 - SPI assessment label
 

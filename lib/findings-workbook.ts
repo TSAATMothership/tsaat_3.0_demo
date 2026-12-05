@@ -22,7 +22,8 @@ export function buildFindingsWorkbook(
         { label: "Finding ID", width: 40 }, { label: "Priority", width: 12 },
         { label: "SPI", width: 10, numeric: true }, { label: "Severity", width: 22 },
         { label: "Status", width: 14 }, { label: "Compliance Status", width: 24 },
-        { label: "Timestamp (UTC)", width: 28, date: true }, { label: "Duration (days)", width: 20, numeric: true },
+        { label: "Open Timestamp (UTC)", width: 28, date: true }, { label: "Close Timestamp (UTC)", width: 28, date: true },
+        { label: "Duration (days)", width: 20, numeric: true },
         { label: "Network ID", width: 30 }, { label: "ICT System ID", width: 30 },
         { label: "Environment", width: 20 }, { label: "CI ID", width: 40 },
         { label: "SPI Description", width: 60 }, { label: "Evidence", width: 80 },
@@ -30,7 +31,7 @@ export function buildFindingsWorkbook(
       ],
       rows: findings.map((finding) => [
         finding.id, findingPriorityLabel(finding.priorityRank), finding.spiId, finding.severity, finding.status, finding.complianceStatus,
-        finding.timestamp, findingDurationDays(finding, asOf), finding.scope.networkId, finding.scope.systemId,
+        finding.timestamp, finding.closedTimestamp, findingDurationDays(finding, asOf), finding.scope.networkId, finding.scope.systemId,
         finding.scope.environmentType, finding.scope.assetId, finding.title, JSON.stringify(finding.evidence), finding.recommendedAction
       ])
     },

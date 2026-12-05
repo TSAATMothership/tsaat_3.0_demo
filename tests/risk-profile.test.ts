@@ -54,14 +54,13 @@ function profile(kind: RiskProfileKind, filters: Filters) {
   }];
   return buildRiskProfile({ dataset, scope: riskProfileScope(dataset, filters, kind), settings, kind, evaluations,
     findings: [finding(shared), finding(secretAsset), finding(unassigned), finding(protectedAsset, { status: "closed", closedTimestamp: "2026-09-04" })],
-    ...bundledObservedMeasuresConfiguration });
+    severityDefinitions: bundledObservedMeasuresConfiguration.severityDefinitions });
 }
 
 describe("restored risk profiles", () => {
-  it("shares date, domain and CI scope across assessments, heatmap, discovery and findings", () => {
+  it("shares date, domain and CI scope across assessments, discovery and findings", () => {
     const model = profile("network", { managedNetwork: "net-a,net-secret", securityDomain: "PROTECTED" });
     expect(model.rows.map(row => row.id)).toEqual(["net-a"]);
-    expect(model.heatmap.devices.map(row => row.id).sort()).toEqual(["printer", "shared", "unassessed"]);
     expect(model.spi).toEqual({ compliant: 1, nonCompliant: 0, unknown: 1, total: 2, percent: 50 });
     expect(model.discovery).toEqual({ compliant: 1, nonCompliant: 0, unknown: 1, inapplicable: 1, total: 2, percent: 50 });
     expect(model).toMatchObject({ ciCount: 3, openFindings: 1, severeFindings: 1, overdueFindings: 1 });

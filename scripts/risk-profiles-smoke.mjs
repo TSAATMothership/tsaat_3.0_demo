@@ -103,22 +103,22 @@ export async function checkRemediationPriorities(page, { base, date, historicalD
         const [scopeKey, scopeId] = scope.split("=");
         assert.equal(searchParams.get(scopeKey), scopeId);
         assert.equal(searchParams.get("dataDate"), snapshot);
-        assert.equal(searchParams.get("asOf"), snapshot);
+        assert.equal(searchParams.get("asOf"), null);
         assert(await page.$eval(selector, node => { node.focus(); return document.activeElement === node; }));
         await page.keyboard.press("Enter");
         await page.waitForFunction(expected => location.pathname === "/findings" &&
           new URLSearchParams(location.search).toString() === expected, {}, searchParams.toString());
         await page.waitForSelector('button[aria-label="Clear Priority table filter"]');
-        await page.waitForSelector("#finding-status-panel-open tbody tr td:nth-child(2)");
+        await page.waitForSelector("#finding-status-panel-open tbody tr td:nth-child(3)");
         const rows = await page.$$eval("#finding-status-panel-open tbody tr", nodes =>
           nodes.filter(node => node.cells.length > 1).map(node => Array.from(node.cells, cell => cell.textContent)));
-        assert(rows.length > 0 && rows.every(row => row[1] === searchParams.get("priority")), href);
+        assert(rows.length > 0 && rows.every(row => row[2] === searchParams.get("priority")), href);
         const severity = searchParams.get("severity");
-        if (severity) assert(rows.every(row => row[2] === severity));
+        if (severity) assert(rows.every(row => row[3] === severity));
         if (searchParams.has("durationMin")) {
           const min = Number(searchParams.get("durationMin"));
           const max = searchParams.has("durationMax") ? Number(searchParams.get("durationMax")) : Infinity;
-          assert(rows.every(row => Number(row[4]) >= min && Number(row[4]) <= max));
+          assert(rows.every(row => Number(row[6]) >= min && Number(row[6]) <= max));
         }
         await page.goto(chartUrl, { waitUntil: "networkidle0" });
       }
@@ -219,7 +219,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert(await page.$eval(expand, node => node === document.activeElement));
 
     assert.deepEqual(await page.$$eval('.network-risk-tabs [role="tab"]', nodes => nodes.map(node => node.textContent)),
-      ["Network Risk Profile", "Remediation Priorities", "Compliance Heatmap"]);
+      ["Network Risk Profile", "Remediation Priorities"]);
     assert.equal(await page.$("#network-risk-tab-explorer, #network-risk-panel-explorer"), null);
     const networkDetails = "#network-risk-details-button";
     await page.waitForFunction(selector => !document.querySelector(selector)?.disabled, {}, networkDetails);
@@ -247,11 +247,11 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert.deepEqual(criticalLink.searchParams.getAll("severity"), ["Critical Exposure"]);
     assert.equal(severeLink.pathname, "/findings");
     assert.equal(severeLink.searchParams.get("findingsTab"), "open");
-    assert.equal(severeLink.searchParams.get("asOf"), date);
+    assert.equal(severeLink.searchParams.get("asOf"), null);
     assert.deepEqual(severeLink.searchParams.getAll("severity"), ["Critical Exposure", "High Risk"]);
     assert.equal(ageingLink.pathname, "/findings");
     assert.equal(ageingLink.searchParams.get("durationMin"), "91");
-    assert.equal(ageingLink.searchParams.get("asOf"), date);
+    assert.equal(ageingLink.searchParams.get("asOf"), null);
     assert.equal(gapsLink.pathname, "/discovery-coverage");
     assert.equal(gapsLink.searchParams.get("discoveryView"), "compliance");
     assert.deepEqual(JSON.parse(gapsLink.searchParams.get("discoveryFilters")).columns.compliant, ["Coverage gaps", "Unknown"]);
@@ -276,7 +276,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert.match(await page.$eval(severityFilter, node => node.textContent), /2 selected/);
     assert.match(await page.$eval("#finding-status-panel-open [role=status]", node => node.textContent),
       new RegExp("^" + severeCount + " matching records"));
-    const findingSeverities = await page.$$eval("#finding-status-panel-open tbody td:nth-child(3)", cells => cells.map(cell => cell.textContent));
+    const findingSeverities = await page.$$eval("#finding-status-panel-open tbody td:nth-child(4)", cells => cells.map(cell => cell.textContent));
     assert(findingSeverities.every(value => value === "Critical Exposure" || value === "High Risk"));
 
     await navigateLegacy("/networks/net-1?dataDate=" + date + "&securityDomain=PROTECTED", "/network-risk-profile");
@@ -288,23 +288,13 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     await page.waitForSelector(details, { hidden: true });
     assert.equal(await page.$eval("#network-risk-tab-profile", node => node.getAttribute("aria-selected")), "true");
 
+    await navigate("/network-risk-profile?network=net-1&securityDomain=PROTECTED&dataDate=" + date + "&riskView=heatmap");
+    assert.equal(await page.$eval("#network-risk-tab-profile", node => node.getAttribute("aria-selected")), "true");
+    assert.equal(await page.$eval(".discovery-overview-snapshot strong", node => node.textContent), date);
+    assert.equal(await page.$("#network-risk-panel-heatmap"), null);
     await page.focus("#network-risk-tab-profile");
     await page.keyboard.press("End");
-    assert.equal(await page.$eval("#network-risk-tab-heatmap", node => node.getAttribute("aria-selected")), "true");
-    const grid = ".compliance-heatmap-viewport";
-    await page.waitForSelector(grid, { visible: true });
-    if (artifacts) await page.screenshot({ path: path.join(artifacts, "network-risk-heatmap.png"), fullPage: true });
-    const previous = await page.$eval(grid, node => node.getAttribute("aria-activedescendant"));
-    await page.focus(grid);
-    await page.keyboard.press("ArrowRight");
-    assert.notEqual(await page.$eval(grid, node => node.getAttribute("aria-activedescendant")), previous);
-    const cmdb = ".compliance-heatmap-detail [data-cmdb-asset-id]";
-    await page.focus(cmdb);
-    await page.keyboard.press("Enter");
-    await page.waitForSelector("dialog.cmdb-scope-panel[open]");
-    await page.keyboard.press("Escape");
-    await page.waitForSelector("dialog.cmdb-scope-panel[open]", { hidden: true });
-    assert(await page.$eval(cmdb, node => node === document.activeElement));
+    assert.equal(await page.$eval("#network-risk-tab-remediation-priorities", node => node.getAttribute("aria-selected")), "true");
 
     const domains = "PROTECTED,UNKNOWN";
     await navigateLegacy("/systems/sys-1?dataDate=" + historicalDate + "&securityDomain=" + domains, "/ict-system-risk-profile");
@@ -319,7 +309,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     await page.waitForFunction(selector => document.querySelector(selector) === document.activeElement, {}, systemDetails);
     assert.equal(await page.$eval("#ict-system-risk-tab-profile", node => node.getAttribute("aria-selected")), "true");
     assert.deepEqual(await page.$$eval('.network-risk-tabs [role="tab"]', nodes => nodes.map(node => node.textContent)),
-      ["ICT System Risk Profile", "Remediation Priorities", "Compliance Heatmap"]);
+      ["ICT System Risk Profile", "Remediation Priorities"]);
     assert.equal(await page.$("#ict-system-risk-panel-explorer"), null);
     await assertOverview();
     assert.deepEqual(await page.$$eval(highlights + " a > div > span", nodes => nodes.map(node => node.textContent)),
@@ -332,10 +322,13 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
       assert.equal(searchParams.get("securityDomain"), domains);
       assert.equal(searchParams.get("dataDate"), historicalDate);
     }
+    await navigate("/ict-system-risk-profile?system=sys-1&securityDomain=" + domains + "&dataDate=" + historicalDate + "&riskView=heatmap");
+    assert.equal(await page.$eval("#ict-system-risk-tab-profile", node => node.getAttribute("aria-selected")), "true");
+    assert.equal(await page.$eval(".discovery-overview-snapshot strong", node => node.textContent), historicalDate);
+    assert.equal(await page.$("#ict-system-risk-panel-heatmap"), null);
     await page.focus("#ict-system-risk-tab-profile");
     await page.keyboard.press("End");
-    await page.waitForSelector(grid, { visible: true });
-    assert.equal(await page.$eval("#ict-system-risk-tab-heatmap", node => node.getAttribute("aria-selected")), "true");
+    assert.equal(await page.$eval("#ict-system-risk-tab-remediation-priorities", node => node.getAttribute("aria-selected")), "true");
     const source = "button[data-document-source*='/api/systems/remediation-report']";
     const href = await page.$eval(source, node => node.dataset.documentSource);
     const response = await fetch(new URL(href, base));

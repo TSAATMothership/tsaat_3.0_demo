@@ -88,7 +88,8 @@ export function RemediationPriorities({ model, findingsHref }: {
                   {column.ages.map(({ bandIndex, count }) => {
                     const band = remediationAgeBands[bandIndex];
                     const label = `${column.label} · ${band.label} days open · ${number(count)} ${count === 1 ? "finding" : "findings"}`;
-                    const bar = <rect data-age-band={band.label} x={0} y={bandIndex * 10 + 2} width={count} height={6}><title>{label}</title></rect>;
+                    const bar = <rect data-age-band={band.label} data-below-guide={band.min > 60 || undefined}
+                      x={0} y={bandIndex * 10 + 2} width={count} height={6}><title>{label}</title></rect>;
                     return canOpenFindings
                       ? <a key={bandIndex} href={ageHref(column.label, band)} aria-label={`View findings for ${label}`}>{bar}</a>
                       : <g key={bandIndex}>{bar}</g>;

@@ -8,6 +8,7 @@ import { findingPriorityLabel, parseFindingPriorityFilter } from "@/lib/finding-
 import { applyMeasuresPrioritySettings, applyMeasuresSeveritySettings } from "@/lib/measures-settings";
 import { isRealNetworkId } from "@/lib/network-scope";
 import { applyAssetFilters, parseFilters } from "@/lib/selectors";
+import type { SpiDefinition } from "@/lib/spi-definitions";
 import type { Dataset, Finding } from "@/lib/types";
 import { securityDomainFilter } from "@/lib/security-domain.mjs";
 import { hasWorkspaceScope, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
@@ -27,14 +28,21 @@ export function projectFindingsAsOf(findings: readonly Finding[], visibleAssetId
     });
 }
 
-export async function loadScopedFindings(dataset: Dataset, visibleAssetIds: ReadonlySet<string>, asOf = dataset.snapshotDate): Promise<Finding[]> {
-  if (!dataset.snapshotId || !visibleAssetIds.size) return [];
-  const [evidence, { measuresSettings }] = await Promise.all([
+async function loadScopedFindings(dataset: Dataset, visibleAssetIds: ReadonlySet<string>, asOf: string): Promise<{
+  findings: Finding[]; spiDefinitions: SpiDefinition[]; severityLabels: { key: string; label: string }[];
+}> {
+  if (!dataset.snapshotId || !visibleAssetIds.size) return { findings: [], spiDefinitions: [], severityLabels: [] };
+  const [evidence, { measuresSettings, spiDefinitions, severityDefinitions }] = await Promise.all([
     loadSnapshotObservedMeasureEvidence(dataset.snapshotId),
     loadObservedMeasuresConfiguration()
   ]);
   const findings = projectFindingsAsOf(evidence.findings, visibleAssetIds, asOf);
-  return applyMeasuresPrioritySettings(applyMeasuresSeveritySettings(findings, dataset.assets, measuresSettings), measuresSettings);
+  return {
+    findings: applyMeasuresPrioritySettings(applyMeasuresSeveritySettings(findings, dataset.assets, measuresSettings), measuresSettings),
+    spiDefinitions,
+    severityLabels: [...severityDefinitions].sort((left, right) => left.displayOrder - right.displayOrder)
+      .map(({ severityKey: key, label }) => ({ key, label }))
+  };
 }
 
 export function filterFindingsRegisterSelection(data: Awaited<ReturnType<typeof loadFindingsRegisterData>>) {
@@ -61,7 +69,7 @@ export async function loadFindingsRegisterData(searchParams: WorkspaceSearchPara
   const selectedAsOf = isFindingsDate(requestedAsOf)
     ? requestedAsOf < historyStart ? historyStart : requestedAsOf > today ? today : requestedAsOf
     : today;
-  const selectedStatus = firstSearchParam(searchParams.findingsTab)?.toLowerCase() === "closed" ? "closed" : "open";
+  const selectedStatus: Finding["status"] = firstSearchParam(searchParams.findingsTab)?.toLowerCase() === "closed" ? "closed" : "open";
   const network = scopeIds(searchParams.network);
   const system = scopeIds(searchParams.system);
   const securityDomain = securityDomainFilter(searchParams.securityDomain);
@@ -69,8 +77,29 @@ export async function loadFindingsRegisterData(searchParams: WorkspaceSearchPara
   const assets = hasWorkspaceScope(searchParams) && (!network.length || filters.managedNetwork)
     ? applyAssetFilters(dataset.assets.filter(asset => isRealNetworkId(asset.networkId)), dataset.ictSystems, filters)
     : [];
-  const findings = (await loadScopedFindings(dataset, new Set(assets.map(asset => asset.id)), selectedAsOf))
-    .filter(finding => finding.status === selectedStatus);
+  const { findings: scopedFindings, spiDefinitions, severityLabels } =
+    await loadScopedFindings(dataset, new Set(assets.map(asset => asset.id)), selectedAsOf);
+  const findings = scopedFindings.filter(finding => finding.status === selectedStatus);
+  const spiIds = new Set(findings.map(finding => finding.spiId));
+  const spiMeasures = Object.fromEntries(spiDefinitions.filter(definition => spiIds.has(definition.spiId)).map(definition => [
+    definition.spiId, {
+      name: definition.name, description: definition.description, successMeasure: definition.successMeasure,
+      enabled: definition.enabled, priority: definition.priorityOrder, severity: definition.defaultSeverity,
+      applicableAssetTypes: definition.applicableAssetTypes,
+      ruleName: definition.ruleDefinition.name, ruleDescription: definition.ruleDefinition.description,
+      parameters: definition.parameterDefinitions.map(({ parameterKey: key, description, defaultValue }) => ({
+        key, description, value: definition.ruleParameters[key] ?? defaultValue
+      })),
+      outcomeMessages: definition.outcomeTemplates.map(({ outcomeKey: key, complianceStatus, reasonTemplate }) => ({
+        key, complianceStatus, message: reasonTemplate.replace(/\{([A-Za-z0-9_]+)\}/g,
+          (placeholder, parameter: string) => Object.hasOwn(definition.ruleParameters, parameter)
+            ? String(definition.ruleParameters[parameter]) : placeholder)
+      })),
+      classificationRules: definition.classificationRules.filter(rule => rule.enabled && rule.description)
+        .map(({ classificationRuleId: id, description }) => ({ id, description })),
+      recommendedAction: definition.recommendedAction, taskingActions: definition.taskingActions, taskingTeams: definition.taskingTeams
+    }
+  ]));
   const affected = new Set(findings.map(finding => finding.scope.assetId));
   const assetDetailsByAssetId = Object.fromEntries(assets.filter(asset => affected.has(asset.id))
     .map(asset => [asset.id, { ...deviceReportDetails(asset, asset.id), assetType: asset.type }]));
@@ -83,6 +112,8 @@ export async function loadFindingsRegisterData(searchParams: WorkspaceSearchPara
     .map(value => value.trim()).filter(Boolean))];
   const selectedDurationRange = parseFindingDurationRange(firstSearchParam(searchParams.durationMin), firstSearchParam(searchParams.durationMax));
   const exportContext: FindingsExportContext = { scope: { network, system, securityDomain, dataDate: today }, asOf: selectedAsOf, status: selectedStatus };
-  return { findings, assetDetailsByAssetId, findingDisplayConfiguration, today, historyStart, selectedAsOf, selectedStatus,
+  return { findings, spiMeasures, severityLabels, assetDetailsByAssetId, findingDisplayConfiguration, today, historyStart, selectedAsOf, selectedStatus,
     selectedSpi, selectedPriority, selectedSeverities, selectedDurationRange, exportContext };
 }
+
+export type FindingSpiMeasure = Awaited<ReturnType<typeof loadFindingsRegisterData>>["spiMeasures"][number];

@@ -6,8 +6,9 @@ import { hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-n
 export default async function FindingsPage({ searchParams }: { searchParams: WorkspaceSearchParams }) {
   const ready = <RouteReadyMarker pathname="/findings" searchParams={searchParams} />;
   if (!hasWorkspaceScope(searchParams)) return ready;
-  const data = await loadFindingsRegisterData(searchParams);
-  return <div className="workspace-page">
+  // The page uses the header snapshot. Compatibility APIs may still request an earlier cutoff.
+  const data = await loadFindingsRegisterData({ ...searchParams, asOf: undefined });
+  return <div className="workspace-page findings-page">
     {ready}
     <FindingsRegister key={JSON.stringify(data.exportContext.scope)} {...data} />
   </div>;

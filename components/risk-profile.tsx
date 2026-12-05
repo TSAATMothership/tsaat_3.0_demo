@@ -8,7 +8,6 @@ import { PersonaPopupButton } from "@/components/persona-popup-button";
 import { WorkspaceTabs } from "@/components/workspace-tabs";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ComplianceHeatmap } from "@/components/compliance-heatmap";
 import { CoverageByToolRadar, type CoverageByToolPoint } from "@/components/coverage-by-tool-radar";
 import { FindingsDurationPanel, severityBarColors } from "@/components/findings-duration-panel";
 import { NetworkRiskTrend } from "@/components/network-risk-trend";
@@ -23,7 +22,6 @@ import type { Filters } from "@/lib/types";
 const number = (value: number) => value.toLocaleString("en-AU");
 const criticalSeverity = "Critical Exposure";
 const highSeverity = "High Risk";
-type RiskProfileTab = "profile" | "heatmap" | "remediation-priorities";
 
 function doughnutSlice(start: number, end: number) {
   const point = (fraction: number, radius: number) => {
@@ -97,8 +95,7 @@ export function RiskProfile({ model, filters, remediationPriorities, toolCoverag
   const idPrefix = isSystem ? "ict-system-risk" : "network-risk";
   const detailsButtonId = idPrefix + "-details-button";
   const detailsPopup = isSystem ? "ict-system-details" : "network-details";
-  const tabs = [{ id: "profile", label: title }, { id: "remediation-priorities", label: "Remediation Priorities" },
-    { id: "heatmap", label: "Compliance Heatmap" }] as const;
+  const tabs = [{ id: "profile", label: title }, { id: "remediation-priorities", label: "Remediation Priorities" }] as const;
   const requestedTab = useSearchParams().get("riskView");
   const activeTab = tabs.find(tab => tab.id === requestedTab)?.id ?? "profile";
   const detailOptions = useMemo(() => [...model.rows].sort((left, right) =>
@@ -107,14 +104,14 @@ export function RiskProfile({ model, filters, remediationPriorities, toolCoverag
   const [selectedEntityId, setSelectedEntityId] = useState(initialEntityId);
   const selectedRow = model.rows.find(row => row.id === selectedEntityId);
   const { canOpenPopup } = usePersonaAccess();
-  function selectTab(tab: RiskProfileTab) {
+  function selectTab(tab: typeof tabs[number]["id"]) {
     const url = new URL(window.location.href);
     if (tab === "profile") url.searchParams.delete("riskView");
     else url.searchParams.set("riskView", tab);
     window.history.replaceState(null, "", url);
   }
   const href = (path: string, extra?: Record<string, string>) => riskProfileHref(path, filters, model.snapshotDate, model.kind, undefined, extra);
-  const findingsHref = (extra?: Record<string, string>) => href("/findings", { findingsTab: "open", asOf: model.snapshotDate, ...extra });
+  const findingsHref = (extra?: Record<string, string>) => href("/findings", { findingsTab: "open", ...extra });
   const posturePanel = <section className="discovery-overview-panel" aria-labelledby="network-risk-coverage-title"><header><h2 id="network-risk-coverage-title">Posture &amp; coverage</h2><Link href={href("/measures")} prefetch={false}>Measures ↗</Link></header>
     <div className="network-risk-coverage-grid">
       {([{ label: "SPI compliance", counts: model.spi, note: "SPI Assessments Completed", assessment: "spi" }, { label: "Discovery coverage", counts: model.discovery, note: "CI discovery assessments", assessment: "coverage" }] as const).map(item => <CoverageDoughnut key={item.label} {...item} assessmentHref={status => riskAssessmentHref(item.assessment, status, filters, model.snapshotDate)}
@@ -192,9 +189,6 @@ export function RiskProfile({ model, filters, remediationPriorities, toolCoverag
       </div></details>
     </>}
     </section>
-      <section role="tabpanel" id={`${idPrefix}-panel-heatmap`} aria-labelledby={`${idPrefix}-tab-heatmap`} hidden={activeTab !== "heatmap"}>
-        <ComplianceHeatmap model={model.heatmap} active={activeTab === "heatmap"} />
-      </section>
       <section role="tabpanel" id={`${idPrefix}-panel-remediation-priorities`} aria-labelledby={`${idPrefix}-tab-remediation-priorities`}
         hidden={activeTab !== "remediation-priorities"} tabIndex={0}>
         {activeTab === "remediation-priorities" && <RemediationPriorities model={remediationPriorities} findingsHref={findingsHref} />}

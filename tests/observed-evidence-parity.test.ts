@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import path from "node:path";
+import { findingDurationDays, findingsByDuration } from "@/lib/findings-duration";
 import { projectFindingsAsOf } from "@/lib/findings-register-data";
 import { buildRemediationPriorities } from "@/lib/remediation-priorities";
 import { buildRiskProfile, buildRiskTrend, riskProfileScope } from "@/lib/risk-profile";
@@ -38,9 +39,20 @@ it("counts offset timestamps on their UTC dates when projecting open and closed 
     { ...base, id: "utc-closure-pending", timestamp: "2026-12-01T00:00:00Z", status: "closed",
       closedTimestamp: "2026-12-03T23:30:00-05:00" }
   ], new Set(["ci"]), "2026-12-03");
-  expect(findings.map(row => [row.id, row.status])).toEqual([
-    ["utc-open", "open"], ["utc-closed", "closed"], ["utc-closure-pending", "open"]
+  expect(findings.map(row => [row.id, row.status, row.closedTimestamp, findingDurationDays(row, "2026-12-03")])).toEqual([
+    ["utc-open", "open", null, 0],
+    ["utc-closed", "closed", "2026-12-04T02:00:00+11:00", 2],
+    ["utc-closure-pending", "open", null, 2]
   ]);
+});
+
+it("uses whole elapsed days for closed findings, including closures across UTC midnight", () => {
+  const closed = { status: "closed", timestamp: "2026-12-01T23:00:00Z" } as const;
+  expect(findingDurationDays({ ...closed, closedTimestamp: "2026-12-02T00:30:00Z" }, "2026-12-03")).toBe(0);
+  expect(findingDurationDays({ ...closed, closedTimestamp: "2026-12-03T10:00:00+11:00" }, "2026-12-04")).toBe(1);
+  expect(findingDurationDays(closed, "2026-12-03")).toBeNull();
+  expect(findingDurationDays({ ...closed, closedTimestamp: "invalid" }, "2026-12-03")).toBeNull();
+  expect(findingDurationDays({ ...closed, closedTimestamp: "2026-12-01T21:00:00Z" }, "2026-12-03")).toBeNull();
 });
 
 it("rejects finding evidence from the future and a payload attached to a different date", () => {
@@ -105,16 +117,28 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
           const ids = new Set(scope.assets.map(asset => asset.id));
           const evidence = (dataset.findings ?? []).filter(finding => ids.has(finding.scope.assetId));
           const findings = projectFindingsAsOf(evidence, ids, date);
-          const model = buildRiskProfile({ dataset, scope, settings, kind, evaluations: analytics.evaluations, findings, ...configuration });
+          const model = buildRiskProfile({ dataset, scope, settings, kind, evaluations: analytics.evaluations, findings,
+            severityDefinitions: configuration.severityDefinitions });
           const priorities = buildRemediationPriorities(findings, date, configuration.severityDefinitions);
           const context = name + " " + kind;
           const end = calendarDay(date);
+          const durations = findings.map(row => {
+            const duration = findingDurationDays(row, date);
+            if (row.status === "open") {
+              expect(row.closedTimestamp, context).toBeNull();
+              expect(duration, context).toBe(end - calendarDay(row.timestamp));
+            } else {
+              expect(row.closedTimestamp, context).toBeTruthy();
+              const elapsed = Date.parse(row.closedTimestamp ?? "") - Date.parse(row.timestamp);
+              expect(duration, context).toBe(Math.floor(elapsed / 86_400_000));
+            }
+            return { id: row.id, openTimestamp: row.timestamp, closeTimestamp: row.closedTimestamp, duration };
+          });
           const opened = evidence.filter(row => calendarDay(row.timestamp) <= end &&
             (!row.closedTimestamp || calendarDay(row.closedTimestamp) > end));
           const severe = opened.filter(row => row.severity === "Critical Exposure" || row.severity === "High Risk");
 
           expect(model.rows.reduce((sum, row) => sum + row.ciCount, 0), context).toBe(ids.size);
-          expect(model.heatmap.devices.length, context).toBe(ids.size);
           expect(model.rows.reduce((sum, row) => sum + row.openFindings, 0), context).toBe(opened.length);
           expect(model.openFindings, context).toBe(opened.length);
           expect(model.severeFindings, context).toBe(severe.length);
@@ -157,8 +181,6 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
             nonCompliant: spiChecks.filter(row => row.status === "Non-compliant").length,
             unknown: spiChecks.filter(row => row.status === "Unknown").length,
             total: spiChecks.length, percent: percent(compliant, spiChecks.length) });
-          expect(model.heatmap.devices.reduce((sum, row) => sum + row.compliant + row.nonCompliant + row.unknown, 0), context)
-            .toBe(spiChecks.length);
 
           const coverage = new Map(dataset.discoveryCoverageEvaluations?.map(row => [row.assetId, row.toolValues]));
           const counts = { compliant: 0, nonCompliant: 0, unknown: 0, inapplicable: 0 };
@@ -181,7 +203,14 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
               .toEqual(applicable.length ? { applicable: applicable.length, covered, missing: applicable.length - covered,
                 percent: Number((covered / applicable.length * 100).toFixed(1)) } : undefined);
           }
-          return { model, priorities };
+          const closedDurationBands = findingsByDuration(findings, date, "closed");
+          const closed = evidence.filter(row => row.closedTimestamp && calendarDay(row.closedTimestamp) <= end)
+            .map(row => Math.floor((Date.parse(row.closedTimestamp ?? "") - Date.parse(row.timestamp)) / 86_400_000));
+          for (const { min, max, total, unknownDate } of closedDurationBands) {
+            expect(total, context).toBe(unknownDate ? 0 : closed.filter(days => days >= (min ?? 0) && days <= (max ?? Infinity)).length);
+          }
+          expect(closedDurationBands.reduce((sum, band) => sum + band.total, 0), context).toBe(closed.length);
+          return { model, priorities, durations: parityValue(durations), closedDurationBands };
         };
         expect(audit(sqlDataset, sqlConfiguration, a, sqlTools), name + " " + kind)
           .toEqual(audit(jsonDataset, jsonConfiguration, b, jsonTools));

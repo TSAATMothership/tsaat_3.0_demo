@@ -31,6 +31,8 @@ Fresh setup writes paired sidecars from the bundled source. The guarded populati
 
 ## Configurable definitions and recovery
 
+The Findings Register projects Open Timestamp and Close Timestamp from the version-1 `timestamp` and `closedTimestamp` fields. Its duration calculation is shared by both providers. Existing SQL and JSON stores already contain those fields and continue to use the same payload version.
+
 Use the [measure configuration contract](../Requirements%20Documentation/08-Measures.md) to prepare and validate equivalent overrides. SQL adds a new configuration revision; No-SQL uses `references/observed-measures-configuration.json` in the selected store. A missing override uses the common catalogue. An invalid published override produces a load error so it can be corrected explicitly.
 
 After any upgrade, compare the same network/system/domain selections on several historical dates. Verify KPI/SPI values, discovery compliance, and open/closed finding IDs, classifications and affected CIs. If recovery is needed, stop writers and restore the complete verified backup and matching pre-upgrade app. Keep any staged JSON data or failed database copy for diagnosis. See the [SDLC gate](sdlc.md) and [historical retirement recovery](feature-retirement.md).

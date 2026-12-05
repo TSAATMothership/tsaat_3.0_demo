@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { FilterHeader, SummaryChart } from "@/components/inventory-explorer-controls";
 import { emptyExplorerTableFilters, hasExplorerNumberRange, prepareExplorerRows, queryExplorerRows, type ExplorerColumn, type ExplorerNumberRange, type ExplorerTableFilters, type ExplorerTableSort } from "@/lib/explorer-table";
 
@@ -9,22 +9,24 @@ const rangeLabel = ({ min, max }: ExplorerNumberRange, unit: string) =>
   `${min !== undefined && max !== undefined ? `${number(min)}\u2013${number(max)}` : min !== undefined ? `At least ${number(min)}` : `Up to ${number(max!)}`} ${unit}`;
 
 /** Shared explorer controls; callers retain their cells, drill-through actions and page filters. */
-export function FindingsDataTable<T>({ title, rows, columns, renderRow, searchText, searchable = true, columnFilters = true, actions, onFilteredRowsChange, onFiltersChange, initialFilters, summaryCharts, summaryTitle = "Inventory at a glance", matchingSummary, emptyMessage = "No records are available in the selected scope.", className = "", paginate = true, defaultPageSize = 50, pageSizeOptions = [25, 50, 100, 250] }: {
+export function FindingsDataTable<T>({ title, rows, columns, renderRow, searchText, searchable = true, columnFilters = true, actions, onFilteredRowsChange, onFiltersChange, initialFilters, filterState, summaryCharts, summaryTitle = "Inventory at a glance", matchingSummary, emptyMessage = "No records are available in the selected scope.", className = "", paginate = true, defaultPageSize = 50, pageSizeOptions = [25, 50, 100, 250] }: {
   title: string; rows: T[]; columns: ExplorerColumn<T>[]; renderRow: (row: T, index: number) => ReactNode;
   searchText?: (row: T) => string; searchable?: boolean; columnFilters?: boolean; actions?: (matchingRows: T[]) => ReactNode;
   onFilteredRowsChange?: (matchingRows: T[]) => void;
   onFiltersChange?: (filters: ExplorerTableFilters) => void;
   initialFilters?: ExplorerTableFilters;
+  filterState?: { value: ExplorerTableFilters; set: Dispatch<SetStateAction<ExplorerTableFilters>> };
   summaryCharts?: { key: string; title: string; subtitle: string; tone: string }[];
   summaryTitle?: string; matchingSummary?: (matchingRows: T[]) => ReactNode;
   emptyMessage?: ReactNode; className?: string; paginate?: boolean; defaultPageSize?: number; pageSizeOptions?: number[];
 }) {
-  const [filters, setFilters] = useState(() => initialFilters ?? emptyExplorerTableFilters());
+  const [localFilters, setLocalFilters] = useState(() => initialFilters ?? emptyExplorerTableFilters());
+  const { value: filters, set: setFilters } = filterState ?? { value: localFilters, set: setLocalFilters };
   const [openColumn, setOpenColumn] = useState<string | null>(null);
   const [sort, setSort] = useState<ExplorerTableSort>();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(defaultPageSize);
-  useEffect(() => { setPage(1); }, [rows]);
+  useEffect(() => { setPage(1); }, [rows, filters]);
   const prepared = useMemo(() => prepareExplorerRows(rows, columns, searchText), [rows, columns, searchText]);
   const { filtered, facets } = useMemo(() => queryExplorerRows(prepared, columns, filters, sort), [prepared, columns, filters, sort]);
   useEffect(() => { onFilteredRowsChange?.(filtered); }, [filtered, onFilteredRowsChange]);

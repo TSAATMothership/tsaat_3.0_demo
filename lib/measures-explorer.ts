@@ -114,7 +114,7 @@ export function measuresHref(tab: "summary" | "measures-kpi" | "measures-spi" | 
 }
 export function measuresFindingsHref(filters: Filters, snapshotDate: string, selection: { severity?: string; spi?: number; priority?: number; durationMin?: number; durationMax?: number } = {}): string {
   const params = measuresScopeParams(filters, snapshotDate);
-  params.set("findingsTab", "open"); params.set("asOf", snapshotDate);
+  params.set("findingsTab", "open");
   for (const [key, value] of Object.entries(selection)) if (value !== undefined) params.set(key, String(value));
   return `/findings?${params}`;
 }

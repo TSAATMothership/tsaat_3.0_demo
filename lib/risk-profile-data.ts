@@ -17,9 +17,9 @@ export async function loadRiskAssessmentScope(searchParams: WorkspaceSearchParam
 }
 
 export async function loadRiskProfileData(searchParams: WorkspaceSearchParams, kind: RiskProfileKind) {
-  const { dataset, filters, evaluations, spiDefinitions, severityDefinitions, measuresSettings, scope, settings } =
+  const { dataset, filters, evaluations, severityDefinitions, scope, settings } =
     await loadRiskAssessmentScope(searchParams, kind);
   const findings = projectFindingsAsOf(dataset.findings ?? [], new Set(scope.assets.map(asset => asset.id)), dataset.snapshotDate);
-  const model = buildRiskProfile({ dataset, scope, settings, kind, evaluations, findings, spiDefinitions, severityDefinitions, measuresSettings });
+  const model = buildRiskProfile({ dataset, scope, settings, kind, evaluations, findings, severityDefinitions });
   return { model, findings, filters, dataset, assets: scope.assets, settings, severityDefinitions };
 }
