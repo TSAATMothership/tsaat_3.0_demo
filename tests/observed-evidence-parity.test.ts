@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import path from "node:path";
 import { projectFindingsAsOf } from "@/lib/findings-register-data";
 import { buildRemediationPriorities } from "@/lib/remediation-priorities";
-import { buildRiskTrend, riskProfileScope } from "@/lib/risk-profile";
+import { buildRiskProfile, buildRiskTrend, riskProfileScope } from "@/lib/risk-profile";
 import { buildAnalytics } from "@/lib/analytics";
 import { buildScopedDiscoveryToolCoverage } from "@/lib/scoped-discovery-tool-coverage";
 import { buildDiscoveryComplianceRows } from "@/lib/discovery-compliance-explorer";
@@ -22,6 +22,26 @@ import * as sql from "@/lib/sql-data-loader";
 import { parityValue } from "../scripts/check-evidence-parity";
 import { auditSampleMeasureCoverage } from "../scripts/prepare-synthetic-measure-evidence";
 import { initializeJsonStore } from "../scripts/setup-json-store.mjs";
+
+const calendarDay = (timestamp: string) => Math.floor(Date.parse(timestamp) / 86_400_000);
+const percent = (count: number, total: number) => total ? Math.round(count * 1000 / total) / 10 : null;
+
+it("counts offset timestamps on their UTC dates when projecting open and closed totals", () => {
+  const scope = { assetId: "ci", networkId: "net", systemId: null, environmentType: null };
+  const base = { spiId: 1, priorityRank: 1, severity: "High Risk", complianceStatus: "Non-compliant",
+    status: "open", evidence: {}, scope, title: "", recommendedAction: "" } as const;
+  const findings = projectFindingsAsOf([
+    { ...base, id: "utc-open", timestamp: "2026-12-04T04:00:00+11:00" },
+    { ...base, id: "utc-future", timestamp: "2026-12-03T23:30:00-05:00" },
+    { ...base, id: "utc-closed", timestamp: "2026-12-01T00:00:00Z", status: "closed",
+      closedTimestamp: "2026-12-04T02:00:00+11:00" },
+    { ...base, id: "utc-closure-pending", timestamp: "2026-12-01T00:00:00Z", status: "closed",
+      closedTimestamp: "2026-12-03T23:30:00-05:00" }
+  ], new Set(["ci"]), "2026-12-03");
+  expect(findings.map(row => [row.id, row.status])).toEqual([
+    ["utc-open", "open"], ["utc-closed", "closed"], ["utc-closure-pending", "open"]
+  ]);
+});
 
 it("rejects finding evidence from the future and a payload attached to a different date", () => {
   const value = { version: 1, snapshotDate: "2026-11-07", findings: [], operatingSystems: {} };
@@ -69,7 +89,9 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
     const sqlDataset = evaluateObservedMeasureEvidence(left, sqlConfiguration, sqlEvidence);
     const jsonDataset = evaluateObservedMeasureEvidence(right, jsonConfiguration, jsonEvidence);
     for (const scope of [{ network: "net-1" }, { system: "sys-1" }, { network: "net-new-1" }, { system: "sys-demo-kpi-net-new-1" },
-      { network: "net-1", securityDomain: "PROTECTED" }, { network: "net-1", securityDomain: "NONE" }]) {
+      { network: "net-1,net-2" }, { system: "sys-1,sys-2" },
+      { network: "net-1", securityDomain: "PROTECTED" }, { network: "net-1", securityDomain: "SECRET" },
+      { network: "net-1", securityDomain: "NONE" }]) {
       const name = date + " " + JSON.stringify(scope);
       const filters = parseFilters(scope);
       const a = buildAnalytics(sqlDataset, sqlDataset.ictSystems, filters, sqlConfiguration.spiDefinitions);
@@ -78,13 +100,91 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
       expect(parityValue(a.findings), name).toEqual(parityValue(b.findings));
       expect(buildRiskTrend(a.findings, date), name).toEqual(buildRiskTrend(b.findings, date));
       for (const kind of ["network", "system"] as const) {
-        const priorities = (dataset: typeof sqlDataset, definitions: typeof sqlConfiguration.severityDefinitions) => {
-          const assets = riskProfileScope(dataset, filters, kind).assets;
-          const findings = projectFindingsAsOf(dataset.findings ?? [], new Set(assets.map(asset => asset.id)), date);
-          return buildRemediationPriorities(findings, date, definitions);
+        const audit = (dataset: typeof sqlDataset, configuration: typeof sqlConfiguration, analytics: typeof a, settings: typeof sqlTools) => {
+          const scope = riskProfileScope(dataset, filters, kind);
+          const ids = new Set(scope.assets.map(asset => asset.id));
+          const evidence = (dataset.findings ?? []).filter(finding => ids.has(finding.scope.assetId));
+          const findings = projectFindingsAsOf(evidence, ids, date);
+          const model = buildRiskProfile({ dataset, scope, settings, kind, evaluations: analytics.evaluations, findings, ...configuration });
+          const priorities = buildRemediationPriorities(findings, date, configuration.severityDefinitions);
+          const context = name + " " + kind;
+          const end = calendarDay(date);
+          const opened = evidence.filter(row => calendarDay(row.timestamp) <= end &&
+            (!row.closedTimestamp || calendarDay(row.closedTimestamp) > end));
+          const severe = opened.filter(row => row.severity === "Critical Exposure" || row.severity === "High Risk");
+
+          expect(model.rows.reduce((sum, row) => sum + row.ciCount, 0), context).toBe(ids.size);
+          expect(model.heatmap.devices.length, context).toBe(ids.size);
+          expect(model.rows.reduce((sum, row) => sum + row.openFindings, 0), context).toBe(opened.length);
+          expect(model.openFindings, context).toBe(opened.length);
+          expect(model.severeFindings, context).toBe(severe.length);
+          expect(model.overdueFindings, context).toBe(opened.filter(row => end - calendarDay(row.timestamp) > 90).length);
+          expect(model.p1p2, context).toBe(opened.filter(row => [1, 2].includes(row.priorityRank)).length);
+          expect(model.severities.reduce((sum, row) => sum + row.count, 0), context).toBe(opened.length);
+          for (const { key, count } of model.severities) {
+            expect(count, context).toBe(opened.filter(row => row.severity === key).length);
+          }
+          expect(model.findingsByDuration.reduce((sum, row) => sum + row.total, 0), context).toBe(opened.length);
+          expect(priorities.priorities.reduce((sum, row) => sum + row.total, 0), context).toBe(opened.length);
+          const ageBounds = [[0, 7], [8, 15], [16, 30], [31, 60], [61, 90], [91, 180], [181, Infinity]];
+          for (const row of priorities.priorities) {
+            const group = opened.filter(finding => row.label === "Unknown"
+              ? !Number.isInteger(finding.priorityRank) || finding.priorityRank < 1 || finding.priorityRank > 7
+              : row.label === "P" + finding.priorityRank);
+            expect(row.total, context).toBe(group.length);
+            expect(row.ages.reduce((sum, band) => sum + band.count, row.unknownAge), context).toBe(row.total);
+            expect(row.severities.reduce((sum, severity) => sum + severity.count, 0), context).toBe(row.total);
+            for (const { bandIndex, count } of row.ages) {
+              const [min, max] = ageBounds[bandIndex];
+              expect(count, context).toBe(group.filter(finding => {
+                const age = end - calendarDay(finding.timestamp);
+                return age >= min && age <= max;
+              }).length);
+            }
+          }
+          for (const point of model.trend.points.filter((_, index) => [0, 275, 335, 364].includes(index))) {
+            const day = calendarDay(point.date);
+            const active = evidence.filter(row => calendarDay(row.timestamp) <= day &&
+              (!row.closedTimestamp || calendarDay(row.closedTimestamp) > day));
+            expect(point, context).toEqual({ date: point.date,
+              critical: active.filter(row => row.severity === "Critical Exposure").length,
+              high: active.filter(row => row.severity === "High Risk").length });
+          }
+
+          const spiChecks = (dataset.spiEvaluations ?? []).filter(row => ids.has(row.assetId));
+          const compliant = spiChecks.filter(row => row.status === "Compliant").length;
+          expect(model.spi, context).toEqual({ compliant,
+            nonCompliant: spiChecks.filter(row => row.status === "Non-compliant").length,
+            unknown: spiChecks.filter(row => row.status === "Unknown").length,
+            total: spiChecks.length, percent: percent(compliant, spiChecks.length) });
+          expect(model.heatmap.devices.reduce((sum, row) => sum + row.compliant + row.nonCompliant + row.unknown, 0), context)
+            .toBe(spiChecks.length);
+
+          const coverage = new Map(dataset.discoveryCoverageEvaluations?.map(row => [row.assetId, row.toolValues]));
+          const counts = { compliant: 0, nonCompliant: 0, unknown: 0, inapplicable: 0 };
+          for (const asset of scope.assets) {
+            const tools = settings.tools.filter(tool => tool.assetTypeScope[asset.type] === "required");
+            const detected = coverage.get(asset.id);
+            if (!tools.length) counts.inapplicable++;
+            else if (!detected) counts.unknown++;
+            else if (tools.every(tool => detected[tool.id] === 1)) counts.compliant++;
+            else counts.nonCompliant++;
+          }
+          const total = ids.size - counts.inapplicable;
+          expect(model.discovery, context).toEqual({ ...counts, total, percent: percent(counts.compliant, total) });
+          const radar = buildScopedDiscoveryToolCoverage(scope.assets, settings, dataset.discoveryCoverageEvaluations);
+          for (const tool of settings.tools) {
+            const applicable = scope.assets.filter(asset => tool.assetTypeScope[asset.type] === "required");
+            const card = radar.toolCards.find(card => card.id === tool.id);
+            const covered = applicable.filter(asset => coverage.get(asset.id)?.[tool.id] === 1).length;
+            expect(card && { applicable: card.applicable, covered: card.covered, missing: card.missing, percent: card.coveragePercent }, context)
+              .toEqual(applicable.length ? { applicable: applicable.length, covered, missing: applicable.length - covered,
+                percent: Number((covered / applicable.length * 100).toFixed(1)) } : undefined);
+          }
+          return { model, priorities };
         };
-        expect(priorities(sqlDataset, sqlConfiguration.severityDefinitions), name + " " + kind)
-          .toEqual(priorities(jsonDataset, jsonConfiguration.severityDefinitions));
+        expect(audit(sqlDataset, sqlConfiguration, a, sqlTools), name + " " + kind)
+          .toEqual(audit(jsonDataset, jsonConfiguration, b, jsonTools));
       }
       expect(parityValue(buildSpiRows(a, sqlConfiguration.spiDefinitions)), name)
         .toEqual(parityValue(buildSpiRows(b, jsonConfiguration.spiDefinitions)));

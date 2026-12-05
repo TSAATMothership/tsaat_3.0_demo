@@ -65,8 +65,11 @@ function AffectedCiDialog({ row, onClose }: { row: AssetDetailsRow; onClose: () 
 }
 
 function formatTimestamp(value: string) {
-  const [year, month, day] = value.slice(0, 10).split("-");
-  return `${day}/${month}/${year} ${value.slice(11, 16)} UTC`;
+  const timestamp = new Date(value);
+  if (!Number.isFinite(timestamp.getTime())) return "Unknown";
+  const utc = timestamp.toISOString();
+  const [year, month, day] = utc.slice(0, 10).split("-");
+  return `${day}/${month}/${year} ${utc.slice(11, 16)} UTC`;
 }
 
 export function FindingsRegister(data: Awaited<ReturnType<typeof loadFindingsRegisterData>>) {
@@ -86,11 +89,9 @@ export function FindingsRegister(data: Awaited<ReturnType<typeof loadFindingsReg
       columns.measure = measures.length ? measures : [`SPI ${data.selectedSpi}`];
     }
     if (data.selectedPriority) columns.priority = [data.selectedPriority];
-    const requestedSeverities = params?.getAll("severity") ?? [data.selectedSeverity ?? ""];
-    const severities = [...new Set(requestedSeverities.map(value => value.trim()).filter(Boolean))];
-    if (severities.length) columns.severity = severities;
+    if (data.selectedSeverities.length) columns.severity = data.selectedSeverities;
     return { search: "", columns, ranges: { duration: data.selectedDurationRange } };
-  }, [data.selectedPriority, data.selectedSeverity, data.selectedSpi, data.selectedDurationRange, findings, params]);
+  }, [data.selectedPriority, data.selectedSeverities, data.selectedSpi, data.selectedDurationRange, findings]);
   const columns: ExplorerColumn<Finding>[] = [
     { key: "measure", label: "SPI", value: label },
     { key: "priority", label: "Priority", value: row => findingPriorityLabel(row.priorityRank) },

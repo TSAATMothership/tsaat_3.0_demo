@@ -1,5 +1,9 @@
 # Validation records
 
+## Risk profile totals - 2026-12-04
+
+Reconcile risk profile findings, severity and duration totals, remediation priority bands, sampled trend points, SPI outcomes, heatmap cells, and discovery and per-tool totals against the scoped evidence. The audit uses both profile types, 12 snapshot dates and single, multiple, domain-filtered and empty scopes on disposable SQL and isolated JSON. The shared finding projection uses UTC dates, and legacy export and affected-CI endpoints apply the same severity and duration selections as the register. These changes use the existing evidence fields, access model, dependencies and offline build configuration.
+
 ## Remediation Priorities - 2026-12-04
 
 The two risk profiles share an open-findings aggregation over the resolved scope and snapshot. The change covers tab navigation, chart presentation, and severity and duration totals. It reuses persisted finding evidence, the existing access model, and the current dependency and build configuration. The feature specifications describe the local tab on the two existing routes.

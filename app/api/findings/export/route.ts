@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { documentResponse } from "@/lib/documents/server-response";
-import { isFindingsDate, loadFindingsRegisterData } from "@/lib/findings-register-data";
+import { filterFindingsRegisterSelection, isFindingsDate, loadFindingsRegisterData } from "@/lib/findings-register-data";
 import { csvCell } from "@/lib/findings-csv";
-import { findingPriorityLabel } from "@/lib/finding-priority";
 import type { FindingsExportContext } from "@/lib/findings-export";
 import type { WorkbookDocumentJob } from "@/lib/documents/workbooks";
 import { parseSecurityDomainScope } from "@/lib/security-domain.mjs";
@@ -19,7 +18,7 @@ function validIds(value: unknown, limit: number): value is string[] {
 export async function GET(request: NextRequest) {
   const params: WorkspaceSearchParams = {};
   const query = request.nextUrl.searchParams;
-  for (const name of ["network", "system", "securityDomain", "dataDate", "asOf", "spi", "priority", "severity"]) {
+  for (const name of ["network", "system", "securityDomain", "dataDate", "asOf", "spi", "priority", "severity", "durationMin", "durationMax"]) {
     if (query.has(name)) params[name] = query.getAll(name);
   }
   if (scopeIds(params.network).length === 0 && scopeIds(params.system).length === 0) {
@@ -29,12 +28,9 @@ export async function GET(request: NextRequest) {
   try {
     const data = await loadFindingsRegisterData(params);
     const search = query.get("search")?.trim().toLowerCase();
-    const findings = data.findings.filter(row =>
-      (!data.selectedSpi || row.spiId === data.selectedSpi) &&
-      (!data.selectedPriority || findingPriorityLabel(row.priorityRank) === data.selectedPriority) &&
-      (!data.selectedSeverity || row.severity === data.selectedSeverity) &&
-      (!search || [row.id, row.title, row.severity, row.recommendedAction, ...Object.values(row.evidence)]
-        .join(" ").toLowerCase().includes(search)));
+    const findings = filterFindingsRegisterSelection(data).filter(row =>
+      !search || [row.id, row.title, row.severity, row.recommendedAction, ...Object.values(row.evidence)]
+        .join(" ").toLowerCase().includes(search));
     if (query.get("format") !== "csv") return NextResponse.json({ findings, generatedAt: new Date().toISOString() });
     const header = ["id", "priorityRank", "spiId", "severity", "status", "complianceStatus", "timestamp", "networkId",
       "systemId", "environment", "assetId", "title", "evidence", "recommendedAction"];

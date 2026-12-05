@@ -2,9 +2,9 @@ import "server-only";
 import { loadDatasetForDate, loadFindingDisplayConfiguration, loadObservedMeasuresConfiguration, loadSnapshotObservedMeasureEvidence } from "@/lib/data-loader";
 import { firstSearchParam, subtractCalendarMonthsDateKey } from "@/lib/data-date";
 import { deviceReportDetails } from "@/lib/device-report";
-import { parseFindingDurationRange } from "@/lib/findings-duration";
+import { findingDurationDays, parseFindingDurationRange } from "@/lib/findings-duration";
 import type { FindingsExportContext } from "@/lib/findings-export";
-import { parseFindingPriorityFilter } from "@/lib/finding-priority";
+import { findingPriorityLabel, parseFindingPriorityFilter } from "@/lib/finding-priority";
 import { applyMeasuresPrioritySettings, applyMeasuresSeveritySettings } from "@/lib/measures-settings";
 import { isRealNetworkId } from "@/lib/network-scope";
 import { applyAssetFilters, parseFilters } from "@/lib/selectors";
@@ -19,9 +19,10 @@ export function isFindingsDate(value: unknown): value is string {
 }
 
 export function projectFindingsAsOf(findings: readonly Finding[], visibleAssetIds: ReadonlySet<string>, asOf: string): Finding[] {
-  return findings.filter(finding => visibleAssetIds.has(finding.scope.assetId) && finding.timestamp.slice(0, 10) <= asOf)
+  const end = Date.parse(asOf) + 86_400_000;
+  return findings.filter(finding => visibleAssetIds.has(finding.scope.assetId) && Date.parse(finding.timestamp) < end)
     .map(finding => {
-      const closed = finding.closedTimestamp != null && finding.closedTimestamp.slice(0, 10) <= asOf;
+      const closed = finding.closedTimestamp != null && Date.parse(finding.closedTimestamp) < end;
       return { ...finding, status: closed ? "closed" : "open", closedTimestamp: closed ? finding.closedTimestamp : null };
     });
 }
@@ -34,6 +35,19 @@ export async function loadScopedFindings(dataset: Dataset, visibleAssetIds: Read
   ]);
   const findings = projectFindingsAsOf(evidence.findings, visibleAssetIds, asOf);
   return applyMeasuresPrioritySettings(applyMeasuresSeveritySettings(findings, dataset.assets, measuresSettings), measuresSettings);
+}
+
+export function filterFindingsRegisterSelection(data: Awaited<ReturnType<typeof loadFindingsRegisterData>>) {
+  const { selectedSpi, selectedPriority, selectedSeverities, selectedDurationRange, selectedAsOf } = data;
+  const { min, max } = selectedDurationRange;
+  return data.findings.filter(finding => {
+    if (selectedSpi && finding.spiId !== selectedSpi) return false;
+    if (selectedPriority && findingPriorityLabel(finding.priorityRank) !== selectedPriority) return false;
+    if (selectedSeverities.length && !selectedSeverities.includes(finding.severity)) return false;
+    if (min === undefined && max === undefined) return true;
+    const days = findingDurationDays(finding, selectedAsOf);
+    return days !== null && (min === undefined || days >= min) && (max === undefined || days <= max);
+  });
 }
 
 export async function loadFindingsRegisterData(searchParams: WorkspaceSearchParams) {
@@ -64,9 +78,11 @@ export async function loadFindingsRegisterData(searchParams: WorkspaceSearchPara
   const requestedSpi = Number(firstSearchParam(searchParams.spi));
   const selectedSpi = Number.isSafeInteger(requestedSpi) && requestedSpi > 0 ? requestedSpi : undefined;
   const selectedPriority = parseFindingPriorityFilter(firstSearchParam(searchParams.priority));
-  const selectedSeverity = firstSearchParam(searchParams.severity)?.trim() || undefined;
+  const severity = searchParams.severity;
+  const selectedSeverities = [...new Set((Array.isArray(severity) ? severity : [severity ?? ""])
+    .map(value => value.trim()).filter(Boolean))];
   const selectedDurationRange = parseFindingDurationRange(firstSearchParam(searchParams.durationMin), firstSearchParam(searchParams.durationMax));
   const exportContext: FindingsExportContext = { scope: { network, system, securityDomain, dataDate: today }, asOf: selectedAsOf, status: selectedStatus };
   return { findings, assetDetailsByAssetId, findingDisplayConfiguration, today, historyStart, selectedAsOf, selectedStatus,
-    selectedSpi, selectedPriority, selectedSeverity, selectedDurationRange, exportContext };
+    selectedSpi, selectedPriority, selectedSeverities, selectedDurationRange, exportContext };
 }

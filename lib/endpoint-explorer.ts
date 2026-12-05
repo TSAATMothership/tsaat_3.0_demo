@@ -33,11 +33,11 @@ export interface EndpointFilters {
 }
 export interface EndpointAssessmentFilter {
   assessment: "spi" | "coverage";
-  status: "compliant" | "nonCompliant" | "unknown";
+  status: "compliant" | "nonCompliant" | "unknown" | "inapplicable";
   profile: "network" | "system";
 }
 
-export const endpointAssessmentStatuses = { compliant: "Compliant", nonCompliant: "Non-compliant", unknown: "Unknown" } as const;
+export const endpointAssessmentStatuses = { compliant: "Compliant", nonCompliant: "Non-compliant", unknown: "Unknown", inapplicable: "N/A" } as const;
 
 export function parseEndpointAssessmentFilter(value: unknown): EndpointAssessmentFilter | undefined {
   if (value === undefined) return undefined;
@@ -46,7 +46,8 @@ export function parseEndpointAssessmentFilter(value: unknown): EndpointAssessmen
   }
   const { assessment, status, profile } = value;
   if ((assessment !== "spi" && assessment !== "coverage") ||
-      (status !== "compliant" && status !== "nonCompliant" && status !== "unknown") ||
+      (status !== "compliant" && status !== "nonCompliant" && status !== "unknown" &&
+        !(assessment === "coverage" && status === "inapplicable")) ||
       (profile !== "network" && profile !== "system")) {
     throw new Error("Invalid endpoint assessment filter.");
   }

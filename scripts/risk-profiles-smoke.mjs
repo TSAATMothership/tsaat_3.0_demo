@@ -106,10 +106,13 @@ export async function checkRemediationPriorities(page, { base, date, historicalD
         assert.equal(searchParams.get("asOf"), snapshot);
         assert(await page.$eval(selector, node => { node.focus(); return document.activeElement === node; }));
         await page.keyboard.press("Enter");
+        await page.waitForFunction(expected => location.pathname === "/findings" &&
+          new URLSearchParams(location.search).toString() === expected, {}, searchParams.toString());
         await page.waitForSelector('button[aria-label="Clear Priority table filter"]');
+        await page.waitForSelector("#finding-status-panel-open tbody tr td:nth-child(2)");
         const rows = await page.$$eval("#finding-status-panel-open tbody tr", nodes =>
           nodes.filter(node => node.cells.length > 1).map(node => Array.from(node.cells, cell => cell.textContent)));
-        assert(rows.length > 0 && rows.every(row => row[1] === searchParams.get("priority")));
+        assert(rows.length > 0 && rows.every(row => row[1] === searchParams.get("priority")), href);
         const severity = searchParams.get("severity");
         if (severity) assert(rows.every(row => row[2] === severity));
         if (searchParams.has("durationMin")) {

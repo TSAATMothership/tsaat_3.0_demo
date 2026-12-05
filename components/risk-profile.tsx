@@ -35,8 +35,10 @@ function doughnutSlice(start: number, end: number) {
     L ${point(end, 39)} A 39 39 0 0 0 ${point(middle, 39)} A 39 39 0 0 0 ${point(start, 39)} Z`;
 }
 
-function CoverageDoughnut({ label, counts, note, assessmentHref }: {
-  label: string; counts: RiskProfileRow["spi"]; note: string; assessmentHref: (status: EndpointAssessmentFilter["status"]) => string;
+function CoverageDoughnut({ label, counts, note, assessmentHref, inapplicableHref }: {
+  label: string; counts: RiskProfileRow["spi"] & { inapplicable?: number }; note: string;
+  assessmentHref: (status: EndpointAssessmentFilter["status"]) => string;
+  inapplicableHref?: string;
 }) {
   const { canNavigate } = usePersonaAccess();
   const breakdown = [
@@ -68,6 +70,13 @@ function CoverageDoughnut({ label, counts, note, assessmentHref }: {
             aria-label={`View ${label}: ${item.label}, ${number(item.count)} assessments`}>{content}</Link>
             : <span className="network-risk-coverage-count">{content}</span>}</li>;
         })}
+        {counts.inapplicable !== undefined && <li>
+          {counts.inapplicable > 0 && inapplicableHref && canNavigate(inapplicableHref)
+            ? <Link href={inapplicableHref} prefetch={false} aria-label={`View ${number(counts.inapplicable)} CIs with no required discovery tools in End Point Explorer`}>
+              <span>N/A</span><strong>{number(counts.inapplicable)}</strong>
+            </Link>
+            : <span className="network-risk-coverage-count"><span>N/A</span><strong>{number(counts.inapplicable)}</strong></span>}
+        </li>}
       </ul>
     </div>
   </section>;
@@ -108,7 +117,10 @@ export function RiskProfile({ model, filters, remediationPriorities, toolCoverag
   const findingsHref = (extra?: Record<string, string>) => href("/findings", { findingsTab: "open", asOf: model.snapshotDate, ...extra });
   const posturePanel = <section className="discovery-overview-panel" aria-labelledby="network-risk-coverage-title"><header><h2 id="network-risk-coverage-title">Posture &amp; coverage</h2><Link href={href("/measures")} prefetch={false}>Measures ↗</Link></header>
     <div className="network-risk-coverage-grid">
-      {([{ label: "SPI compliance", counts: model.spi, note: "CI and SPI assessments", assessment: "spi" }, { label: "Discovery coverage", counts: model.discovery, note: "CI discovery assessments", assessment: "coverage" }] as const).map(item => <CoverageDoughnut key={item.label} {...item} assessmentHref={status => riskAssessmentHref(item.assessment, status, filters, model.snapshotDate)} />)}
+      {([{ label: "SPI compliance", counts: model.spi, note: "SPI Assessments Completed", assessment: "spi" }, { label: "Discovery coverage", counts: model.discovery, note: "CI discovery assessments", assessment: "coverage" }] as const).map(item => <CoverageDoughnut key={item.label} {...item} assessmentHref={status => riskAssessmentHref(item.assessment, status, filters, model.snapshotDate)}
+        inapplicableHref={item.assessment === "coverage" ? href("/discovery-coverage", {
+          discoveryView: "endpoints", assessment: "coverage", assessmentStatus: "inapplicable", profile: model.kind
+        }) : undefined} />)}
     </div>
     {model.unassessedCis > 0 && <p className="discovery-overview-note">{number(model.unassessedCis)} CIs have no SPI assessments and are excluded from the SPI percentage.</p>}
     <dl className="network-risk-metadata">{model.metadata.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{number(item.count)} <span>/ {number(item.total)}</span></dd></div>)}</dl>

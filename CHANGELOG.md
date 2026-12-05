@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-05 - SPI assessment label
+
+- Show the SPI compliance total as “SPI Assessments Completed” on Network and ICT System Risk Profiles.
+- Show an N/A count for CIs with no required discovery tools in the Discovery coverage chart legend.
+- Link the Discovery coverage N/A count to the filtered End Point Explorer.
+
+## 2026-12-04 - Risk totals and finding filters
+
+- Use UTC dates when counting findings as open or closed at the selected snapshot. Apply duration ranges and all selected severities in scoped Findings compatibility exports and affected-CI lookups.
+
 ## 2026-12-04 - Remediation priorities
 
 - Animate a glowing pulse along the priority arrow line on both risk profiles.

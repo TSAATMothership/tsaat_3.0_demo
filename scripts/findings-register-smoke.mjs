@@ -46,6 +46,23 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
   assert(unknown.findings.length > 0 && unknown.findings.every(finding => finding.priorityRank === 90));
   assert.deepEqual(legacy.findings, unknown.findings, "Existing priority links preserve their finding selection");
 
+  const { findings: openFindings } = await (await fetch(openExport)).json();
+  const isOverdue = finding => Math.floor(Date.parse(date) / 86_400_000) -
+    Math.floor(Date.parse(finding.timestamp) / 86_400_000) >= 91;
+  const overdue = openFindings.filter(isOverdue);
+  const ageFiltered = await (await fetch(openExport + "&durationMin=91")).json();
+  assert.deepEqual(ageFiltered.findings, overdue, "Overdue export matches the register's inclusive lower bound");
+  const severityParams = new URLSearchParams([["severity", "Critical Exposure"], ["severity", "High Risk"]]);
+  const severe = await (await fetch(openExport + "&" + severityParams)).json();
+  assert.deepEqual(severe.findings, openFindings.filter(row => severityParams.getAll("severity").includes(row.severity)));
+  if (overdue.length) {
+    const row = overdue[0];
+    const details = new URLSearchParams({ network: "net-1", dataDate: date, durationMin: "91",
+      drillthroughSpiId: String(row.spiId), drillthroughTitle: row.title });
+    const result = await (await fetch(`${base}/api/findings/asset-details?${details}`)).json();
+    assert.equal(result.relatedFindingsCount, overdue.filter(item => item.spiId === row.spiId && item.title === row.title).length);
+  }
+
   const tab = "#finding-status-tab-closed";
   await page.focus("#finding-status-tab-open");
   await page.keyboard.press("ArrowRight");
