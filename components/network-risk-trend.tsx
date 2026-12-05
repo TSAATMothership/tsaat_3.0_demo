@@ -11,21 +11,13 @@ type TrendPoints = RiskProfileModel["trend"]["points"];
 
 const fullDate = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const shortDate = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
+const plotInsets = { left: 38, right: 14, top: 10, bottom: 26 };
 
 function TrendChart({ points, snapshotDate, expanded = false, entrance }: {
   points: TrendPoints; snapshotDate: string; expanded?: boolean; entrance?: MutableRefObject<boolean>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const drawRef = useRef<(() => void) | null>(null);
-  const cursorRef = useRef<number | null>(null);
-  const [cursor, setCursor] = useState<number | null>(null);
-
-  function updateCursor(index: number | null) {
-    if (cursorRef.current === index) return;
-    cursorRef.current = index;
-    setCursor(index);
-    drawRef.current?.();
-  }
+  const [inspection, setInspection] = useState<{ index: number; guideVisible: boolean }>();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -47,9 +39,9 @@ function TrendChart({ points, snapshotDate, expanded = false, entrance }: {
       if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       paint.setTransform(ratio, 0, 0, ratio, 0, 0);
       paint.clearRect(0, 0, width, height);
-      paint.setLineDash([]);
       paint.lineWidth = 1;
-      const left = 38, right = width - 14, top = 10, bottom = height - 26;
+      const { left, top } = plotInsets;
+      const right = width - plotInsets.right, bottom = height - plotInsets.bottom;
       if (right <= left || bottom <= top) return;
       const step = Math.max(1, Math.ceil(maximum / 4));
       const scale = Math.ceil(maximum / step) * step;
@@ -125,16 +117,6 @@ function TrendChart({ points, snapshotDate, expanded = false, entrance }: {
         }
       }
       paint.restore();
-      const cursor = cursorRef.current;
-      if (cursor !== null) {
-        paint.beginPath();
-        paint.lineWidth = 1;
-        paint.strokeStyle = expanded ? "#9bb9ca" : "#d5eaf5";
-        if (expanded) paint.setLineDash([4, 4]);
-        paint.moveTo(x(cursor), top);
-        paint.lineTo(x(cursor), bottom);
-        paint.stroke();
-      }
     };
     function animate(now: number) {
       startedAt ??= now;
@@ -165,37 +147,48 @@ function TrendChart({ points, snapshotDate, expanded = false, entrance }: {
     resize.observe(canvas);
     visibility.observe(canvas);
     motion.addEventListener("change", updateAnimation);
-    drawRef.current = draw;
     draw();
     return () => {
       window.cancelAnimationFrame(frame);
       visibility.disconnect();
       resize.disconnect();
       motion.removeEventListener("change", updateAnimation);
-      drawRef.current = null;
     };
   }, [points, expanded, entrance]);
 
   if (!points.length) return <p className="discovery-overview-note risk-trend-empty">No dated evidence for the selected snapshot.</p>;
-  const point = points[cursor ?? points.length - 1];
+  const lastIndex = points.length - 1;
+  const inspectedIndex = !expanded || inspection?.guideVisible ? inspection?.index : undefined;
+  const point = points[inspectedIndex ?? lastIndex];
   const hasEvidence = point.date <= snapshotDate;
+  const fraction = (inspection?.index ?? 0) / Math.max(1, lastIndex);
+  const horizontalInsets = plotInsets.left + plotInsets.right;
   function inspectPoint(event: PointerEvent<HTMLCanvasElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
-    const position = Math.max(0, Math.min(1, (event.clientX - bounds.left - 38) / Math.max(1, bounds.width - 52)));
-    updateCursor(Math.round(position * (points.length - 1)));
+    const position = Math.max(0, Math.min(1, (event.clientX - bounds.left - plotInsets.left) / Math.max(1, bounds.width - horizontalInsets)));
+    const index = Math.round(position * lastIndex);
+    setInspection(current => current?.index === index && current.guideVisible ? current : { index, guideVisible: true });
   }
   return <div className="network-risk-trend-chart">
-    <canvas className="network-risk-trend" ref={canvasRef} role="img"
-      aria-label={"Daily open critical and high findings from " + points[0].date + " to " + points.at(-1)?.date}
-      onPointerMove={inspectPoint} onPointerDown={expanded ? inspectPoint : undefined}
-      onPointerLeave={expanded ? event => { if (event.pointerType === "mouse") updateCursor(null); } : undefined} />
+    <div className="risk-trend-plot">
+      <canvas className="network-risk-trend" ref={canvasRef} role="img"
+        aria-label={"Daily open critical and high findings from " + points[0].date + " to " + points.at(-1)?.date}
+        onPointerEnter={event => { if (event.pointerType !== "touch") inspectPoint(event); }}
+        onPointerMove={inspectPoint} onPointerDown={expanded ? inspectPoint : undefined}
+        onPointerLeave={event => {
+          if (event.pointerType !== "touch") setInspection(current => current && { ...current, guideVisible: false });
+        }} />
+      <span className="risk-trend-guide" aria-hidden="true" data-visible={inspection?.guideVisible || undefined}
+        style={{ left: `calc(${fraction * 100}% + ${plotInsets.left}px - ${fraction * horizontalInsets}px)`,
+          top: plotInsets.top, bottom: plotInsets.bottom }} />
+    </div>
     {expanded ? <div className="risk-trend-readout">
       <time dateTime={point.date}>{fullDate.format(new Date(point.date))}</time>
       {hasEvidence ? <div className="risk-trend-counts">
         <span><strong>{point.critical}</strong> critical</span>
         <span><strong>{point.high}</strong> high</span>
       </div> : <span>No snapshot evidence</span>}
-    </div> : <p className="discovery-overview-note" style={{ visibility: cursor === null ? "hidden" : "visible" }}>
+    </div> : <p className="discovery-overview-note" style={{ visibility: inspection ? "visible" : "hidden" }}>
       {point.date} · {hasEvidence ? `${point.critical} critical · ${point.high} high` : "No snapshot evidence"}
     </p>}
   </div>;

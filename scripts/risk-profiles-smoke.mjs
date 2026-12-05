@@ -189,12 +189,39 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert.match(await page.$eval(toolCoverage + " canvas", chart => chart.getAttribute("aria-label")), /^Target 100% coverage\. .+: [0-9.]+%/);
   }
 
+  async function assertTrendGuide(chart) {
+    await page.$eval(chart, canvas => canvas.scrollIntoView({ block: "center" }));
+    const bounds = await page.$eval(chart, canvas => canvas.getBoundingClientRect().toJSON());
+    const guide = chart + " + .risk-trend-guide";
+    const waitForOpacity = opacity => page.waitForFunction((selector, value) =>
+      Number(getComputedStyle(document.querySelector(selector)).opacity) === value, {}, guide, opacity);
+    const y = bounds.top + bounds.height / 2;
+    await page.mouse.move(bounds.left - 2, y);
+    await waitForOpacity(0);
+    assert(await page.$eval(guide, line => {
+      const style = getComputedStyle(line);
+      return style.transitionProperty === "opacity" && parseFloat(style.transitionDuration) > 0;
+    }));
+    await page.mouse.move(bounds.left + bounds.width * .35, y);
+    await waitForOpacity(1);
+    const position = await page.$eval(guide, line => line.style.left);
+    await page.mouse.move(bounds.left - 2, y);
+    await waitForOpacity(0);
+    assert.equal(await page.$eval(guide, line => line.style.left), position);
+    await page.mouse.move(bounds.left + bounds.width * .7, y);
+    await waitForOpacity(1);
+    assert.notEqual(await page.$eval(guide, line => line.style.left), position);
+    await page.mouse.move(bounds.left - 2, y);
+    await waitForOpacity(0);
+  }
+
   try {
     await page.setViewport(desktop);
     await navigate("/network-risk-profile?network=net-1&securityDomain=PROTECTED&dataDate=" + date);
     assert.equal(await page.$eval(profile + " h1", node => node.textContent), "Network Risk Profile");
     assert.equal(await page.$eval(".discovery-overview-snapshot strong", node => node.textContent), date);
     assert(await page.$eval(".network-risk-trend", node => node.width > 0 && node.height > 0));
+    await assertTrendGuide(".network-risk-trend");
     await assertOverview();
     const toolLink = new URL(await page.$eval(toolCoverage + " header a", link => link.href));
     assert.equal(toolLink.searchParams.get("discoveryView"), "tools");
@@ -214,6 +241,8 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert.equal(await page.$eval(trend + " .risk-trend-readout time", node => node.dateTime), date);
     assert.equal(await page.$(trend + " input[type=range]"), null);
     assert((await page.$eval(trend + " canvas", node => node.getAttribute("aria-label"))).endsWith(date));
+    await assertTrendGuide(trend + " .network-risk-trend");
+    assert.equal(await page.$eval(trend + " .risk-trend-readout time", node => node.dateTime), date);
     await page.keyboard.press("Escape");
     await page.waitForSelector(trend, { hidden: true });
     assert(await page.$eval(expand, node => node === document.activeElement));
@@ -323,6 +352,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
       assert.equal(searchParams.get("dataDate"), historicalDate);
     }
     await navigate("/ict-system-risk-profile?system=sys-1&securityDomain=" + domains + "&dataDate=" + historicalDate + "&riskView=heatmap");
+    await assertTrendGuide(".network-risk-trend");
     assert.equal(await page.$eval("#ict-system-risk-tab-profile", node => node.getAttribute("aria-selected")), "true");
     assert.equal(await page.$eval(".discovery-overview-snapshot strong", node => node.textContent), historicalDate);
     assert.equal(await page.$("#ict-system-risk-panel-heatmap"), null);

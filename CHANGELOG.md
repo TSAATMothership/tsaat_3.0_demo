@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 - Risk Profile trend
+
+- Fade the vertical trend guide in when the pointer enters the chart and out when it leaves.
+
 ## 2026-12-05 - Discovery Tool Coverage layout
 
 - Align Discovery Tool Coverage with the Risk Profiles using Quick Drill Throughs, a coverage doughnut, the tool radar and a full-width details table.
