@@ -11,15 +11,15 @@ import { auditSampleEvidence, auditSampleHistory } from '../scripts/sample-evide
 
 beforeEach(() => vi.stubGlobal('React', React));
 afterEach(() => vi.unstubAllGlobals());
-it('exposes the retained and restored workspace sections and moves coverage into Observed Measures', () => {
-  expect(WORKSPACE_GROUPS.map(group => group.label)).toEqual(['Governance', 'Cyber Security', 'Discovery', 'Observed Measures', 'Findings']);
+it('exposes the current workspace groups and their sidebar pages in order', () => {
+  expect(WORKSPACE_GROUPS.map(group => group.label)).toEqual(['Cyber Security', 'Discovery', 'Findings', 'Observed Measures', 'Governance']);
   expect(WORKSPACE_LINKS).toEqual([]);
   expect(WORKSPACE_GROUPS.flatMap(group => group.items).filter(item => item.sidebar !== false).map(item => item.label)).toEqual([
-    'Installed Software Insights', 'End Point Insights', 'Security Vulnerability Insights',
     'Network Risk Profile', 'ICT System Risk Profile',
-    'End Point Explorer', 'Installed Software Explorer', 'Security Vulnerability Explorer', 'Discovery Compliance Explorer', 'Shadow IT Explorer', 'Topology Explorer',
-    'Measures Summary', 'Key Performance Indicators (KPIs)', 'Security Posture Indicators (SPIs)', 'Discovery Tool Coverage',
-    'Findings Register'
+    'End Point Explorer', 'Installed Software Explorer', 'Security Vulnerability Explorer', 'Discovery Compliance Explorer', 'Shadow IT Explorer', 'Topology Explorer', 'Discovery Tool Coverage',
+    'Findings Register',
+    'Key Performance Indicators (KPIs)', 'Security Posture Indicators (SPIs)',
+    'Installed Software Insights', 'End Point Insights', 'Security Vulnerability Insights'
   ]);
 });
 it('keeps retirement responses uncached and links back with the selected scope, domain and date', async () => {

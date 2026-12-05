@@ -8,7 +8,7 @@ The workspace has Governance, Cyber Security, Discovery, Observed Measures and F
 | Governance | [Installed Software Insights](18-Installed-Software-Insights.md), [End Point Insights](22-End-Point-Insights.md), [Security Vulnerability Insights](23-Security-Vulnerability-Insights.md) |
 | Cyber Security | [Network Risk Profile](03-Networks.md), [ICT System Risk Profile](05-ICT-Systems.md) |
 | Discovery | [Inventory and Discovery Compliance Explorers](07-Discovery.md), [Topology Explorer](20-Topology-Explorer.md) |
-| Observed Measures | [Measures Summary, KPIs and SPIs](08-Measures.md), [Discovery Tool Coverage](07-Discovery.md) |
+| Observed Measures | [KPIs and SPIs](08-Measures.md) |
 | Findings | [Findings Register and evidence](09-Findings-and-Evidence.md) |
 | Settings retirement and retained shared configuration | [Menu and Settings removal](11-Settings.md) |
 | Exports | [Browser PDF/Excel contracts](../docs/client-document-generation.md) |

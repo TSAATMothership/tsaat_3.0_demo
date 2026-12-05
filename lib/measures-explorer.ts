@@ -102,7 +102,7 @@ export function measuresScopeParams(filters: Filters, snapshotDate: string): URL
   }
   return params;
 }
-export function measuresHref(tab: "summary" | "measures-kpi" | "measures-spi" | "spi-settings", filters: Filters, snapshotDate: string, selection?: MeasureFilters): string {
+export function measuresHref(tab: "measures-kpi" | "measures-spi" | "spi-settings", filters: Filters, snapshotDate: string, selection?: MeasureFilters): string {
   const params = measuresScopeParams(filters, snapshotDate);
   if (tab === "spi-settings") {
     params.set("settingsTab", "spi-risk-matrix");

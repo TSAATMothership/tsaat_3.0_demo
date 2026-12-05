@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-05 - Measures navigation
+
+- Retire Measures Summary. Existing summary links open the KPI explorer with the selected scope and snapshot.
+
+## 2026-12-05 - Sidebar navigation
+
+- Move Discovery Tool Coverage to the end of the Discovery sidebar group.
+- Move Governance directly below Findings.
+- Place Findings directly below Discovery.
+
+## 2026-12-05 - Measures Summary layout
+
+- Align Measures Summary with the Risk Profiles. Put Quick Drill Throughs above two responsive columns for posture and findings, and for priorities and indicator review.
+- Remove the Open findings by severity and Findings by Duration panels from Measures Summary.
+- Fit posture and priorities side by side above a full-width indicator review. Keep empty reviews compact and stack the panels at narrow widths.
+- Show all priority bands in Priority focus, including zero-count bands, and let users expand populated bands to open individual SPIs.
+- Match the height of Posture & performance and Priority focus when they appear side by side.
+- Use the Risk Profile doughnut charts for KPI performance and security posture in Measures Summary.
+
 ## 2026-12-05 - Risk Profile tabs
 
 - Remove the Compliance Heatmap from Network and ICT System Risk Profiles. Saved Heatmap links open the profile overview.

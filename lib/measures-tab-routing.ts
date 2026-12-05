@@ -1,11 +1,9 @@
 export type MeasuresTabId =
-  | "summary"
   | "measures-kpi"
   | "measures-spi"
   | "spi-settings";
 
 export const MEASURES_TABS: Array<{ id: MeasuresTabId; label: string }> = [
-  { id: "summary", label: "Measures Summary" },
   { id: "measures-kpi", label: "Key Performance Indicators (KPIs)" },
   { id: "measures-spi", label: "Security Posture Indicators (SPIs)" }
 ];
@@ -22,7 +20,7 @@ export function resolveMeasuresTab(requestedTab: string | undefined): MeasuresTa
   if (normalized === "settings") {
     return "spi-settings";
   }
-  return "summary";
+  return "measures-kpi";
 }
 
 export function measuresTabLoadingLabel(tab: MeasuresTabId | null): string {
@@ -35,5 +33,5 @@ export function measuresTabLoadingLabel(tab: MeasuresTabId | null): string {
   if (tab === "spi-settings") {
     return "SPI Risk Matrix";
   }
-  return "Measures Summary";
+  return "Key Performance Indicators (KPIs)";
 }

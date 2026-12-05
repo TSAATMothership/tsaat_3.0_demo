@@ -15,16 +15,23 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
   await fs.mkdir(directory, { recursive: true });
   const client = await page.createCDPSession();
   let collapsedSidebar = false;
+  async function hideSidebarWhenOpen() {
+    const hideSidebar = await page.$('button[aria-label="Hide sidebar"]');
+    if (!hideSidebar) return;
+    await hideSidebar.click();
+    await page.waitForFunction(() => document.querySelector(".workspace-sidebar")?.getBoundingClientRect().width <= 45);
+    collapsedSidebar = true;
+  }
   try {
-    await navigate("summary", { system: "sys-1" }, historicalDate);
-    const summary = await page.$eval(".measures-summary", element => element.textContent);
-    for (const text of ["Measures Summary", historicalDate, "KPI performance", "Security posture", "Findings by Duration"]) {
-      assert(summary.includes(text), `Historical summary shows ${text}`);
-    }
-    const kpiLink = await page.$eval(".measures-summary a[href*='measures-kpi']", element => element.href);
-    assert.equal(new URL(kpiLink).searchParams.get("dataDate"), historicalDate);
-    assert.equal(new URL(kpiLink).searchParams.get("system"), "sys-1");
-
+    await page.setViewport({ width: 1440, height: 1000 });
+    await navigate("summary", { system: "sys-2", securityDomain: "PROTECTED" }, historicalDate);
+    const { searchParams } = new URL(page.url());
+    assert.equal(searchParams.get("measuresTab"), "measures-kpi");
+    assert.equal(searchParams.get("system"), "sys-2");
+    assert.equal(searchParams.get("securityDomain"), "PROTECTED");
+    assert.equal(searchParams.get("dataDate"), historicalDate);
+    assert.doesNotMatch(await page.$eval(".workspace-sidebar", sidebar => sidebar.textContent), /Measures Summary/);
+    assert.match(await page.$eval("main h1", heading => heading.textContent), /Key Performance Indicators/);
     await navigate("measures-kpi", { network: "net-1" }, date);
     await page.waitForSelector(".measures-results tbody:has(th)");
     const detail = '.measures-name button[aria-label^="Details for KPI-1:"]';
@@ -55,12 +62,7 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
 
     await page.setViewport({ width: 390, height: 850 });
     await navigate("measures-spi", { network: "net-1", securityDomain: "NONE" }, date);
-    const hideSidebar = await page.$('button[aria-label="Hide sidebar"]');
-    if (hideSidebar) {
-      await hideSidebar.click();
-      await page.waitForFunction(() => document.querySelector(".workspace-sidebar")?.getBoundingClientRect().width <= 45);
-      collapsedSidebar = true;
-    }
+    await hideSidebarWhenOpen();
     const layout = await page.evaluate(() => ({
       title: document.querySelector("main h1")?.textContent,
       results: document.querySelector(".measures-results")?.textContent,
@@ -76,6 +78,7 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
   } finally {
     await client.detach();
     if (viewport) await page.setViewport(viewport);
-    if (collapsedSidebar) await page.click('button[aria-label="Show sidebar"]');
+    const showSidebar = collapsedSidebar && await page.$('button[aria-label="Show sidebar"]');
+    if (showSidebar) await showSidebar.click();
   }
 }

@@ -2,7 +2,7 @@
 
 Topology Explorer supports **Show all results in Impact Topology** across pagination and **Generate Impact Report** from the inline/full-screen graph. The PDF uses a consistent print theme, vector topology/category graphics, executive decisions and complete analyst registers. Captured positions match the displayed layout; the full graph fits to paper. Empty selections disable export; the shared document dialog preserves progress, cancellation, retry and focus return. See [Topology Impact Report](topology-impact-report.md).
 
-The sidebar groups active pages into Governance, Cyber Security, Discovery, Observed Measures and Findings. Discovery Tool Coverage is an Observed Measures page. All available groups start expanded on initial load and refresh. They preserve their open or closed state during client-side navigation. Section controls support keyboard activation, visible focus and aria-expanded. Links and reports retain header network/system scope, security domains and snapshot date.
+The sidebar groups active pages into Cyber Security, Discovery, Findings, Observed Measures and Governance, in that order. Discovery Tool Coverage is the last item in Discovery. All available groups start expanded on initial load and refresh. They preserve their open or closed state during client-side navigation. Section controls support keyboard activation, visible focus and aria-expanded. Links and reports retain header network/system scope, security domains and snapshot date.
 
 Legacy network and system pages open the associated risk profile. Legacy installed software dashboard and other retired pages show the standard retirement notice. Their retired APIs return 410 before accessing data.
 

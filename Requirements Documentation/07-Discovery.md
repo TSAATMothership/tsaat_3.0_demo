@@ -12,7 +12,7 @@ Discovery Coverage doughnut slices and legend links open Discovery Compliance Ex
 
 ## Discovery Tool Coverage
 
-Discovery Tool Coverage is in Observed Measures at `/discovery-coverage?discoveryView=tools`. The `tools-2` and `tool-coverage` view aliases redirect here with scope and date intact. Bare `/discovery-coverage` continues to open End Point Explorer.
+Discovery Tool Coverage is the last item in Discovery at `/discovery-coverage?discoveryView=tools`. The `tools-2` and `tool-coverage` view aliases redirect here with scope and date intact. Bare `/discovery-coverage` continues to open End Point Explorer.
 
 The view shows in-scope and compliant CIs, coverage gaps, applicable counts by CI type and per-tool coverage. It uses the saved tool applicability mapping and recorded detections. A CI with no required checks counts as compliant and contributes no checks to the coverage denominator. An empty denominator displays as N/A. The radar follows the tools matching the current table filters. On this page and both risk profiles, the observed coverage shape animates into place when the chart becomes visible. Reduced-motion preferences show the final shape immediately. Select a tool name or percentage around either radar or in the list on narrow screens to open Discovery Compliance Explorer with Coverage gaps and that tool selected, using the current scope and snapshot.
 

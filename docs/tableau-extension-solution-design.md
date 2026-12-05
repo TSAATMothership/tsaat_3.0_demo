@@ -241,7 +241,7 @@ The extension should occupy the main dashboard workspace and retain the current 
 | Header and navigation | Preserve pending versus applied scope, network/system selection, dates and permitted domains. Gate page navigation after persona resolution. |
 | Explorers | Retain facets, search, sorting, column semantics and exports; retrieve full authorised detail when paging/search requires it. |
 | Governance Insights | Reuse the existing narrative models, completeness rules and chart components; preserve links to filtered Explorer evidence. |
-| Measures Summary and Trends | Match KPI/SPI results and denominators across supported date windows, including explicit missing history. |
+| KPI and SPI explorers and trends | Match KPI/SPI results and denominators across supported date windows, including explicit missing history. |
 | Business Impact topology | Preserve model upstream/downstream paths, typed CIs, node details and CMDB drill-through. |
 | Dependencies topology | Preserve recorded network/system/service/capability relationships and member CIs within selected scope/date/domains, including environment evidence; exclude CI-to-CI communication and ARP observations. See [ADR 0031](adr/0031-topology-model-dependencies.md). |
 | CMDB slide-out panels | Load typed attribute mappings and values for endpoints, networks, ICT systems, Business Services and Mission Services. |

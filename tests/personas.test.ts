@@ -21,6 +21,7 @@ it('lists only active pages and popups while preserving independently cloned boo
   const parsedLegacy = parsePersonaSettings({ ...initialSettings, schemaVersion: 2 });
   expect(parsedLegacy).toEqual(initialSettings);
   expect(PERSONA_SECTIONS.map(section => section.id)).toEqual(['governance', 'cyber-security', 'discovery', 'observed-measures', 'findings']);
+  expect(WORKSPACE_GROUPS.map(group => group.id)).toEqual(['cyber-security', 'discovery', 'findings', 'observed-measures', 'governance']);
   expect(PERSONA_POPUPS.map(popup => popup.id)).toContain('affected-cis');
   expect(personaAllowsHref(source, null, '/findings')).toBe(true);
   expect(personaAllowsHref(source, 'analyst', '/findings')).toBe(false);
@@ -39,7 +40,7 @@ it('reads restored permissions from existing revisions while dropping still-reti
     const parsed=parsePersonaSettings(source,{forWrite});
     expect(parsed.personas[0]).toMatchObject({
       sections: ['governance', 'cyber-security', 'observed-measures', 'findings'],
-      pages: ['network-risk-profile', 'ict-system-risk-profile', 'discovery-compliance', 'measures-summary', 'measures-kpi', 'measures-spi', 'discovery-tools', 'findings-register']
+      pages: ['network-risk-profile', 'ict-system-risk-profile', 'discovery-compliance', 'discovery-tools', 'measures-summary', 'measures-kpi', 'measures-spi', 'findings-register']
     });
     expect(retirePersonaPermissions(source).personas[0]).toMatchObject({sections:['governance'],pages:[],popups:[]});
     expect(personaShowsSection(parsed,'analyst','governance')).toBe(false);
@@ -92,3 +93,4 @@ it('preserves obsolete dashboard preference values without exposing a page or gr
   }
   expect(settings).toEqual(before);
 });
+import { WORKSPACE_GROUPS } from '@/lib/workspace-navigation';

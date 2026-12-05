@@ -9,76 +9,20 @@ import { WorkspaceTabs } from "@/components/workspace-tabs";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CoverageByToolRadar, type CoverageByToolPoint } from "@/components/coverage-by-tool-radar";
+import { CoverageDoughnut } from "@/components/coverage-doughnut";
 import { FindingsDurationPanel, severityBarColors } from "@/components/findings-duration-panel";
 import { NetworkRiskTrend } from "@/components/network-risk-trend";
+import { QuickDrillThroughs } from "@/components/quick-drill-throughs";
 import { RemediationPriorities } from "@/components/remediation-priorities";
 import { RiskEntityDetailsPanel } from "@/components/risk-entity-details-panel";
 import { riskAssessmentHref, riskDiscoveryCoverageHref } from "@/lib/risk-assessment-links";
-import type { EndpointAssessmentFilter } from "@/lib/endpoint-explorer";
 import type { RemediationPrioritiesModel } from "@/lib/remediation-priorities";
-import { riskProfileHref, type RiskProfileModel, type RiskProfileRow } from "@/lib/risk-profile";
+import { riskProfileHref, type RiskProfileModel } from "@/lib/risk-profile";
 import type { Filters } from "@/lib/types";
 
 const number = (value: number) => value.toLocaleString("en-AU");
 const criticalSeverity = "Critical Exposure";
 const highSeverity = "High Risk";
-
-function doughnutSlice(start: number, end: number) {
-  const point = (fraction: number, radius: number) => {
-    const angle = fraction * Math.PI * 2 - Math.PI / 2;
-    return `${50 + radius * Math.cos(angle)} ${50 + radius * Math.sin(angle)}`;
-  };
-  const middle = (start + end) / 2;
-  return `M ${point(start, 49)} A 49 49 0 0 1 ${point(middle, 49)} A 49 49 0 0 1 ${point(end, 49)}
-    L ${point(end, 39)} A 39 39 0 0 0 ${point(middle, 39)} A 39 39 0 0 0 ${point(start, 39)} Z`;
-}
-
-function CoverageDoughnut({ label, counts, note, assessmentHref, inapplicableHref }: {
-  label: string; counts: RiskProfileRow["spi"] & { inapplicable?: number }; note: string;
-  assessmentHref: (status: EndpointAssessmentFilter["status"]) => string;
-  inapplicableHref?: string;
-}) {
-  const { canNavigate } = usePersonaAccess();
-  const breakdown = [
-    { key: "compliant", label: "Compliant", count: counts.compliant, start: 0 },
-    { key: "nonCompliant", label: "Non-compliant", count: counts.nonCompliant, start: counts.compliant },
-    { key: "unknown", label: "Unknown", count: counts.unknown, start: counts.compliant + counts.nonCompliant }
-  ] as const;
-  return <section className="network-risk-coverage" aria-label={label}>
-    <header>
-      <h3>{label}</h3>
-      <p>{counts.total ? `${number(counts.total)} ${note}` : "No assessments"}</p>
-    </header>
-    <div className="network-risk-coverage-detail">
-      <div className="network-risk-doughnut">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          {breakdown.filter(item => item.count > 0).map(item => {
-            const target = assessmentHref(item.key);
-            const path = <path className={item.key} d={doughnutSlice(item.start / counts.total, (item.start + item.count) / counts.total)} />;
-            return canNavigate(target) ? <a key={item.key} href={target} tabIndex={-1}>{path}</a>
-              : <g key={item.key}>{path}</g>;
-          })}
-        </svg>
-        <span>{counts.percent === null ? "N/A" : `${counts.percent}%`}</span>
-      </div>
-      <ul aria-label={label + " assessment breakdown"}>
-        {breakdown.map(item => {
-          const content = <><span><i className={item.key} aria-hidden="true" />{item.label}</span><strong>{number(item.count)}</strong></>;
-          return <li key={item.key}>{item.count ? <Link href={assessmentHref(item.key)} prefetch={false}
-            aria-label={`View ${label}: ${item.label}, ${number(item.count)} assessments`}>{content}</Link>
-            : <span className="network-risk-coverage-count">{content}</span>}</li>;
-        })}
-        {counts.inapplicable !== undefined && <li>
-          {counts.inapplicable > 0 && inapplicableHref && canNavigate(inapplicableHref)
-            ? <Link href={inapplicableHref} prefetch={false} aria-label={`View ${number(counts.inapplicable)} CIs with no required discovery tools in End Point Explorer`}>
-              <span>N/A</span><strong>{number(counts.inapplicable)}</strong>
-            </Link>
-            : <span className="network-risk-coverage-count"><span>N/A</span><strong>{number(counts.inapplicable)}</strong></span>}
-        </li>}
-      </ul>
-    </div>
-  </section>;
-}
 
 export function RiskProfile({ model, filters, remediationPriorities, toolCoverage, shadowItCount, selectedDataDate, initialEntityId }: {
   model: RiskProfileModel; filters: Filters; remediationPriorities: RemediationPrioritiesModel; toolCoverage: CoverageByToolPoint[];
@@ -114,8 +58,16 @@ export function RiskProfile({ model, filters, remediationPriorities, toolCoverag
   const findingsHref = (extra?: Record<string, string>) => href("/findings", { findingsTab: "open", ...extra });
   const posturePanel = <section className="discovery-overview-panel" aria-labelledby="network-risk-coverage-title"><header><h2 id="network-risk-coverage-title">Posture &amp; coverage</h2><Link href={href("/measures")} prefetch={false}>Measures ↗</Link></header>
     <div className="network-risk-coverage-grid">
-      {([{ label: "SPI compliance", counts: model.spi, note: "SPI Assessments Completed", assessment: "spi" }, { label: "Discovery coverage", counts: model.discovery, note: "CI discovery assessments", assessment: "coverage" }] as const).map(item => <CoverageDoughnut key={item.label} {...item} assessmentHref={status => riskAssessmentHref(item.assessment, status, filters, model.snapshotDate)}
-        inapplicableHref={item.assessment === "coverage" ? href("/discovery-coverage", {
+      {([
+        { label: "SPI compliance", counts: model.spi, note: "SPI Assessments Completed", assessment: "spi" },
+        { label: "Discovery coverage", counts: model.discovery, note: "CI discovery assessments", assessment: "coverage" }
+      ] as const).map(({ label, counts, note, assessment }) => <CoverageDoughnut key={label} label={label} counts={counts} note={note}
+        assessmentHrefs={{
+          compliant: riskAssessmentHref(assessment, "compliant", filters, model.snapshotDate),
+          nonCompliant: riskAssessmentHref(assessment, "nonCompliant", filters, model.snapshotDate),
+          unknown: riskAssessmentHref(assessment, "unknown", filters, model.snapshotDate)
+        }}
+        inapplicableHref={assessment === "coverage" ? href("/discovery-coverage", {
           discoveryView: "endpoints", assessment: "coverage", assessmentStatus: "inapplicable", profile: model.kind
         }) : undefined} />)}
     </div>
@@ -145,10 +97,7 @@ export function RiskProfile({ model, filters, remediationPriorities, toolCoverag
     <WorkspaceTabs id={idPrefix} label={entityLabel + " risk views"} tabs={tabs} active={activeTab} onChange={selectTab} />
     <section className="network-risk-profile-panel" role="tabpanel" id={`${idPrefix}-panel-profile`} aria-labelledby={`${idPrefix}-tab-profile`} hidden={activeTab !== "profile"} tabIndex={0}>
     {!model.entityCount ? <section className="discovery-overview-panel"><h2>No {isSystem ? "ICT systems" : "managed networks"} in this scope</h2><p className="discovery-overview-note">Choose {isSystem ? "an ICT system" : "a managed network"} in the header or select a different snapshot.</p></section> : <>
-      <section className="discovery-overview-panel network-risk-quick-drill-throughs"
-        aria-labelledby="network-risk-quick-drill-throughs-title">
-        <header><h2 id="network-risk-quick-drill-throughs-title">Quick Drill Throughs</h2></header>
-        <div className="discovery-overview-metrics">{[
+      <QuickDrillThroughs titleId="network-risk-quick-drill-throughs-title" className="network-risk-quick-drill-throughs" items={[
           { label: "Critical findings", value: criticalFindings, note: "Open at this snapshot", tone: "critical",
             href: findingsHref({ severity: criticalSeverity }) },
           { label: "Critical & high findings", value: model.severeFindings, note: `${number(model.openFindings)} open findings overall`, tone: "amber",
@@ -159,10 +108,7 @@ export function RiskProfile({ model, filters, remediationPriorities, toolCoverag
             href: riskDiscoveryCoverageHref(["nonCompliant", "unknown"], filters, model.snapshotDate) },
           { label: "Shadow IT", value: shadowItCount, note: shadowItCount === null ? "Open Shadow IT Explorer" : "Unclassified IP nodes",
             tone: "blue", href: href("/discovery-coverage", { discoveryView: "shadow-it" }) }
-        ].map(tile => <Link key={tile.tone} prefetch={false} href={tile.href} className={`discovery-overview-metric tone-${tile.tone}`}>
-          <strong>{tile.value === null ? "—" : number(tile.value)}</strong><div><span>{tile.label}</span><small>{tile.note}</small></div><span aria-hidden="true">&#8594;</span>
-        </Link>)}</div>
-      </section>
+      ]} />
       <div className="network-risk-overview-grid">
         <div className="network-risk-overview-column">
           {posturePanel}

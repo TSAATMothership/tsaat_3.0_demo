@@ -6,12 +6,21 @@ import initialSettings from "@/Database Schema/data/personas.json";
 export const DEFAULT_PERSONAS = initialSettings.personas.map(({ id, label }) => ({ id, label }));
 export type PersonaId = string;
 export const MAX_PERSONAS = 50;
-export const PERSONA_SECTIONS = WORKSPACE_GROUPS.map(group => ({ id: group.id, label: group.label, pages: group.items }));
+// Keep the persisted permission order independent of sidebar placement.
+const permissionSectionOrder = ["governance", "cyber-security", "discovery", "observed-measures", "findings"];
+export const PERSONA_SECTIONS = [...WORKSPACE_GROUPS]
+  .sort((left, right) => permissionSectionOrder.indexOf(left.id) - permissionSectionOrder.indexOf(right.id))
+  .map(group => ({ id: group.id, label: group.label, pages: group.items }));
 export const PERSONA_PAGES = PERSONA_SECTIONS.flatMap(section => section.pages.map(page => ({ ...page, section: section.id })));
-// Preserve the existing SQL/JSON preference payload and ordering. This obsolete ID
-// has no page metadata, route or navigation permission; only stored settings use it.
-const STORED_PERSONA_PAGES = PERSONA_PAGES.flatMap(page => page.id === "discovery-endpoints"
-  ? [page, { id: "discovery-software-insights", section: "discovery" }] : [page]);
+// The Discovery sidebar placement retains the existing persona section gate.
+const permissionSection = (page: Pick<typeof PERSONA_PAGES[number], "id" | "section">) =>
+  page.id === "discovery-tools" ? "observed-measures" : page.section;
+// Preserve obsolete IDs in existing SQL/JSON preference payloads without exposing them in navigation.
+const STORED_PERSONA_PAGES = PERSONA_PAGES.flatMap(page => {
+  if (page.id === "discovery-endpoints") return [page, { id: "discovery-software-insights", section: "discovery" }];
+  if (page.id === "measures-kpi") return [{ id: "measures-summary", section: "observed-measures" }, page];
+  return [page];
+});
 // Accept known retired permissions in older settings, then discard them without granting a replacement.
 export const PERSONA_POPUPS = [
   { id: "cmdb-details", label: "CMDB details" },
@@ -66,7 +75,7 @@ export function parsePersonaSettings(input: unknown, { forWrite = false }: { for
     const sections = selection(entry.sections, [...new Set([...activeSections, ...RETIRED_PERSONA_SECTIONS])])
       .filter(id => activeSections.includes(id));
     // Version 1 had only section gates. Upgrade in memory, without rewriting storage on read.
-    const pages = candidate.schemaVersion === 1 ? STORED_PERSONA_PAGES.filter(page => sections.includes(page.section)).map(page => page.id)
+    const pages = candidate.schemaVersion === 1 ? STORED_PERSONA_PAGES.filter(page => sections.includes(permissionSection(page))).map(page => page.id)
       : selection(entry.pages, [...new Set([...STORED_PERSONA_PAGES.map(page => page.id), ...RETIRED_PERSONA_PAGES])])
         .filter(id => STORED_PERSONA_PAGES.some(page => page.id === id));
     const popups = candidate.schemaVersion === 1 ? PERSONA_POPUPS.map(popup => popup.id)
@@ -90,7 +99,7 @@ export function personaShowsSection(settings: PersonaSettings, persona: PersonaI
 export function personaShowsPage(settings: PersonaSettings, persona: PersonaId | null, pageId: string): boolean {
   const page = PERSONA_PAGES.find(page => page.id === pageId);
   const entry = settings.personas.find(entry => entry.id === persona);
-  return Boolean(page && (persona === null || (entry?.sections.includes(page.section) && entry.pages.includes(page.id))));
+  return Boolean(page && (persona === null || (entry?.sections.includes(permissionSection(page)) && entry.pages.includes(page.id))));
 }
 
 export function personaAllowsPopup(settings: PersonaSettings, persona: PersonaId | null, popup: PersonaPopupId): boolean {

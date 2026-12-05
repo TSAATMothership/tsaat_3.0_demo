@@ -1,6 +1,6 @@
 import Link from "@/components/persona-link";
 import { measuresFindingsHref } from "@/lib/measures-explorer";
-import type { MeasuresSummaryModel } from "@/lib/measures-summary";
+import type { RiskProfileModel } from "@/lib/risk-profile";
 import type { Filters } from "@/lib/types";
 
 export const severityBarColors: Record<string, string> = {
@@ -12,7 +12,7 @@ export const severityBarColors: Record<string, string> = {
 };
 const number = (value: number) => value.toLocaleString("en-AU");
 function Arrow() { return <span aria-hidden="true">↗</span>; }
-export function FindingsDurationPanel({ model, filters, snapshotDate }: { model: Pick<MeasuresSummaryModel, "openFindings" | "findingsByDuration" | "severities">; filters: Filters; snapshotDate: string }) {
+export function FindingsDurationPanel({ model, filters, snapshotDate }: { model: Pick<RiskProfileModel, "openFindings" | "findingsByDuration" | "severities">; filters: Filters; snapshotDate: string }) {
   const maximum = Math.max(1, ...model.findingsByDuration.map(bucket => bucket.total));
   return <section className="discovery-overview-panel" aria-labelledby="summary-duration-title">
     <header><h2 id="summary-duration-title">Findings by Duration</h2><Link prefetch={false} href={measuresFindingsHref(filters, snapshotDate)}>Findings <Arrow /></Link></header>

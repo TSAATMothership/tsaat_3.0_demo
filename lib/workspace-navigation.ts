@@ -1,4 +1,5 @@
 import { securityDomainFilter } from "@/lib/security-domain.mjs";
+import { resolveMeasuresTab } from "@/lib/measures-tab-routing";
 export type WorkspaceSearchParams = Record<string, string | string[] | undefined>;
 
 /** Scope IDs use comma-separated values; repeated query parameters are accepted too. */
@@ -57,11 +58,6 @@ export interface WorkspaceItem { id: string; label: string; href: string; sideba
 export interface WorkspaceGroup { id: string; label: string; items: WorkspaceItem[] }
 
 export const WORKSPACE_GROUPS: WorkspaceGroup[] = [
-  { id: "governance", label: "Governance", items: [
-    { id: "governance-software-insights", label: "Installed Software Insights", href: "/governance/installed-software-insights" },
-    { id: "governance-endpoint-insights", label: "End Point Insights", href: "/governance/end-point-insights" },
-    { id: "governance-vulnerability-insights", label: "Security Vulnerability Insights", href: "/governance/security-vulnerability-insights" }
-  ] },
   { id: "cyber-security", label: "Cyber Security", items: [
     { id: "network-risk-profile", label: "Network Risk Profile", href: "/network-risk-profile" },
     { id: "ict-system-risk-profile", label: "ICT System Risk Profile", href: "/ict-system-risk-profile" }
@@ -72,16 +68,20 @@ export const WORKSPACE_GROUPS: WorkspaceGroup[] = [
     { id: "discovery-vulnerabilities", label: "Security Vulnerability Explorer", href: "/discovery-coverage?discoveryView=security-vulnerabilities" },
     { id: "discovery-compliance", label: "Discovery Compliance Explorer", href: "/discovery-coverage?discoveryView=compliance" },
     { id: "discovery-shadow-it", label: "Shadow IT Explorer", href: "/discovery-coverage?discoveryView=shadow-it" },
-    { id: "discovery-topology", label: "Topology Explorer", href: "/discovery-coverage?discoveryView=topology" }
-  ] },
-  { id: "observed-measures", label: "Observed Measures", items: [
-    { id: "measures-summary", label: "Measures Summary", href: "/measures" },
-    { id: "measures-kpi", label: "Key Performance Indicators (KPIs)", href: "/measures?measuresTab=measures-kpi" },
-    { id: "measures-spi", label: "Security Posture Indicators (SPIs)", href: "/measures?measuresTab=measures-spi" },
+    { id: "discovery-topology", label: "Topology Explorer", href: "/discovery-coverage?discoveryView=topology" },
     { id: "discovery-tools", label: "Discovery Tool Coverage", href: "/discovery-coverage?discoveryView=tools" }
   ] },
   { id: "findings", label: "Findings", items: [
     { id: "findings-register", label: "Findings Register", href: "/findings" }
+  ] },
+  { id: "observed-measures", label: "Observed Measures", items: [
+    { id: "measures-kpi", label: "Key Performance Indicators (KPIs)", href: "/measures?measuresTab=measures-kpi" },
+    { id: "measures-spi", label: "Security Posture Indicators (SPIs)", href: "/measures?measuresTab=measures-spi" }
+  ] },
+  { id: "governance", label: "Governance", items: [
+    { id: "governance-software-insights", label: "Installed Software Insights", href: "/governance/installed-software-insights" },
+    { id: "governance-endpoint-insights", label: "End Point Insights", href: "/governance/end-point-insights" },
+    { id: "governance-vulnerability-insights", label: "Security Vulnerability Insights", href: "/governance/security-vulnerability-insights" }
   ] }
 ];
 export const WORKSPACE_LINKS: WorkspaceItem[] = [
@@ -108,7 +108,7 @@ export function activeWorkspaceItem(pathname: string, params: URLSearchParams): 
     }
     if (pathname === "/measures") {
       const tab = params.get("measuresTab");
-      const canonical = tab === "measures-kpi" || tab === "measures-spi" ? tab : null;
+      const canonical = resolveMeasuresTab(tab ?? undefined);
       return target.searchParams.get("measuresTab") === canonical;
     }
     return true;

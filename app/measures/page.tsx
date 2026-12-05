@@ -1,20 +1,29 @@
 import { redirect } from "next/navigation";
 import { hasWorkspaceScope, workspaceHref, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 import { MeasuresExplorer } from "@/components/measures-explorer";
-import { MeasuresSummary } from "@/components/measures-summary";
 import { RouteReadyMarker } from "@/components/route-ready-marker";
 import { buildKpiRows, evaluateObservedKpis } from "@/lib/measures";
 import { getObservedMeasuresData } from "@/lib/observed-measures-data";
 import { MEASURES_TABS, resolveMeasuresTab } from "@/lib/measures-tab-routing";
 import { buildKpiExplorerRows, buildSpiExplorerRows } from "@/lib/measures-explorer-model";
 import { initialMeasureFilters } from "@/lib/measures-explorer";
-import { buildMeasuresSummary } from "@/lib/measures-summary";
 import { resolveKpiScope } from "@/lib/kpi-scope";
 
 const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 
 export default async function MeasuresPage({ searchParams }: { searchParams: WorkspaceSearchParams }) {
-  const activeTab = resolveMeasuresTab(first(searchParams.measuresTab));
+  const requestedTab = first(searchParams.measuresTab);
+  const activeTab = resolveMeasuresTab(requestedTab);
+  if (requestedTab?.trim().toLowerCase() === "summary") {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(searchParams)) {
+      for (const entry of Array.isArray(value) ? value : value === undefined ? [] : [value]) {
+        params.append(key, entry);
+      }
+    }
+    params.set("measuresTab", activeTab);
+    redirect(`/measures?${params}`);
+  }
   if (activeTab === "spi-settings") {
     const scope = new URLSearchParams();
     for (const key of ["network", "system", "securityDomain", "dataDate"]) {
@@ -25,11 +34,8 @@ export default async function MeasuresPage({ searchParams }: { searchParams: Wor
   }
   if (!hasWorkspaceScope(searchParams)) return <RouteReadyMarker pathname="/measures" searchParams={searchParams} />;
   const scopedSearchParams = { ...searchParams };
-  if (activeTab === "measures-kpi" || activeTab === "measures-spi") {
-    for (const key of ["environment", "assetType", "severity"]) delete scopedSearchParams[key];
-  }
-  const { analytics, filters, dataset, kpiDefinitions, spiDefinitions,
-    severityDefinitions, priorityDefinitions, measuresSettings } = await getObservedMeasuresData(scopedSearchParams);
+  for (const key of ["environment", "assetType", "severity"]) delete scopedSearchParams[key];
+  const { analytics, filters, dataset, kpiDefinitions, spiDefinitions } = await getObservedMeasuresData(scopedSearchParams);
   const marker = <RouteReadyMarker pathname="/measures" searchParams={searchParams} />;
   const title = MEASURES_TABS.find((tab) => tab.id === activeTab)!.label;
 
@@ -37,10 +43,6 @@ export default async function MeasuresPage({ searchParams }: { searchParams: Wor
   const kpis = activeTab !== "measures-spi" ? buildKpiExplorerRows(buildKpiRows(kpiDefinitions,
     evaluateObservedKpis(dataset, analytics, kpiScope, kpiDefinitions)), kpiDefinitions, filters, dataset.snapshotDate, kpiScope) : [];
   const spis = activeTab !== "measures-kpi" ? buildSpiExplorerRows(dataset, analytics, spiDefinitions, filters) : [];
-  if (activeTab === "summary") {
-    const model = buildMeasuresSummary({ kpis, spis, analytics, settings: measuresSettings, spiDefinitions, severityDefinitions, priorityDefinitions, snapshotDate: dataset.snapshotDate });
-    return <>{marker}<MeasuresSummary model={model} filters={filters} snapshotDate={dataset.snapshotDate} /></>;
-  }
   const mode = activeTab === "measures-kpi" ? "kpi" : "spi";
   const rows = mode === "kpi" ? kpis : spis;
   const selectedSpiId = Number(first(searchParams.spi));

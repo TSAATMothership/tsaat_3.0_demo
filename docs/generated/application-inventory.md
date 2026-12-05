@@ -6,9 +6,6 @@ Generated from routes, navigation, package metadata and SQL reference JSON. Do n
 
 | Item | Route | Scope restriction |
 | --- | --- | --- |
-| Installed Software Insights | `/governance/installed-software-insights` | Both scope types |
-| End Point Insights | `/governance/end-point-insights` | Both scope types |
-| Security Vulnerability Insights | `/governance/security-vulnerability-insights` | Both scope types |
 | Network Risk Profile | `/network-risk-profile` | Both scope types |
 | ICT System Risk Profile | `/ict-system-risk-profile` | Both scope types |
 | End Point Explorer | `/discovery-coverage?discoveryView=endpoints` | Both scope types |
@@ -17,11 +14,13 @@ Generated from routes, navigation, package metadata and SQL reference JSON. Do n
 | Discovery Compliance Explorer | `/discovery-coverage?discoveryView=compliance` | Both scope types |
 | Shadow IT Explorer | `/discovery-coverage?discoveryView=shadow-it` | Both scope types |
 | Topology Explorer | `/discovery-coverage?discoveryView=topology` | Both scope types |
-| Measures Summary | `/measures` | Both scope types |
-| Key Performance Indicators (KPIs) | `/measures?measuresTab=measures-kpi` | Both scope types |
-| Security Posture Indicators (SPIs) | `/measures?measuresTab=measures-spi` | Both scope types |
 | Discovery Tool Coverage | `/discovery-coverage?discoveryView=tools` | Both scope types |
 | Findings Register | `/findings` | Both scope types |
+| Key Performance Indicators (KPIs) | `/measures?measuresTab=measures-kpi` | Both scope types |
+| Security Posture Indicators (SPIs) | `/measures?measuresTab=measures-spi` | Both scope types |
+| Installed Software Insights | `/governance/installed-software-insights` | Both scope types |
+| End Point Insights | `/governance/end-point-insights` | Both scope types |
+| Security Vulnerability Insights | `/governance/security-vulnerability-insights` | Both scope types |
 
 ## Pages and APIs
 
