@@ -31,23 +31,55 @@ export interface EndpointFilters {
   columns: Partial<Record<EndpointColumn, string[]>>;
   recency: DiscoveryAge[];
 }
-export interface EndpointAssessmentFilter {
+export type MeasureAssessmentStatus = "compliant" | "nonCompliant" | "unknown";
+
+export interface MeasureEndpointAssessment {
+  assessment: "kpi" | "spi";
+  indicatorId: string;
+  status: MeasureAssessmentStatus;
+  assetGroup?: string;
+  criticality?: string;
+  mission?: string;
+  service?: string;
+}
+
+interface ProfileEndpointAssessment {
   assessment: "spi" | "coverage";
-  status: "compliant" | "nonCompliant" | "unknown" | "inapplicable";
+  status: MeasureAssessmentStatus | "inapplicable";
   profile: "network" | "system";
 }
+
+export type EndpointAssessmentFilter = ProfileEndpointAssessment | MeasureEndpointAssessment;
 
 export const endpointAssessmentStatuses = { compliant: "Compliant", nonCompliant: "Non-compliant", unknown: "Unknown", inapplicable: "N/A" } as const;
 
 export function parseEndpointAssessmentFilter(value: unknown): EndpointAssessmentFilter | undefined {
   if (value === undefined) return undefined;
-  if (!value || typeof value !== "object" || !("assessment" in value) || !("status" in value) || !("profile" in value)) {
+  if (!value || typeof value !== "object" || !("assessment" in value) || !("status" in value)) {
     throw new Error("Invalid endpoint assessment filter.");
   }
-  const { assessment, status, profile } = value;
+  const { assessment, status } = value;
+  const isMeasureStatus = status === "compliant" || status === "nonCompliant" || status === "unknown";
+  if (assessment === "kpi" || ("indicatorId" in value && value.indicatorId !== undefined)) {
+    if ((assessment !== "kpi" && assessment !== "spi") || !isMeasureStatus ||
+      !("indicatorId" in value) || typeof value.indicatorId !== "string" ||
+      !value.indicatorId.trim() || value.indicatorId.length > 255) {
+      throw new Error("Invalid measure assessment filter.");
+    }
+    const selection: MeasureEndpointAssessment = { assessment, status, indicatorId: value.indicatorId };
+    for (const key of ["assetGroup", "criticality", "mission", "service"] as const) {
+      const entry = (value as Partial<Record<typeof key, unknown>>)[key];
+      if (entry === undefined) continue;
+      if (typeof entry !== "string" || !entry.trim() || entry.length > 255 || (key === "assetGroup" && assessment !== "spi")) {
+        throw new Error("Invalid measure assessment scope.");
+      }
+      selection[key] = entry;
+    }
+    return selection;
+  }
+  const profile = "profile" in value ? value.profile : undefined;
   if ((assessment !== "spi" && assessment !== "coverage") ||
-      (status !== "compliant" && status !== "nonCompliant" && status !== "unknown" &&
-        !(assessment === "coverage" && status === "inapplicable")) ||
+      (!isMeasureStatus && !(assessment === "coverage" && status === "inapplicable")) ||
       (profile !== "network" && profile !== "system")) {
     throw new Error("Invalid endpoint assessment filter.");
   }

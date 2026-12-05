@@ -8,8 +8,10 @@ import { readXlsxTextEntries as readXlsxEntries, renderWorkbookResponse } from "
 
 const load = vi.hoisted(() => vi.fn());
 const loadAssessment = vi.hoisted(() => vi.fn());
+const loadMeasures = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/data-loader", () => ({ loadEndpointExplorerData: load }));
 vi.mock("@/lib/risk-profile-data", () => ({ loadRiskAssessmentScope: loadAssessment }));
+vi.mock("@/lib/observed-measures-data", () => ({ getObservedMeasuresData: loadMeasures }));
 const scope = { network: ["net-1"], system: [], dataDate: "2026-10-31" };
 const request = (body: unknown) => new NextRequest("http://localhost/api/discovery-coverage/endpoints/export", {
   method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
@@ -18,6 +20,7 @@ const request = (body: unknown) => new NextRequest("http://localhost/api/discove
 beforeEach(() => {
   load.mockReset();
   loadAssessment.mockReset();
+  loadMeasures.mockReset();
   load.mockResolvedValue({ snapshotDate: "2026-10-31", rows: Array.from({ length: 80 }, (_, index) => ({ securityDomain: "UNKNOWN",
     assetId: `a${index}`, name: `Device ${index}`, ciType: index < 75 ? "Server" : "Workstation", ipAddress: "10.0.0.1",
     macAddress: null, deviceModel: null, lastDiscoveredDate: null, discoveredBy: null, managedNetwork: "West"
@@ -69,6 +72,50 @@ describe("endpoint export route", () => {
     });
     const data = await loadEndpointExplorerSelection(scope, { assessment: "coverage", status: "unknown", profile: "network" });
     expect(data.rows.map(row => row.assetId)).toEqual(["a2"]);
+  });
+
+  it("uses the selected SPI, outcome and CI group for table drill-throughs and exports", async () => {
+    loadMeasures.mockResolvedValue({
+      dataset: {}, filters: {}, kpiDefinitions: [], spiDefinitions: [{ spiId: 1 }, { spiId: 2 }],
+      evaluations: [
+        { assetId: "a2", assetType: "server", evaluations: [{ spiId: 2, status: "Unknown" }] },
+        { assetId: "a3", assetType: "server", evaluations: [{ spiId: 1, status: "Unknown" }] },
+        { assetId: "a75", assetType: "workstation", evaluations: [{ spiId: 2, status: "Unknown" }] }
+      ]
+    });
+    const assessment = { assessment: "spi", indicatorId: "SPI-2", status: "unknown", assetGroup: "server", mission: "mission-1" } as const;
+    const requested = { ...scope, dataDate: "2026-11-01", securityDomain: "SECRET" };
+    expect((await loadEndpointExplorerSelection(requested, assessment)).rows.map(row => row.assetId)).toEqual(["a2"]);
+    expect(loadMeasures).toHaveBeenCalledWith({ ...requested, dataDate: "2026-10-31", mission: "mission-1" });
+    const response = await POST(request({ scope: requested, filters: emptyEndpointFilters(), assessment }));
+    expect(response.status).toBe(200);
+    const sheet = readXlsxEntries(await renderWorkbookResponse(response)).get("xl/worksheets/sheet1.xml")!;
+    expect(sheet.match(/<row /g)).toHaveLength(2);
+    expect(sheet).toContain("Device 2");
+  });
+
+  it("maps KPI outcomes to scoped endpoints through system and environment membership", async () => {
+    loadMeasures.mockResolvedValue({
+      dataset: {
+        ictSystems: [
+          { id: "sys-1", atoNumber: "ATO-1", environments: [{ assetIds: ["a2"] }] },
+          { id: "sys-2", atoNumber: "", environments: [{ assetIds: ["a2", "a3"] }] }
+        ],
+        assets: [
+          { id: "a1", networkId: "net-1", systemContext: { systemId: "sys-1" } },
+          { id: "a2", networkId: "net-1" }, { id: "a3", networkId: "net-1" }
+        ],
+        managedNetworks: []
+      },
+      filters: { managedNetwork: "net-1" }, evaluations: [], spiDefinitions: [],
+      kpiDefinitions: [{ id: "KPI-configured", calculationKey: "active-ato-coverage" }]
+    });
+    const selected = { assessment: "kpi", indicatorId: "KPI-configured" } as const;
+    const ids = async (status: "compliant" | "nonCompliant" | "unknown") =>
+      (await loadEndpointExplorerSelection(scope, { ...selected, status })).rows.map(row => row.assetId);
+    expect(await ids("compliant")).toEqual(["a1", "a2"]);
+    expect(await ids("nonCompliant")).toEqual(["a2", "a3"]);
+    expect(await ids("unknown")).toEqual([]);
   });
 
   it("rejects invalid assessment filters before loading data", async () => {

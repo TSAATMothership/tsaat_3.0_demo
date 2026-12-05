@@ -1,6 +1,8 @@
 import "server-only";
 import { loadEndpointExplorerData } from "@/lib/data-loader";
 import { endpointAssessmentStatuses, type EndpointAssessmentFilter } from "@/lib/endpoint-explorer";
+import { measureEndpointIds } from "@/lib/measure-endpoint-selection";
+import { getObservedMeasuresData } from "@/lib/observed-measures-data";
 import { loadRiskAssessmentScope } from "@/lib/risk-profile-data";
 import { riskDiscoveryStatuses } from "@/lib/risk-profile";
 import type { WorkspaceSearchParams } from "@/lib/workspace-navigation";
@@ -8,6 +10,15 @@ import type { WorkspaceSearchParams } from "@/lib/workspace-navigation";
 export async function loadEndpointExplorerSelection(params: WorkspaceSearchParams, assessment?: EndpointAssessmentFilter) {
   const inventory = await loadEndpointExplorerData(params);
   if (!assessment || !inventory.rows.length) return inventory;
+
+  if ("indicatorId" in assessment) {
+    const data = await getObservedMeasuresData({
+      network: params.network, system: params.system, securityDomain: params.securityDomain, dataDate: inventory.snapshotDate,
+      criticality: assessment.criticality, mission: assessment.mission, service: assessment.service
+    });
+    const matching = measureEndpointIds(assessment, data.dataset, data.filters, data.evaluations, data);
+    return { ...inventory, rows: inventory.rows.filter(row => matching.has(row.assetId)) };
+  }
 
   const { dataset, evaluations, settings, scope } =
     await loadRiskAssessmentScope({ ...params, dataDate: inventory.snapshotDate }, assessment.profile);

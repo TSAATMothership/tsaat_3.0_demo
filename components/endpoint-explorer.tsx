@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/persona-link";
+import { SPI_REPORT_ASSET_TYPE_GROUPS } from "@/lib/spi-report-model";
 import { discoveryExplorerHref } from "@/lib/discovery-explorer-links";
 import { generateDocumentFromUrl } from "@/lib/documents/client";
 
@@ -29,6 +30,9 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters, as
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
   const filtered = useMemo(() => filterEndpointRows(rows, filters, snapshotDate), [rows, filters, snapshotDate]);
+  const measureAssessment = assessment && "indicatorId" in assessment ? assessment : undefined;
+  const assessmentLabel = measureAssessment?.indicatorId ?? (assessment?.assessment === "spi" ? "SPI compliance" : "Discovery coverage");
+  const assetGroupLabel = SPI_REPORT_ASSET_TYPE_GROUPS.find(group => group.id === measureAssessment?.assetGroup)?.label;
   const activeColumns = ENDPOINT_COLUMNS.filter(({ key }) => filters.columns[key]?.length);
   const isFiltered = Boolean(filters.search || activeColumns.length || filters.recency.length);
   const facets = useMemo(() => Object.fromEntries(ENDPOINT_COLUMNS.map(({ key }) => [key,
@@ -64,7 +68,8 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters, as
       <div className="endpoint-total"><span>{assessment ? "Endpoints matching assessment" : "Total records in scope"}</span><strong>{number(rows.length)}</strong><small>Snapshot · {snapshotDate}</small></div>
     </header>
     {assessment && <div className="endpoint-active-filters" aria-label="Assessment filter">
-      <span>{assessment.assessment === "spi" ? "SPI compliance" : "Discovery coverage"}: {endpointAssessmentStatuses[assessment.status]}</span>
+      <span>{assessmentLabel}: {endpointAssessmentStatuses[assessment.status]}{assetGroupLabel && ` · ${assetGroupLabel}`}</span>
+      {measureAssessment?.assessment === "kpi" && <span>Showing endpoints associated with matching ICT systems</span>}
       <Link className="endpoint-clear-all" href={discoveryExplorerHref("endpoints", scope, snapshotDate, filters)} prefetch={false}>
         Clear assessment filter
       </Link>

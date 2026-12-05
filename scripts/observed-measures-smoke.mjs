@@ -22,6 +22,61 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
     await page.waitForFunction(() => document.querySelector(".workspace-sidebar")?.getBoundingClientRect().width <= 45);
     collapsedSidebar = true;
   }
+  async function openAssessment(selector) {
+    const target = page.browser().waitForTarget(candidate => candidate.opener() === page.target());
+    await page.focus(selector);
+    await page.keyboard.press("Enter");
+    const opened = await (await target).page();
+    await opened.waitForSelector('[aria-label="Assessment filter"]');
+    return opened;
+  }
+  async function assertMeasuresExpanded() {
+    const rows = await page.$$eval(".measures-name button[aria-expanded]", buttons =>
+      buttons.map(button => button.getAttribute("aria-expanded") === "true" &&
+        Boolean(document.getElementById(button.getAttribute("aria-controls")))));
+    assert(rows.length > 0 && rows.every(Boolean), "All displayed measure details start expanded.");
+  }
+  async function assertCombinedIndicator(id) {
+    const headers = await page.$$eval(".measures-results > .endpoint-table-scroll > table > thead th",
+      cells => cells.map(cell => cell.querySelector("button > span").textContent));
+    assert.equal(headers[0], "Indicator");
+    assert.equal(headers[1], "ICT Systems");
+    const label = await page.$eval(`.measures-name button[aria-label^="Details for ${id}:"] > span:last-child`,
+      value => value.textContent.trim());
+    assert(label.startsWith(id + " ") && label.length > id.length + 1);
+  }
+  async function assertCurrentReportActions() {
+    const actions = await page.$$eval(".measures-report-links button", buttons =>
+      buttons.map(button => button.getAttribute("aria-label")));
+    assert(actions.some(label => /^Generate \S+ report$/.test(label)), "A current report is available.");
+    assert(actions.some(label => /non-compliance only report$/.test(label)), "A non-compliance-only report is available.");
+    assert(actions.every(label => !/trend report/i.test(label)), "Measure rows offer no trend reports.");
+  }
+  async function assertSpiScrollLayout(shortWorkspace = false) {
+    const layout = await page.$eval(".spi-measures-page", spi => {
+      const workspace = spi.closest(".workspace-content");
+      const table = spi.querySelector(".endpoint-table-scroll");
+      const pagination = spi.querySelector(".endpoint-pagination");
+      const finish = pagination.getBoundingClientRect().bottom;
+      table.scrollTop = table.scrollHeight;
+      const tableScrolls = table.scrollTop > 0;
+      const paginationStaysVisible = finish <= workspace.getBoundingClientRect().bottom + 1 &&
+        Math.abs(pagination.getBoundingClientRect().bottom - finish) <= 1;
+      table.scrollTop = 0;
+      spi.scrollTop = spi.scrollHeight;
+      const spiScrolls = spi.scrollTop > 0;
+      const bottomReachable = pagination.getBoundingClientRect().bottom <= spi.getBoundingClientRect().bottom + 1;
+      spi.scrollTop = 0;
+      return { outerOverflow: workspace.scrollHeight - workspace.clientHeight,
+        tableScrolls, spiScrolls, paginationStaysVisible, bottomReachable };
+    });
+    assert(layout.outerOverflow <= 1, "Expanded SPI details fit without an outer vertical scrollbar.");
+    if (shortWorkspace) {
+      assert(layout.spiScrolls && !layout.tableScrolls && layout.bottomReachable, "A short SPI workspace uses one scroll area with reachable pagination.");
+    } else {
+      assert(layout.tableScrolls && !layout.spiScrolls && layout.paginationStaysVisible, "The SPI table scrolls independently of pagination.");
+    }
+  }
   try {
     await page.setViewport({ width: 1440, height: 1000 });
     await navigate("summary", { system: "sys-2", securityDomain: "PROTECTED" }, historicalDate);
@@ -34,9 +89,25 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
     assert.match(await page.$eval("main h1", heading => heading.textContent), /Key Performance Indicators/);
     await navigate("measures-kpi", { network: "net-1" }, date);
     await page.waitForSelector(".measures-results tbody:has(th)");
+    await assertCombinedIndicator("KPI-1");
+    await assertMeasuresExpanded();
+    await assertCurrentReportActions();
+    const kpiEndpoint = await openAssessment('a.measure-assessment-link[aria-label^="KPI-1 Compliant:"]');
+    try {
+      assert.match(await kpiEndpoint.$eval('[aria-label="Assessment filter"]', node => node.textContent),
+        /KPI-1: Compliant.*associated with matching ICT systems/s);
+      assert.equal(new URL(kpiEndpoint.url()).searchParams.get("network"), "net-1");
+      assert.equal(new URL(kpiEndpoint.url()).searchParams.get("dataDate"), date);
+    } finally {
+      await kpiEndpoint.close();
+    }
     const detail = '.measures-name button[aria-label^="Details for KPI-1:"]';
     await page.focus(detail);
     await page.keyboard.press("Enter");
+    await page.waitForSelector("#measure-detail-KPI-1", { hidden: true });
+    assert.equal(await page.$eval(detail, button => button.getAttribute("aria-expanded")), "false");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#measure-detail-KPI-1");
     assert.match(await page.$eval("#measure-detail-KPI-1", element => element.textContent), /Remediation actions.*Who to contact/s);
     const scope = 'button[aria-label="View ICT systems in scope for KPI-1"]';
     await page.focus(scope);
@@ -60,9 +131,45 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
     const pdf = await PDFDocument.load(await fs.readFile(path.join(directory, downloaded)));
     assert(pdf.getPageCount() > 0);
 
+    await navigate("measures-spi", { network: "net-1" }, historicalDate);
+    await assertCombinedIndicator("SPI-1");
+    await assertMeasuresExpanded();
+    await assertCurrentReportActions();
+    await assertSpiScrollLayout();
+    await page.setViewport({ width: 1200, height: 760 });
+    await assertSpiScrollLayout();
+    await page.setViewport({ width: 1440, height: 1000 });
+    const spiLink = 'a.measure-assessment-link[aria-label^="SPI-2 Non-compliant:"]';
+    const expected = await page.$eval(spiLink, link => Number(link.textContent.replace(/[^0-9]/g, "")));
+    assert(expected > 0);
+    const spiEndpoint = await openAssessment(spiLink);
+    try {
+      assert.match(await spiEndpoint.$eval('[aria-label="Assessment filter"]', node => node.textContent), /SPI-2: Non-compliant/);
+      assert.equal(new URL(spiEndpoint.url()).searchParams.get("dataDate"), historicalDate);
+      assert.equal(await spiEndpoint.$eval(".endpoint-total strong", node => Number(node.textContent.replaceAll(",", ""))), expected);
+    } finally {
+      await spiEndpoint.close();
+    }
+
+    const indicatorRows = () => page.$$eval(".measures-name strong", nodes => nodes.map(node => node.textContent));
+    const indicatorFilter = 'button[aria-label="Filter Indicator"]';
+    await page.click(indicatorFilter);
+    const indicatorOption = '[role="dialog"][aria-label="Filter Indicator"] label:has(span[title^="SPI-2 "]) input';
+    await page.waitForSelector(indicatorOption, { visible: true });
+    await page.click(indicatorOption);
+    assert.deepEqual(await indicatorRows(), ["SPI-2"]);
+    await page.click('button[aria-label="Clear Indicator table filter"]');
+    assert((await indicatorRows()).length > 1);
+
+    await page.setViewport({ width: 390, height: 850 });
+    await hideSidebarWhenOpen();
+    await assertSpiScrollLayout();
+    await page.setViewport({ width: 390, height: 640 });
+    await assertSpiScrollLayout(true);
     await page.setViewport({ width: 390, height: 850 });
     await navigate("measures-spi", { network: "net-1", securityDomain: "NONE" }, date);
     await hideSidebarWhenOpen();
+    await assertMeasuresExpanded();
     const layout = await page.evaluate(() => ({
       title: document.querySelector("main h1")?.textContent,
       results: document.querySelector(".measures-results")?.textContent,
@@ -75,6 +182,9 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
       await fs.mkdir(artifacts, { recursive: true });
       await page.screenshot({ path: path.join(artifacts, "measures-spi-mobile.png") });
     }
+    await navigate("measures-spi", { network: "net-1",
+      measureFilters: JSON.stringify({ search: "", columns: { id: ["SPI-2"] } }) }, historicalDate);
+    assert.deepEqual(await indicatorRows(), ["SPI-2"]);
   } finally {
     await client.detach();
     if (viewport) await page.setViewport(viewport);

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 - Measures drill-throughs
+
+- Combine the ID and measure name in the Indicator column on the KPI and SPI pages.
+- Keep scrolling inside Security Posture Indicators so expanded rows fit the workspace.
+- Remove the Trend report action from KPI and SPI tables.
+- Expand all KPI and SPI table rows by default.
+- Open filtered End Point Explorer views in a new window or tab from KPI and SPI assessment counts and SPI CI type breakdowns.
+
 ## 2026-12-05 - Measures navigation
 
 - Retire Measures Summary. Existing summary links open the KPI explorer with the selected scope and snapshot.

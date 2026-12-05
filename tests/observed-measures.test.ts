@@ -5,6 +5,7 @@ import { GET } from "@/app/api/tasking-report/route";
 import { renderTaskingPdfDocument, type TaskingPdfDocumentJob } from "@/lib/documents/tasking-pdf";
 import { resolveKpiScope } from "@/lib/kpi-scope";
 import { evaluateObservedKpis } from "@/lib/measures";
+import { initialMeasureFilters, resolveMeasureIndicatorFilters } from "@/lib/measures-explorer";
 import { bundledObservedMeasuresConfiguration, bundledObservedMeasuresPayload, normalizeObservedMeasuresConfiguration } from "@/lib/observed-measures-configuration";
 import { getObservedMeasuresData } from "@/lib/observed-measures-data";
 import type { Asset, Dataset, ICTSystem, ManagedNetwork } from "@/lib/types";
@@ -44,6 +45,20 @@ const dataset: Dataset = {
 };
 
 describe("Observed Measures", () => {
+  it("preserves legacy ID and name selections in the combined Indicator filter", () => {
+    const rows = [{ id: "SPI-1", name: "Patch coverage" }, { id: "SPI-2", name: "Patch coverage" },
+      { id: "SPI-3", name: "Operating system support" }];
+    const selection = initialMeasureFilters({ measureFilters: JSON.stringify({
+      search: "", columns: { id: ["SPI-2", "SPI-3"], name: ["Patch coverage"] }, ranges: { compliant: { min: 1 } }
+    }) });
+    expect(resolveMeasureIndicatorFilters(selection, rows)).toEqual({
+      search: "", columns: { indicator: ["SPI-2 Patch coverage"] }, ranges: { compliant: { min: 1 } }
+    });
+    expect(resolveMeasureIndicatorFilters(initialMeasureFilters({}, 3), rows).columns.indicator)
+      .toEqual(["SPI-3 Operating system support"]);
+    expect(resolveMeasureIndicatorFilters(initialMeasureFilters({}, 99), rows).columns.indicator)
+      .toEqual(["No matching indicator"]);
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     loadDatasetForDate.mockResolvedValue(dataset);

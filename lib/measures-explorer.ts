@@ -15,7 +15,6 @@ export interface MeasureRecord {
   unknown: number;
   total: number;
   reportHref: string | null;
-  trendHref: string | null;
   assetTypeBreakdown: SpiReportAssetTypeBreakdown[];
   highPriorityCount?: number;
   ictSystems?: MeasureScopeItem[];
@@ -25,7 +24,7 @@ export interface MeasureRecord {
 }
 export interface MeasureScopeItem { id: string; name: string; atoNumber?: string; diisId?: string }
 export const MEASURE_COLUMNS = [
-  { key: "id", label: "Indicator ID" }, { key: "name", label: "Measure" },
+  { key: "indicator", label: "Indicator" },
   { key: "ictSystems", label: "ICT Systems" }, { key: "networks", label: "Networks" },
   { key: "result", label: "Observed result" }, { key: "score", label: "Compliance" },
   { key: "total", label: "Assessed" }, { key: "compliant", label: "Compliant" },
@@ -33,10 +32,15 @@ export const MEASURE_COLUMNS = [
   { key: "reports", label: "Reports" }
 ] as const;
 export type MeasureColumn = typeof MEASURE_COLUMNS[number]["key"];
+type MeasureFilterColumn = MeasureColumn | "id" | "name";
 export interface MeasureFilters {
   search: string;
-  columns: Partial<Record<MeasureColumn, string[]>>;
+  columns: Partial<Record<MeasureFilterColumn, string[]>>;
   ranges?: Partial<Record<"compliant" | "nonCompliant" | "unknown", ExplorerNumberRange>>;
+}
+
+export function measureIndicator({ id, name }: Pick<MeasureRecord, "id" | "name">): string {
+  return `${id} ${name}`;
 }
 
 export function measureResults(row: MeasureRecord): string[] {
@@ -48,13 +52,11 @@ export function measureResults(row: MeasureRecord): string[] {
   return values.length ? values : ["Review"];
 }
 export function measureValues(row: MeasureRecord, column: MeasureColumn): string[] {
+  if (column === "indicator") return [measureIndicator(row)];
   if (column === "ictSystems" || column === "networks") return [String(row[column]?.length ?? 0)];
   if (column === "result") return measureResults(row);
   if (column === "score") return [row.total ? `${row.scorePercent}%` : "N/A"];
-  if (column === "reports") {
-    const available = [row.reportHref ? "Current report" : "", row.reportHref ? "Non-Compliance Only" : "", row.trendHref ? "Trend report" : ""].filter(Boolean);
-    return available.length ? available : ["Unavailable"];
-  }
+  if (column === "reports") return row.reportHref ? ["Current report", "Non-Compliance Only"] : ["Unavailable"];
   return [String(row[column])];
 }
 export function parseMeasureFilters(value: unknown): MeasureFilters {
@@ -64,9 +66,9 @@ export function parseMeasureFilters(value: unknown): MeasureFilters {
   if (!input.columns || typeof input.columns !== "object" || Array.isArray(input.columns)) throw new Error("Invalid measure columns.");
   const columns: MeasureFilters["columns"] = {};
   for (const [key, values] of Object.entries(input.columns)) {
-    if (!MEASURE_COLUMNS.some((column) => column.key === key) || !Array.isArray(values) || values.length > 1000 ||
+    if ((key !== "id" && key !== "name" && !MEASURE_COLUMNS.some(column => column.key === key)) || !Array.isArray(values) || values.length > 1000 ||
       !values.every((item) => typeof item === "string" && item.length <= 4096)) throw new Error("Invalid measure selection.");
-    columns[key as MeasureColumn] = [...new Set(values as string[])];
+    columns[key as MeasureFilterColumn] = [...new Set(values as string[])];
   }
   const ranges: NonNullable<MeasureFilters["ranges"]> = {};
   if (input.ranges !== undefined) {
@@ -92,6 +94,16 @@ export function initialMeasureFilters(params: WorkspaceSearchParams, selectedSpi
     try { return parseMeasureFilters(JSON.parse(raw)); } catch { /* Fall back to legacy links. */ }
   }
   return { search: (first(params.measureSearch) ?? "").slice(0, 500), columns: selectedSpiId ? { id: [`SPI-${selectedSpiId}`] } : {} };
+}
+
+/** Translate legacy ID and name selections to the combined table facet. */
+export function resolveMeasureIndicatorFilters(filters: MeasureFilters, rows: readonly Pick<MeasureRecord, "id" | "name">[]): MeasureFilters {
+  const { id, name, indicator, ...columns } = filters.columns;
+  if (!id?.length && !name?.length) return filters;
+  const matching = rows.filter(row => (!id?.length || id.includes(row.id)) &&
+    (!name?.length || name.includes(row.name)) &&
+    (!indicator?.length || indicator.includes(measureIndicator(row)))).map(measureIndicator);
+  return { ...filters, columns: { ...columns, indicator: matching.length ? matching : ["No matching indicator"] } };
 }
 export function measuresScopeParams(filters: Filters, snapshotDate: string): URLSearchParams {
   const params = new URLSearchParams({ dataDate: snapshotDate });

@@ -9,9 +9,13 @@ KPI-1 checks for a recorded ICT system ATO number. KPI-2 checks the ICT system's
 
 SPI definitions specify applicable CI types, configurable rules, parameters and result messages. Assessment results are compliant, non-compliant or unknown. A missing observation produces the configured evidence outcome. For example, OS currency remains unknown when a snapshot has no N-minus evidence for an applicable CI. CI type, scope and configured rule outcomes distinguish unavailable assessments from non-compliance.
 
-The explorer tables support search, column filters and numeric sorting. Expanding a measure shows its definition, success measure, remediation actions, contacts and available CI breakdown. ICT system and network counts open keyboard-accessible tables of the relevant scope.
+The explorer tables show the ID and measure name together in the Indicator column. The tables support search, column filters and numeric sorting. Every measure starts expanded to show its definition, success measure, remediation actions, contacts and available CI breakdown. Select the indicator to collapse or reopen its details. ICT system and network counts open keyboard-accessible tables of the relevant scope.
 
-Current reports, non-compliance-only reports and report trends use the same source data and definitions. Trend reports include available snapshots through the selected date. The report endpoint returns an uncached JSON document job and the browser generates the PDF. Opening a saved report endpoint navigates to the document-generation page with its scope and date. See the [document generation contract](../docs/client-document-generation.md).
+The SPI table scrolls within the workspace with its search and pagination visible. In short viewports the SPI page uses a single scroll area for the controls and table together.
+
+Select a Compliant, Non-compliant or Unknown count to open End Point Explorer in a new browser window or tab. The link keeps the selected scope and snapshot and filters to that indicator and outcome. SPI breakdown links also filter by CI type group. KPI counts represent ICT system checks. Their links show in-scope endpoints associated with the matching systems, so the endpoint total can differ from the system count. Export uses the same endpoint selection.
+
+The KPI and SPI tables offer current and non-compliance-only reports using the selected scope and snapshot. The report endpoint returns an uncached JSON document job and the browser generates the PDF. Saved report links, including older trend report links, open the document-generation page with their scope and date. See the [document generation contract](../docs/client-document-generation.md).
 
 ## Configuration and snapshot evidence
 

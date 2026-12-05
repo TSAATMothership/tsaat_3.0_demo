@@ -13,6 +13,8 @@ import { loadJsonSnapshotObservedMeasureEvidence } from "@/lib/json-store/observ
 import { loadObservedMeasuresConfiguration as loadJsonConfiguration } from "@/lib/json-store/observed-measures-configuration";
 import { resolveKpiScope } from "@/lib/kpi-scope";
 import { buildKpiRows, buildSpiRows, evaluateObservedKpis } from "@/lib/measures";
+import { measureEndpointIds } from "@/lib/measure-endpoint-selection";
+import type { MeasureEndpointAssessment } from "@/lib/endpoint-explorer";
 import { evaluateObservedMeasureEvidence } from "@/lib/observed-measures-evidence";
 import { applyAssetFilters, parseFilters } from "@/lib/selectors";
 import { parseSnapshotObservedEvidence } from "@/lib/snapshot-observed-evidence.mjs";
@@ -221,6 +223,21 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
       const rightKpis = evaluateObservedKpis(jsonDataset, b, resolveKpiScope(jsonDataset, filters), jsonConfiguration.kpiDefinitions);
       expect(parityValue(buildKpiRows(sqlConfiguration.kpiDefinitions, leftKpis)), name)
         .toEqual(parityValue(buildKpiRows(jsonConfiguration.kpiDefinitions, rightKpis)));
+      const [sqlEndpoints, jsonEndpoints] = await Promise.all([
+        sql.loadEndpointExplorerData({ ...scope, dataDate: date }),
+        json.loadEndpointExplorerData({ ...scope, dataDate: date })
+      ]);
+      const selections: MeasureEndpointAssessment[] = (["compliant", "nonCompliant", "unknown"] as const).flatMap(status => [
+        ...sqlConfiguration.kpiDefinitions.map(item => ({ assessment: "kpi" as const, indicatorId: item.id, status })),
+        ...sqlConfiguration.spiDefinitions.map(item => ({ assessment: "spi" as const, indicatorId: `SPI-${item.spiId}`, status })),
+        { assessment: "spi" as const, indicatorId: "SPI-2", status, assetGroup: "server" }
+      ]);
+      for (const selection of selections) {
+        const sqlMatches = measureEndpointIds(selection, sqlDataset, filters, a.evaluations, sqlConfiguration);
+        const jsonMatches = measureEndpointIds(selection, jsonDataset, filters, b.evaluations, jsonConfiguration);
+        expect(sqlEndpoints.rows.map(row => row.assetId).filter(id => sqlMatches.has(id)).sort(), name + " " + JSON.stringify(selection))
+          .toEqual(jsonEndpoints.rows.map(row => row.assetId).filter(id => jsonMatches.has(id)).sort());
+      }
       const leftAssets = filterDiscoveryAssets(applyAssetFilters(left.assets, left.ictSystems, filters));
       const rightAssets = filterDiscoveryAssets(applyAssetFilters(right.assets, right.ictSystems, filters));
       const leftCoverage = buildScopedDiscoveryToolCoverage(leftAssets, sqlTools, left.discoveryCoverageEvaluations);

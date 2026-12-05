@@ -1,6 +1,6 @@
 import { KpiCalculationKey, KpiDefinition } from "@/lib/kpi-definitions";
 import { SpiDefinition } from "@/lib/spi-definitions";
-import { AnalyticsResult, Dataset, SpiId, StoredKpiEvaluation } from "@/lib/types";
+import { AnalyticsResult, Dataset, ICTSystem, SpiId, StoredKpiEvaluation } from "@/lib/types";
 import type { KpiScope } from "@/lib/kpi-scope";
 
 export interface KpiRow {
@@ -45,6 +45,12 @@ function toPercent(numerator: number, denominator: number): number {
   return Number(((numerator / denominator) * 100).toFixed(1));
 }
 
+export function kpiSystemIsCompliant(system: ICTSystem, calculationKey: KpiCalculationKey): boolean {
+  if (calculationKey === "active-ato-coverage") return Boolean(system.atoNumber?.trim());
+  if (calculationKey === "diis-registration-coverage") return Boolean(system.diisDefined);
+  throw new Error("Unsupported KPI calculation: " + calculationKey);
+}
+
 export function evaluateObservedKpis(
   dataset: Dataset,
   analytics: Pick<AnalyticsResult, "evaluations" | "findings">,
@@ -55,11 +61,7 @@ export function evaluateObservedKpis(
   const systemByAssetId = new Map(dataset.assets.filter(asset => scopedAssetIds.has(asset.id))
     .map(asset => [asset.id, asset.systemContext?.systemId]));
   return definitions.map(definition => {
-    const nonCompliant = new Set(systems.filter(system => {
-      if (definition.calculationKey === "active-ato-coverage") return !system.atoNumber?.trim();
-      if (definition.calculationKey === "diis-registration-coverage") return !system.diisDefined;
-      throw new Error("Unsupported KPI calculation: " + definition.calculationKey);
-    }).map(system => system.id));
+    const nonCompliant = new Set(systems.filter(system => !kpiSystemIsCompliant(system, definition.calculationKey)).map(system => system.id));
     const applicableCount = systems.length;
     const compliantCount = applicableCount - nonCompliant.size;
     const scorePercent = toPercent(compliantCount, applicableCount);

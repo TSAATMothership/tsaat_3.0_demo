@@ -40,7 +40,12 @@ function readEndpointAssessment(searchParams: WorkspaceSearchParams) {
     return parseEndpointAssessmentFilter({
       assessment: firstSearchParam(searchParams.assessment),
       status: firstSearchParam(searchParams.assessmentStatus),
-      profile: firstSearchParam(searchParams.profile)
+      profile: firstSearchParam(searchParams.profile),
+      indicatorId: firstSearchParam(searchParams.indicatorId),
+      assetGroup: firstSearchParam(searchParams.assetGroup),
+      criticality: firstSearchParam(searchParams.criticality),
+      mission: firstSearchParam(searchParams.mission),
+      service: firstSearchParam(searchParams.service)
     });
   } catch {
     return undefined;
