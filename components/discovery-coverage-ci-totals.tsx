@@ -8,7 +8,7 @@ export function DiscoveryCoverageCiTotals({ totals }: { totals: DiscoveryCoverag
   const inScope = totals.reduce((sum, item) => sum + item.inScope, 0);
   return <section className="coverage-ci-totals" aria-labelledby="coverage-ci-totals-title">
     <div className="coverage-ci-totals-heading">
-      <h2 id="coverage-ci-totals-title">CIs used in calculations by type</h2>
+      <h3 id="coverage-ci-totals-title">Required coverage by CI type</h3>
       <p><strong>{number(used)}</strong> used / {number(inScope)} in scope</p>
     </div>
     <dl className="coverage-ci-type-grid">
@@ -17,6 +17,5 @@ export function DiscoveryCoverageCiTotals({ totals }: { totals: DiscoveryCoverag
         <dd><strong>{number(item.usedInCalculations)}</strong><span>of {number(item.inScope)} in scope</span></dd>
       </div>)}
     </dl>
-    <p className="coverage-ci-totals-note">The total counts each CI with a required tool mapping once. Each tool uses its own CI-type mappings.</p>
   </section>;
 }

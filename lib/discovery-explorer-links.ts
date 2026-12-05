@@ -31,10 +31,8 @@ export function discoveryExplorerHref<V extends keyof ExplorerFilters>(
   return `/discovery-coverage?${query}`;
 }
 
-export function discoveryToolGapsHref(scope: WorkspaceSearchParams & { dataDate: string }, tool: string): string {
-  const href = discoveryExplorerHref("compliance", scope, scope.dataDate, {
-    search: "", columns: { compliant: [discoveryComplianceLabels.nonCompliant], missingTools: [tool] }
-  });
+export function discoveryComplianceHref(scope: WorkspaceSearchParams & { dataDate: string }, filters?: ExplorerTableFilters): string {
+  const href = discoveryExplorerHref("compliance", scope, scope.dataDate, filters);
   const [path, search] = href.split("?");
   const query = new URLSearchParams(search);
   for (const key of discoveryScopeExtras) {
@@ -42,6 +40,12 @@ export function discoveryToolGapsHref(scope: WorkspaceSearchParams & { dataDate:
     if (value) query.set(key, value);
   }
   return `${path}?${query}`;
+}
+
+export function discoveryToolGapsHref(scope: WorkspaceSearchParams & { dataDate: string }, tool: string): string {
+  return discoveryComplianceHref(scope, {
+    search: "", columns: { compliant: [discoveryComplianceLabels.nonCompliant], missingTools: [tool] }
+  });
 }
 
 /** Treat a malformed or out-of-date deep link as the unfiltered explorer. */

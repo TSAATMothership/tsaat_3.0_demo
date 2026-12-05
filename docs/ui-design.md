@@ -16,6 +16,8 @@ Generate PDF remains beside the snapshot with busy/progress/cancel/retry and foc
 
 ## Tables, CMDB and Topology
 
+Discovery Tool Coverage uses the Risk Profile snapshot header, Quick Drill Throughs, coverage doughnut and tool radar. The summary distinguishes CI totals from required tool checks. The full-width tool table sits below the overview and filters the radar.
+
 The inventory, risk, measures and findings views use FindingsDataTable for shared table behavior. Keep native column filters, searchable facets, summary-chart filtering, pagination, export and horizontal scrolling inside the table. Labels and values complement chart colors. Unknown/inapplicable evidence remains explicit.
 
 CMDB uses native modal behavior, loading/error/Retry/empty states and Escape/focus return. Endpoints, networks, ICT systems, business services and mission services keep applicable inventory fields and Topology links. Affected CI rows in Findings can open CMDB details.

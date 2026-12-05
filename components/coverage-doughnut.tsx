@@ -13,6 +13,7 @@ type CoverageCounts = Record<CoverageStatus, number> & {
 };
 
 const number = (value: number) => value.toLocaleString("en-AU");
+const defaultLabels = { compliant: "Compliant", nonCompliant: "Non-compliant", unknown: "Unknown" };
 
 function doughnutSlice(start: number, end: number) {
   const point = (fraction: number, radius: number) => {
@@ -24,11 +25,14 @@ function doughnutSlice(start: number, end: number) {
     L ${point(end, 39)} A 39 39 0 0 0 ${point(middle, 39)} A 39 39 0 0 0 ${point(start, 39)} Z`;
 }
 
-export function CoverageDoughnut({ label, counts, note, assessmentHrefs, inapplicableHref, titleId, className, action, children }: {
+export function CoverageDoughnut({ label, counts, note, assessmentHrefs, inapplicableHref, titleId, className, action, children,
+  labels = defaultLabels, emptyLabel = "No assessments" }: {
   label: string;
   counts: CoverageCounts;
   note: string;
-  assessmentHrefs: Record<CoverageStatus, string>;
+  assessmentHrefs?: Record<CoverageStatus, string>;
+  labels?: { compliant: string; nonCompliant: string; unknown?: string };
+  emptyLabel?: string;
   inapplicableHref?: string;
   titleId?: string;
   className?: string;
@@ -37,9 +41,10 @@ export function CoverageDoughnut({ label, counts, note, assessmentHrefs, inappli
 }) {
   const { canNavigate } = usePersonaAccess();
   const breakdown = [
-    { key: "compliant", label: "Compliant", count: counts.compliant, start: 0 },
-    { key: "nonCompliant", label: "Non-compliant", count: counts.nonCompliant, start: counts.compliant },
-    { key: "unknown", label: "Unknown", count: counts.unknown, start: counts.compliant + counts.nonCompliant }
+    { key: "compliant", label: labels.compliant, count: counts.compliant, start: 0 },
+    { key: "nonCompliant", label: labels.nonCompliant, count: counts.nonCompliant, start: counts.compliant },
+    { key: "unknown", label: labels.unknown ?? (counts.unknown ? defaultLabels.unknown : undefined),
+      count: counts.unknown, start: counts.compliant + counts.nonCompliant }
   ] as const;
 
   return <section className={className ? `network-risk-coverage ${className}` : "network-risk-coverage"}
@@ -47,7 +52,7 @@ export function CoverageDoughnut({ label, counts, note, assessmentHrefs, inappli
     <header>
       <div>
         <h3 id={titleId}>{label}</h3>
-        <p>{counts.total ? `${number(counts.total)} ${note}` : "No assessments"}</p>
+        <p>{counts.total ? `${number(counts.total)} ${note}` : emptyLabel}</p>
       </div>
       {action}
     </header>
@@ -55,18 +60,19 @@ export function CoverageDoughnut({ label, counts, note, assessmentHrefs, inappli
       <div className="network-risk-doughnut">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           {breakdown.filter(item => item.count > 0).map(item => {
-            const target = assessmentHrefs[item.key];
+            const target = assessmentHrefs?.[item.key];
             const path = <path className={item.key} d={doughnutSlice(item.start / counts.total, (item.start + item.count) / counts.total)} />;
-            return canNavigate(target) ? <a key={item.key} href={target} tabIndex={-1}>{path}</a>
+            return target && canNavigate(target) ? <a key={item.key} href={target} tabIndex={-1}>{path}</a>
               : <g key={item.key}>{path}</g>;
           })}
         </svg>
         <span>{counts.percent === null ? "N/A" : `${counts.percent}%`}</span>
       </div>
       <ul aria-label={label + " assessment breakdown"}>
-        {breakdown.map(item => {
+        {breakdown.filter(item => item.label).map(item => {
           const content = <><span><i className={item.key} aria-hidden="true" />{item.label}</span><strong>{number(item.count)}</strong></>;
-          return <li key={item.key}>{item.count ? <Link href={assessmentHrefs[item.key]} prefetch={false}
+          const target = assessmentHrefs?.[item.key];
+          return <li key={item.key}>{item.count && target ? <Link href={target} prefetch={false}
             aria-label={`View ${label}: ${item.label}, ${number(item.count)} assessments`}>{content}</Link>
             : <span className="network-risk-coverage-count">{content}</span>}</li>;
         })}

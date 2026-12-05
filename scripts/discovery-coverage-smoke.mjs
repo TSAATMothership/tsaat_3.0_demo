@@ -39,9 +39,40 @@ export async function checkDiscoveryCoverage(page, { base, date, historicalDate,
     await page.waitForSelector(`${coverage} h1`);
     assert.equal(await page.$eval(`${coverage} h1`, node => node.textContent), 'Discovery Tool Coverage');
     assert.equal(await page.$eval('a[aria-current="page"]', node =>
-      node.closest('.workspace-nav-group').querySelector('.workspace-group-toggle').textContent.trim()), 'Observed Measures');
+      node.closest('.workspace-nav-group').querySelector('.workspace-group-toggle').textContent.trim()), 'Discovery');
+    const drillThroughs = await page.$$eval(`${coverage} .coverage-drill-throughs a[href]`, links => links.map(link => ({
+      href: link.href,
+      count: Number(link.querySelector('strong').textContent.replaceAll(',', ''))
+    })));
+    assert.deepEqual(drillThroughs.map(({ href }) => {
+      const { pathname, searchParams } = new URL(href);
+      assert.equal(pathname, '/discovery-coverage');
+      assert.equal(searchParams.get('discoveryView'), 'compliance');
+      assert.equal(searchParams.get('network'), 'net-1');
+      assert.equal(searchParams.get('securityDomain'), 'PROTECTED');
+      assert.equal(searchParams.get('dataDate'), date);
+      return JSON.parse(searchParams.get('discoveryFilters')).columns.compliant;
+    }), [['Compliant', 'Not applicable'], ['Coverage gaps', 'Unknown'], ['Not applicable']]);
+    const checks = await page.$eval(`${coverage} .coverage-summary`, node => ({
+      percentage: node.querySelector('.network-risk-doughnut > span').textContent,
+      counts: Array.from(node.querySelectorAll('.network-risk-coverage-detail li strong'),
+        value => Number(value.textContent.replaceAll(',', ''))),
+      required: node.querySelector('.network-risk-coverage header p').textContent
+    }));
+    const [detected, missing] = checks.counts;
+    assert.equal(checks.required, `${(detected + missing).toLocaleString('en-AU')} required tool checks`);
+    assert.equal(checks.percentage, `${Number((detected / (detected + missing) * 100).toFixed(1))}%`);
     const radar = await page.$eval(`${coverage} canvas`, node => ({ width: node.width, label: node.getAttribute('aria-label') }));
     assert(radar.width > 0 && radar.label.includes('100%'));
+    const toolSearch = `${coverage} .coverage-tool-results input[type="search"]`;
+    await page.type(toolSearch, 'Tenable');
+    await page.waitForFunction(() => document.querySelectorAll('.coverage-explorer-radar .coverage-radar-tool').length === 1);
+    assert.match(await page.$eval(`${coverage} canvas`, node => node.getAttribute('aria-label')), /Tenable/);
+    await page.keyboard.down('Control');
+    await page.keyboard.press('A');
+    await page.keyboard.up('Control');
+    await page.keyboard.press('Backspace');
+    await page.waitForFunction(label => document.querySelector('.coverage-explorer canvas')?.getAttribute('aria-label') === label, {}, radar.label);
 
     const coverageCsv = await download(page, directory, `${coverage} .endpoint-export`, `-${date}.csv`);
     assert(fs.readFileSync(coverageCsv, 'utf8').includes('Discovery tool'));
@@ -64,6 +95,14 @@ export async function checkDiscoveryCoverage(page, { base, date, historicalDate,
     await page.keyboard.press('Escape');
     await page.waitForSelector(assetPanel, { hidden: true });
     await page.waitForFunction(selector => document.activeElement === document.querySelector(selector), {}, gapTrigger);
+
+    const gapsTile = `${coverage} .coverage-drill-throughs a:nth-child(2)`;
+    await page.focus(gapsTile);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector(`${compliance} .discovery-compliance-results`);
+    assert.equal(page.url(), drillThroughs[1].href);
+    assert.equal(await page.$eval(`${compliance} .discovery-compliance-results .endpoint-toolbar h2 span`,
+      node => Number(node.textContent.replaceAll(',', ''))), drillThroughs[1].count);
 
     await navigate('compliance', `system=sys-1&dataDate=${historicalDate}`);
     await page.waitForSelector(`${compliance} h1`);
@@ -102,6 +141,10 @@ export async function checkDiscoveryCoverage(page, { base, date, historicalDate,
       await page.waitForFunction(() => document.querySelector('.workspace-sidebar').getBoundingClientRect().width <= 45);
       assert(await page.$eval(selector, node => node.scrollWidth <= node.clientWidth + 1), `${view} fits the narrow workspace`);
       assert(await page.$eval(`${selector} .endpoint-empty`, node => node.textContent.includes('No matching records')));
+      if (view === 'tools') {
+        assert.equal(await page.$eval(`${coverage} .network-risk-doughnut > span`, node => node.textContent), 'N/A');
+        assert.equal(await page.$(`${coverage} canvas`), null);
+      }
       if (artifacts) await page.screenshot({ path: path.join(artifacts, `discovery-${view}-mobile.png`) });
       await page.setViewport(desktop);
     }

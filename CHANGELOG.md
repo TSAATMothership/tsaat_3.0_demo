@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 - Discovery Tool Coverage layout
+
+- Align Discovery Tool Coverage with the Risk Profiles using Quick Drill Throughs, a coverage doughnut, the tool radar and a full-width details table.
+
 ## 2026-12-05 - Measures drill-throughs
 
 - Combine the ID and measure name in the Indicator column on the KPI and SPI pages.

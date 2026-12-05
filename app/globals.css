@@ -786,37 +786,24 @@ html:has(.service-impact-graph-popup.is-fullscreen[open]) { scrollbar-gutter: au
 @media (max-width: 480px) { .endpoint-charts { grid-template-columns: 1fr; }.endpoint-total { display: none; } }
 @media (prefers-reduced-motion: reduce) { .endpoint-chart-track > span { transition: none; } }
 
-.coverage-explorer { gap: 1rem; min-height: 54rem; color: #d9e8f2; }
-.coverage-snapshot .panel { border: 1px solid #294454; border-radius: .65rem; background: linear-gradient(140deg, #102536, #0b1b29); box-shadow: none; padding: .9rem 1rem; }
-.coverage-snapshot button.panel { cursor: pointer; transition: border-color 150ms ease, background 150ms ease; }
-.coverage-snapshot button.panel:hover { border-color: #528fa3; }
-.coverage-snapshot button.panel[aria-pressed="true"] { border-color: #67d9e9; background: #123344; box-shadow: inset 0 0 0 1px #67d9e9; }
-.coverage-snapshot button.panel:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
-.coverage-snapshot .panel:nth-child(2) > p:last-child { color: #8ee1c1; }
-.coverage-snapshot .panel:nth-child(3) > p:last-child { color: #f7bd8a; }
-.coverage-ci-totals { flex: none; border: 1px solid #294454; border-radius: .65rem; background: #0b1b29; padding: .8rem 1rem; }
-.coverage-ci-totals-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .35rem 1rem; }
-.coverage-ci-totals-heading h2 { font-size: .8rem; font-weight: 600; color: #cde5f2; }
+.coverage-ci-totals-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem .5rem; }
+.coverage-ci-totals-heading h3 { font-size: .8rem; font-weight: 600; color: #cde5f2; }
 .coverage-ci-totals-heading p { color: #8faaba; font-size: .7rem; }
 .coverage-ci-totals-heading strong { color: #b1edf5; }
-.coverage-ci-type-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .65rem; margin-top: .7rem; }
-.coverage-ci-type-grid dt { color: #9eb8c9; font-size: .65rem; }
+.coverage-ci-type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr)); gap: .45rem; margin-top: .55rem; }
+.coverage-ci-type-grid > div { min-width: 0; padding: .45rem .55rem; border: 1px solid #294251; border-radius: .45rem; background: #102532; }
+.coverage-ci-type-grid dt { color: #a9c1d1; font-size: .68rem; }
 .coverage-ci-type-grid dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .45rem; font-variant-numeric: tabular-nums; }
 .coverage-ci-type-grid strong { font-size: 1.2rem; color: #b1edf5; font-weight: 600; }
 .coverage-ci-type-grid span { color: #8faaba; font-size: .6rem; }
-.coverage-ci-totals-note { margin-top: .6rem; color: #8faaba; font-size: .65rem; }
 .coverage-ci-breakdown { margin-top: .3rem; font-size: .65rem; color: #9eb8c9; }
 .coverage-ci-breakdown summary { cursor: pointer; color: #b1e7f3; white-space: nowrap; }
 .coverage-ci-breakdown dl { margin-top: .4rem; min-width: 9rem; }
 .coverage-ci-breakdown dl > div { display: flex; justify-content: space-between; gap: .75rem; padding: .15rem 0; }
 .coverage-ci-breakdown dd { color: #cde5f2; }
-@media (max-width: 1100px) { .coverage-ci-type-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .coverage-ci-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.coverage-tool-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: 1rem; flex: 1; min-height: 0; min-width: 0; }
-.coverage-tool-results { min-height: 20rem; min-width: 0; }
+.coverage-tool-results { min-width: 0; }
 .coverage-tool-results .endpoint-pagination { flex-wrap: wrap; }
 .coverage-tool-results .endpoint-pagination > div { flex-wrap: wrap; }
-.coverage-tool-results .endpoint-toolbar { flex-wrap: wrap; }
 .coverage-table-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; padding: 0 1rem .8rem; color: #8faaba; font-size: .7rem; }
 .coverage-table-options > div { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .coverage-table-options select, .coverage-table-options button { border: 1px solid #355468; border-radius: .3rem; background: #132c3e; padding: .35rem .5rem; color: #c9e0ed; }
@@ -838,8 +825,6 @@ html:has(.service-impact-graph-popup.is-fullscreen[open]) { scrollbar-gutter: au
 .coverage-percent progress::-webkit-progress-bar { background: #284050; }
 .coverage-percent progress::-webkit-progress-value { background: #5ccde0; }
 .coverage-percent progress::-moz-progress-bar { background: #5ccde0; }
-.coverage-explorer-radar { min-width: 0; min-height: 0; overflow: auto; border: 1px solid #294454; border-radius: .65rem; background: #091a28; padding: .75rem; }
-.coverage-explorer-radar > .panel-alt { border: 0; background: transparent; box-shadow: none; padding: 0; }
 .coverage-radar { display: grid; gap: .85rem; }
 .coverage-radar-area { --coverage-radar-height: clamp(18rem, 28vw, 32rem); }
 .coverage-radar-stage { position: relative; container-type: inline-size; }
@@ -877,7 +862,6 @@ html:has(.service-impact-graph-popup.is-fullscreen[open]) { scrollbar-gutter: au
 .coverage-radar-tool strong.is-full { color: #86efac; }
 .coverage-radar-tool[href] .coverage-radar-tool-name { text-decoration: underline; text-decoration-color: #7fa6ba; text-underline-offset: .13em; }
 .coverage-radar-tool[href]:hover { background: #254454; }
-.coverage-explorer-radar > p { text-align: center; color: #8faaba; font-size: .65rem; }
 .coverage-explorer-drawer aside { background: #091a28; border: 1px solid #355468; border-radius: .65rem; }
 .coverage-explorer-drawer .panel-alt { background: #102536; border: 1px solid #294454; border-radius: .5rem; }
 .coverage-assets-results .endpoint-table { min-width: 72rem; }
@@ -889,12 +873,7 @@ html:has(.service-impact-graph-popup.is-fullscreen[open]) { scrollbar-gutter: au
 .coverage-explorer-drawer .endpoint-table-scroll { max-height: none; }
 .coverage-explorer-drawer .endpoint-pagination { padding-left: 0; padding-right: 0; }
 .coverage-explorer :focus-visible, .coverage-explorer-drawer :focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
-@media (max-width: 1250px) {
-  .coverage-explorer { height: auto; overflow: visible; }
-  .coverage-tool-results { flex: 1; }
-}
 @media (max-width: 900px) {
-  .coverage-tool-layout { grid-template-columns: minmax(0, 1fr); }
   .coverage-radar-area { --coverage-radar-height: 22rem; }
 }
 
@@ -1564,6 +1543,24 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
 .network-risk-overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 .network-risk-overview-grid .discovery-overview-panel > header { flex-wrap: wrap; }
 .network-risk-overview-column { display: flex; flex-direction: column; gap: .65rem; min-width: 0; }
+.coverage-drill-throughs .discovery-overview-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.coverage-tool-overview { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: .65rem; }
+.coverage-tool-overview .discovery-overview-panel > header { flex-wrap: wrap; }
+.coverage-summary { gap: .6rem; }
+.coverage-summary > header { margin: 0; }
+.coverage-explorer-radar { container-type: inline-size; }
+.coverage-explorer-radar > figure { margin-block: auto; }
+.coverage-explorer-radar .coverage-radar-area { --coverage-radar-height: clamp(15rem, 26vw, 20rem); }
+.coverage-tool-results.findings-data-table { height: auto; min-height: 0; }
+.coverage-tool-results .endpoint-table-scroll { position: relative; max-height: 32rem; }
+@container (max-width: 47rem) {
+  .coverage-tool-overview { grid-template-columns: minmax(0, 1fr); }
+  .coverage-drill-throughs .discovery-overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coverage-drill-throughs .discovery-overview-metric:last-child { grid-column: 1 / -1; }
+}
+@container (max-width: 20rem) {
+  .coverage-drill-throughs .discovery-overview-metrics { grid-template-columns: minmax(0, 1fr); }
+}
 .network-risk-tool-coverage .coverage-radar-area { --coverage-radar-height: clamp(15rem, 32vw, 22rem); }
 @container (max-width: 560px) { .network-risk-tool-coverage .coverage-radar-area { --coverage-radar-height: 16.5rem; } }
 @container (width > 850px) {

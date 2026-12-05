@@ -1,6 +1,6 @@
 # Discovery
 
-Discovery contains End Point Explorer, Installed Software Explorer, Security Vulnerability Explorer, Discovery Compliance Explorer, Shadow IT Explorer and Topology Explorer. Discovering inventory requires a network or ICT system selection. The views use the selected network or system, security domains and resolved snapshot through the shared SQL/JSON data facade.
+Discovery contains End Point Explorer, Installed Software Explorer, Security Vulnerability Explorer, Discovery Compliance Explorer, Shadow IT Explorer, Topology Explorer and Discovery Tool Coverage. Discovering inventory requires a network or ICT system selection. The views use the selected network or system, security domains and resolved snapshot through the shared SQL/JSON data facade.
 
 ## Discovery Compliance Explorer
 
@@ -14,7 +14,9 @@ Discovery Coverage doughnut slices and legend links open Discovery Compliance Ex
 
 Discovery Tool Coverage is the last item in Discovery at `/discovery-coverage?discoveryView=tools`. The `tools-2` and `tool-coverage` view aliases redirect here with scope and date intact. Bare `/discovery-coverage` continues to open End Point Explorer.
 
-The view shows in-scope and compliant CIs, coverage gaps, applicable counts by CI type and per-tool coverage. It uses the saved tool applicability mapping and recorded detections. A CI with no required checks counts as compliant and contributes no checks to the coverage denominator. An empty denominator displays as N/A. The radar follows the tools matching the current table filters. On this page and both risk profiles, the observed coverage shape animates into place when the chart becomes visible. Reduced-motion preferences show the final shape immediately. Select a tool name or percentage around either radar or in the list on narrow screens to open Discovery Compliance Explorer with Coverage gaps and that tool selected, using the current scope and snapshot.
+Quick Drill Throughs open Discovery Compliance Explorer for CIs meeting requirements, CIs with coverage gaps and CIs with no required tools. The coverage summary shows detected and missing required tool checks in a doughnut and lists applicable CIs by type. The coverage comparison radar sits alongside the summary on wide screens, with a full-width tool table below. The panels stack on narrow screens.
+
+Coverage uses the saved tool applicability mapping and recorded detections. A CI with no required checks counts as compliant and contributes no checks to the coverage denominator. An empty denominator displays as N/A. The radar follows the tools matching the current table filters and animates into place on both risk profiles and this page when it becomes visible. Reduced-motion preferences show the final shape immediately. Select a tool name or percentage on the radar or in its list on narrow screens to open Discovery Compliance Explorer with Coverage gaps and that tool selected, using the current scope and snapshot.
 
 Select a tool or its missing count to inspect the missing CIs from `GET /api/discovery-coverage/tool-assets`. The asset dialogue keeps the resolved scope and snapshot and supports search, facets, pagination and CMDB drill-through. Excel is available from the Compliance Explorer. CSV exports from Tool Coverage include all matching tools or all matching missing CIs for the selected tool.
 
