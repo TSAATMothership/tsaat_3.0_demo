@@ -34,6 +34,9 @@ function TrendChart({ points, snapshotDate, expanded = false, entrance }: {
     let progress = entrance && !entrance.current && !motion.matches ? 0 : 1;
     let frame = 0;
     let startedAt: number | undefined;
+    let pulseProgress: number | undefined;
+    let visible = false;
+    const maximum = Math.max(1, ...points.map(point => Math.max(point.critical, point.high)));
     const draw = () => {
       const { width, height } = canvas.getBoundingClientRect();
       const paint = canvas.getContext("2d");
@@ -48,7 +51,6 @@ function TrendChart({ points, snapshotDate, expanded = false, entrance }: {
       paint.lineWidth = 1;
       const left = 38, right = width - 14, top = 10, bottom = height - 26;
       if (right <= left || bottom <= top) return;
-      const maximum = Math.max(1, ...points.map(point => Math.max(point.critical, point.high)));
       const step = Math.max(1, Math.ceil(maximum / 4));
       const scale = Math.ceil(maximum / step) * step;
       const x = (index: number) => left + (right - left) * index / Math.max(1, points.length - 1);
@@ -100,6 +102,27 @@ function TrendChart({ points, snapshotDate, expanded = false, entrance }: {
           }
         });
         paint.stroke();
+        if (pulseProgress !== undefined) {
+          const haloWidth = Math.min(48, (right - left) * 0.12);
+          const center = left - haloWidth + pulseProgress * (right - left + 2 * haloWidth);
+          const glow = paint.createLinearGradient(center - haloWidth, 0, center + haloWidth, 0);
+          glow.addColorStop(0, "transparent");
+          glow.addColorStop(0.5, severityBarColors[name]);
+          glow.addColorStop(1, "transparent");
+          paint.strokeStyle = glow;
+          paint.lineWidth = 8;
+          paint.globalAlpha = 0.35;
+          paint.stroke();
+          const highlight = paint.createLinearGradient(center - haloWidth, 0, center + haloWidth, 0);
+          highlight.addColorStop(0, "transparent");
+          highlight.addColorStop(0.5, "#fff");
+          highlight.addColorStop(1, "transparent");
+          paint.strokeStyle = highlight;
+          paint.lineWidth = 2;
+          paint.globalAlpha = 0.85;
+          paint.stroke();
+          paint.globalAlpha = 1;
+        }
       }
       paint.restore();
       const cursor = cursorRef.current;
@@ -117,35 +140,38 @@ function TrendChart({ points, snapshotDate, expanded = false, entrance }: {
       startedAt ??= now;
       const elapsed = Math.min(1, (now - startedAt) / 880);
       progress = 1 - (1 - elapsed) ** 2;
+      pulseProgress = elapsed === 1 ? ((now - startedAt - 880) % 3800) / 3800 : undefined;
       draw();
-      if (elapsed < 1) frame = window.requestAnimationFrame(animate);
+      frame = window.requestAnimationFrame(animate);
+    }
+    function updateAnimation() {
+      window.cancelAnimationFrame(frame);
+      pulseProgress = undefined;
+      if (motion.matches) {
+        progress = 1;
+        if (entrance) entrance.current = true;
+      } else if (visible) {
+        startedAt ??= performance.now() - (progress === 1 ? 880 : 0);
+        if (entrance) entrance.current = true;
+        frame = window.requestAnimationFrame(animate);
+      }
+      draw();
     }
     const visibility = new IntersectionObserver(([entry]) => {
-      if (progress === 1 || entry.intersectionRatio < 0.15) return;
-      visibility.disconnect();
-      if (entrance) entrance.current = true;
-      frame = window.requestAnimationFrame(animate);
+      visible = entry.intersectionRatio >= 0.15;
+      updateAnimation();
     }, { threshold: 0.15 });
-    function respectReducedMotion() {
-      if (!motion.matches) return;
-      if (entrance) entrance.current = true;
-      window.cancelAnimationFrame(frame);
-      visibility.disconnect();
-      progress = 1;
-      draw();
-    }
     const resize = new ResizeObserver(draw);
     resize.observe(canvas);
-    if (progress < 1) visibility.observe(canvas);
-    else if (entrance && motion.matches) entrance.current = true;
-    motion.addEventListener("change", respectReducedMotion);
+    visibility.observe(canvas);
+    motion.addEventListener("change", updateAnimation);
     drawRef.current = draw;
     draw();
     return () => {
       window.cancelAnimationFrame(frame);
       visibility.disconnect();
       resize.disconnect();
-      motion.removeEventListener("change", respectReducedMotion);
+      motion.removeEventListener("change", updateAnimation);
       drawRef.current = null;
     };
   }, [points, expanded, entrance]);

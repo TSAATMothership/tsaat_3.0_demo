@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 - Findings trend animation
+
+- Animate a left-to-right glow along the critical and high findings trend lines on both risk profiles.
+
 ## 2026-12-05 - SPI assessment label
 
 - Show the SPI compliance total as “SPI Assessments Completed” on Network and ICT System Risk Profiles.
