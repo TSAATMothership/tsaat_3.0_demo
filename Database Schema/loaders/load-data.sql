@@ -290,7 +290,8 @@ VALUES
   (9, N'week-09.json'),
   (10, N'week-10.json'),
   (11, N'week-11.json'),
-  (12, N'week-12.json');
+  (12, N'week-12.json'),
+  (13, N'week-13.json');
 
 DECLARE @SnapshotId INT;
 DECLARE @SnapshotFile NVARCHAR(100);

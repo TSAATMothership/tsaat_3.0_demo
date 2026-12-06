@@ -11,18 +11,27 @@ import { appendSampleEvidence } from '../scripts/append-sample-evidence.mjs';
 const current: Dataset & { observedEvidence: SnapshotObservedEvidenceV1 } = JSON.parse(await fs.readFile('data/current.json', 'utf8'));
 describe('common SQL and JSON weekly evidence', () => {
   it('requires four complete weeks, rejects gaps and duplicate dates', () => {
-    const history = Array.from({ length: 5 }, (_, index) => redateSampleDataset(current, -7 * index));
+    const history = ['2026-11-07', '2026-11-14', '2026-11-21', '2026-11-28', '2026-12-05'].map(snapshotDate => ({ snapshotDate }));
     expect(auditSampleHistory(history).errors).toEqual([]);
-    expect(auditSampleHistory([...history, redateSampleDataset(current, 5)]).errors).toEqual([]);
-    expect(auditSampleHistory([...history, redateSampleDataset(current, 5), redateSampleDataset(current, 12)]).errors)
+    expect(auditSampleHistory([...history, { snapshotDate: '2026-12-11' }]).errors).toEqual([]);
+    expect(auditSampleHistory([...history, { snapshotDate: '2026-12-03' }]).errors).toEqual([]);
+    expect(auditSampleHistory([...history, { snapshotDate: '2026-11-08' }]).errors).toEqual([]);
+    expect(auditSampleHistory([...history, { snapshotDate: '2026-12-03' }, { snapshotDate: '2026-12-11' }]).errors)
+      .toContain('Snapshots must be exactly one week apart');
+    expect(auditSampleHistory([...history, { snapshotDate: '2026-12-11' }, { snapshotDate: '2026-12-18' }]).errors)
       .toContain('Snapshots must be exactly one week apart');
     expect(auditSampleHistory(history.slice(0, 4)).errors).toContain('At least four complete weeks of weekly evidence are required');
+    expect(auditSampleHistory([...history.slice(0, 4), { snapshotDate: '2026-12-03' }]).errors)
+      .toContain('At least four complete weeks of weekly evidence are required');
     expect(auditSampleHistory([...history, history[0]]).errors).toContain('Duplicate snapshot dates');
-    expect(auditSampleHistory([history[0], ...history.slice(2)]).errors).toContain('Snapshots must be exactly one week apart');
+    expect(auditSampleHistory([history[0], { snapshotDate: '2026-11-10' }, ...history.slice(2)]).errors)
+      .toContain('Snapshots must be exactly one week apart');
   });
-  it('captures 90 days of gradual increases and decreases in both severe series', () => {
-    const findings = current.observedEvidence.findings.filter(finding => finding.scope.networkId === 'net-1');
-    const points = buildRiskTrend(findings, current.snapshotDate).points.slice(-90);
+  it('captures 90 days of gradual increases and decreases in both severe series', async () => {
+    const supplemental: Dataset & { observedEvidence: SnapshotObservedEvidenceV1 } =
+      JSON.parse(await fs.readFile('data/snapshots/week-12.json', 'utf8'));
+    const findings = supplemental.observedEvidence.findings.filter(finding => finding.scope.networkId === 'net-1');
+    const points = buildRiskTrend(findings, supplemental.snapshotDate).points.slice(-90);
     expect(points).toHaveLength(90);
     expect(points[0].date).toBe('2026-09-05');
     expect(points.at(-1)?.date).toBe('2026-12-03');

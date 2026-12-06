@@ -1,5 +1,25 @@
 # Validation records
 
+## Sample modelling proportions - 2026-12-06
+
+The latest sample has 80 of 1,602 CIs with neither model link, 2 of 100 managed network and ICT system model records with zero CIs, and 17 of 85 ICT systems with neither service type. The remaining 68 ICT systems have both service types. This is an inventory and model evidence change using the existing schema, access, dependency, and application layout contracts.
+
+Both guarded builds, storage and documentation checks, lint, type checking, and 25 focused tests passed. Compiled No-SQL Topology and Discovery smoke passed across 20 views. Both empty model examples displayed zero CI memberships in Modelling Insights, and the Print, Logistics, and Training business service scopes matched their recorded relationships. The paired guarded append preserved earlier captures and settings on disposable stores and made no writes on repeat. Live observed evidence matched across all 13 dates on the appended pair.
+
+Fresh disposable SQL `TSAAT_EvidenceParity_ModellingRatios_Fresh_20261206` and a fresh isolated No-SQL store matched across all 13 dates for inventory, model and service memberships, scoped Explorers, and focused CMDB reads. The comparison checked each CI without a managed network and both empty model scopes.
+
+## Sample CI modelling gaps - 2026-12-06
+
+The shared 5 December capture adds an ICT-system-only CI and a CI with neither model link. The data change affects both fresh seed paths, the existing sample append path, the weekly cadence audit and the generated snapshot inventory. It uses the existing storage schema, CI relationships, access model, dependencies and application layout.
+
+Fresh disposable SQL `TSAAT_EvidenceParity_ModellingGaps_Reviewed_20261206` and isolated No-SQL matched on all 13 dates, including the two new inventory records, CMDB details, scoped Topology and Explorer rows. A separate 12-capture disposable pair appended only the 5 December capture, kept the earlier evidence and settings, and made no changes on repeat. Stored measure and findings evidence matched on the upgraded pair. The focused compiled Chrome check showed the ICT-system-only CI under Sample Print Service at the new snapshot.
+
+Both guarded builds passed. Evidence and storage audits, lint, type checking, documentation checks and focused regressions passed. The compiled No-SQL smoke passed its feature checks across the full run and a Settings retry. The initial run reached the expected Back destination and then timed out waiting for browser network idle. The same check passed in isolation on the same build.
+
+The expanded 5 December sample targets about 1% fully unlinked CIs. It has 13 of 1,287 with neither model link. Fresh disposable SQL `TSAAT_EvidenceParity_ModellingGapsPercent_20261206` and fresh No-SQL matched exact CI membership across all 13 dates. Focused CMDB reads matched for all 14 CIs without a managed network, and scoped evidence matched. Guarded append and repeat checks passed on earlier disposable stores with prior dates preserved.
+
+Both guarded builds and the compiled No-SQL Topology and Discovery smoke passed on the expanded capture. Compiled CMDB returned all 13 fully unlinked CIs. Sample Print Service still resolved the single ICT-system-only printer through its recorded service relationship.
+
 ## Risk profile totals - 2026-12-04
 
 Reconcile risk profile findings, severity and duration totals, remediation priority bands, sampled trend points, SPI outcomes, heatmap cells, and discovery and per-tool totals against the scoped evidence. The audit uses both profile types, 12 snapshot dates and single, multiple, domain-filtered and empty scopes on disposable SQL and isolated JSON. The shared finding projection uses UTC dates, and legacy export and affected-CI endpoints apply the same severity and duration selections as the register. These changes use the existing evidence fields, access model, dependencies and offline build configuration.

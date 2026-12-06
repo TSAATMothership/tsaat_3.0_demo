@@ -40,8 +40,11 @@ it('retires old APIs before any provider or document operation', async () => {
   }
 });
 it('keeps the full bundled snapshot history with applicable evidence and no retired payloads', () => {
-  const datasets = fs.readdirSync('data/snapshots').filter(name => /^week-\d+\.json$/.test(name)).sort().map(name => JSON.parse(fs.readFileSync(path.join('data/snapshots', name), 'utf8')));
-  expect(datasets).toHaveLength(12); expect(auditSampleHistory(datasets).errors).toEqual([]);
+  const { snapshotFiles } = JSON.parse(fs.readFileSync('Database Schema/data/database-build-manifest.json', 'utf8'));
+  const files = fs.readdirSync('data/snapshots').filter(name => /^week-\d+\.json$/.test(name)).sort();
+  expect(files).toEqual(snapshotFiles);
+  const datasets = files.map(name => JSON.parse(fs.readFileSync(path.join('data/snapshots', name), 'utf8')));
+  expect(auditSampleHistory(datasets).errors).toEqual([]);
   for (const dataset of datasets) { expect(() => assertRetainedDataset(dataset)).not.toThrow(); expect(auditSampleEvidence(dataset).errors).toEqual([]); }
   expect(JSON.parse(fs.readFileSync('data/current.json','utf8'))).toEqual(datasets.at(-1));
 });

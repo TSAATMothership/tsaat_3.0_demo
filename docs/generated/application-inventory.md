@@ -133,7 +133,7 @@ Installed versions are resolved by package-lock.json; this table lists declared 
 
 ## Shared inventory evidence
 
-Storage schema version: 2. SQL and JSON consume the same 12 bundled snapshots.
+Storage schema version: 2. SQL and JSON consume the same 13 bundled snapshots.
 
 Fresh reference files:
 

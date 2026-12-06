@@ -14,6 +14,7 @@ import { loadObservedMeasuresConfiguration as loadJsonConfiguration } from "@/li
 import { resolveKpiScope } from "@/lib/kpi-scope";
 import { buildKpiRows, buildSpiRows, evaluateObservedKpis } from "@/lib/measures";
 import { measureEndpointIds } from "@/lib/measure-endpoint-selection";
+import { buildModellingInsights } from "@/lib/modelling-insights-data";
 import type { MeasureEndpointAssessment } from "@/lib/endpoint-explorer";
 import { evaluateObservedMeasureEvidence } from "@/lib/observed-measures-evidence";
 import { applyAssetFilters, parseFilters } from "@/lib/selectors";
@@ -23,6 +24,7 @@ import { loadSqlSnapshotObservedMeasureEvidence } from "@/lib/sql-observed-evide
 import { resolveAppDatabaseName } from "@/lib/sql-server";
 import * as sql from "@/lib/sql-data-loader";
 import type { WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { resolveWorkspaceServiceScope } from "@/lib/workspace-service-scope";
 import { parityValue } from "../scripts/check-evidence-parity";
 import { auditSampleMeasureCoverage } from "../scripts/prepare-synthetic-measure-evidence";
 import { initializeJsonStore } from "../scripts/setup-json-store.mjs";
@@ -76,19 +78,31 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
   expect(await resolveAppDatabaseName()).toBe(database);
   if (!directory || !path.isAbsolute(directory)) throw Error("Select an isolated No-SQL store.");
   const { snapshots } = await initializeJsonStore({ target: directory });
-  expect(snapshots).toBe(12);
+  const dates = ["2026-09-19", "2026-09-26", "2026-10-03", "2026-10-10", "2026-10-17", "2026-10-24", "2026-10-31", "2026-11-07",
+    "2026-11-14", "2026-11-21", "2026-11-28", "2026-12-03", "2026-12-05"];
+  expect(snapshots).toBe(dates.length);
   const [sqlConfiguration, jsonConfiguration, sqlTools, jsonTools] = await Promise.all([
     loadSqlConfiguration(), loadJsonConfiguration(), sql.loadDiscoveryToolsSettings(), json.loadDiscoveryToolsSettings()
   ]);
   expect(sqlConfiguration).toEqual(jsonConfiguration);
-  const dates = ["2026-09-19", "2026-09-26", "2026-10-03", "2026-10-10", "2026-10-17", "2026-10-24", "2026-10-31", "2026-11-07",
-    "2026-11-14", "2026-11-21", "2026-11-28", "2026-12-03"];
   for (const date of dates) {
     const [left, right] = await Promise.all([
       sql.loadDatasetForDate(date, { profile: "full" }), json.loadDatasetForDate(date, { profile: "full" })
     ]);
     expect(left.snapshotDate).toBe(date);
     expect(right.snapshotDate).toBe(date);
+    if (date === "2026-12-05") {
+      const selectedService = { businessService: "svc-demo-unassigned-print", securityDomain: "UNKNOWN", dataDate: date };
+      for (const [provider, inventory] of [[sql, left], [json, right]] as const) {
+        const scope = resolveWorkspaceServiceScope(inventory, selectedService);
+        expect(scope).toEqual({ snapshotDate: date, systemIds: ["sys-21"], networkIds: [], assetIds: ["prd-demo-no-network"] });
+        const params = { ...selectedService, system: scope.systemIds };
+        const model = buildModellingInsights(await provider.loadTopologyDatasetForDate(date, params), params);
+        expect(model.ciTotal).toBe(1);
+        expect(model.ciGaps).toMatchObject([{ sourceId: "prd-demo-no-network", status: "systemOnly", networkNames: [] }]);
+        expect(model.networks).toEqual([]);
+      }
+    }
     if (left.snapshotId === undefined || right.snapshotId === undefined) throw Error("Missing snapshot identity.");
     const [sqlEvidence, jsonEvidence] = await Promise.all([
       loadSqlSnapshotObservedMeasureEvidence(left.snapshotId), loadJsonSnapshotObservedMeasureEvidence(right.snapshotId)

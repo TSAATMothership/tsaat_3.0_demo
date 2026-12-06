@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06 - Sample CI modelling gaps
+
+- Add a shared 5 December snapshot for SQL and No-SQL with an ICT-system-only printer and 80 of 1,602 CIs (about 5%) with neither model link.
+- Include two of 100 managed network and ICT system records with zero linked CIs, and 17 of 85 ICT systems with neither a mission service nor a business service association.
+
 ## 2026-12-06 - Workspace service scope
 
 - Add Mission Services and Business Service to the header and give ICT System the same searchable multi-select controls as Managed Network.

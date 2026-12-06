@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { evaluateObservedMeasureEvidence } from "../lib/observed-measures-evidence";
 import { bundledObservedMeasuresConfiguration } from "../lib/observed-measures-configuration";
 import { auditSnapshotObservedEvidence } from "../lib/snapshot-observed-evidence.mjs";
@@ -11,6 +11,7 @@ const dayMs = 86_400_000;
 const endDate = "2026-12-03";
 const start = Date.parse(endDate) - 89 * dayMs;
 const captures = ["2026-11-14", "2026-11-21", "2026-11-28", endDate];
+const currentPath = "data/current.json";
 const seed: SampleSnapshot = JSON.parse(readFileSync("data/snapshots/week-08.json", "utf8"));
 const evaluated = evaluateObservedMeasureEvidence(seed, bundledObservedMeasuresConfiguration, seed.observedEvidence);
 const groups = new Map<string, Finding[]>();
@@ -44,6 +45,7 @@ function exerciseFindings(snapshotDate: string): Finding[] {
 
 const apply = process.argv[2] === "--apply";
 if (process.argv.length > (apply ? 3 : 2)) throw new Error("Use --apply to write the bundled exercise snapshots.");
+const currentDate = existsSync(currentPath) ? JSON.parse(readFileSync(currentPath, "utf8")).snapshotDate : undefined;
 for (const [index, date] of captures.entries()) {
   const source = structuredClone(seed);
   source.snapshotDate = source.observedEvidence.snapshotDate = date;
@@ -60,6 +62,6 @@ for (const [index, date] of captures.entries()) {
     const { observedEvidence, ...inventory } = output;
     const text = JSON.stringify(inventory, null, 2).slice(0, -2) + ',\n  "observedEvidence": ' + JSON.stringify(observedEvidence) + "\n}\n";
     writeFileSync("data/snapshots/week-" + String(index + 9).padStart(2, "0") + ".json", text);
-    if (date === endDate) writeFileSync("data/current.json", text);
+    if (date === endDate && (!currentDate || currentDate <= endDate)) writeFileSync(currentPath, text);
   }
 }

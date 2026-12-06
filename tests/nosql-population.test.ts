@@ -40,7 +40,7 @@ async function legacyStore() {
 describe("No-SQL population", () => {
     it("fills all endpoint, software and entity profile fields and retains real source history", () => {
         const dataset = enrichDemoDataset(original), summary = summarizeDemoDataset(dataset);
-        expect(summary).toMatchObject({ knownEndpoints: 1012, shadowNodes: 261, assets: 1273, systems: 67, networks: 14, installations: 4289, dependencies: 27441 });
+        expect(summary).toMatchObject({ knownEndpoints: 1149, shadowNodes: 453, assets: 1602, systems: 85, networks: 16, installations: 4289, dependencies: 27441 });
         for (const missing of [summary.missingEndpointFields, summary.missingSoftwareFields, summary.missingNetworkFields, summary.missingSystemFields])
             expect(Object.values(missing).every(n => n === 0)).toBe(true);
         expect(dataset.ciDependencies).toEqual(original.ciDependencies);
@@ -57,10 +57,11 @@ describe("No-SQL population", () => {
         }
         const unmodelled = dataset.ictSystems.filter(s => !s.modellingStatus);
         expect(unmodelled).toHaveLength(40);
-        expect(unmodelled.every(s => s.networkId === 'net-unassigned' && s.environments.length === 0)).toBe(true);
+        expect(unmodelled.filter(system => system.networkId === "net-unassigned").map(system => system.id)).toEqual(["sys-21"]);
+        expect(unmodelled.every(system => system.environments.some(environment => environment.assetIds.length))).toBe(true);
         const nodes = dataset.assets.filter(a => a.type === "ip-node");
-        expect(nodes.filter(a => a.discoveryApproach === "IP Scan")).toHaveLength(144);
-        expect(nodes.filter(a => a.discoveryApproach === "ARP Table")).toHaveLength(117);
+        expect(nodes.filter(a => a.discoveryApproach === "IP Scan")).toHaveLength(168);
+        expect(nodes.filter(a => a.discoveryApproach === "ARP Table")).toHaveLength(285);
         expect(nodes.every(a => !a.macAddress && !a.deviceModel && !("operatingSystem" in a) && !("installedSoftware" in a))).toBe(true);
         expect(enrichDemoDataset(dataset)).toEqual(dataset);
         expect(original.assets[0].ipAddress).toBeUndefined();
@@ -69,7 +70,8 @@ describe("No-SQL population", () => {
         const ids = new Map<string, string>();
         for (const name of (await fs.readdir("data/snapshots")).filter(n => n.endsWith(".json")).sort()) {
             const dataset = enrichDemoDataset(JSON.parse(await fs.readFile(path.join("data/snapshots", name), "utf8")));
-            expect(dataset.assets).toHaveLength(original.assets.length);
+            const currentIds = new Set(dataset.assets.map(asset => asset.id));
+            expect([...ids.keys()].filter(id => !currentIds.has(id))).toEqual([]);
             for (const asset of dataset.assets) {
                 if (ids.has(asset.id))
                     expect(asset.ipAddress).toBe(ids.get(asset.id));
@@ -131,8 +133,24 @@ describe("No-SQL population", () => {
         await initializeJsonStore({ target });
         const manifest = JSON.parse(await fs.readFile(path.join(target, "store.json"), "utf8"));
         expect(manifest.sampleDataProfile).toBe("tsaat-aligned-evidence-v1");
-        const latest = JSON.parse(await fs.readFile(path.join(target, manifest.snapshots.at(-1).file), "utf8"));
+        const latest: Dataset = JSON.parse(await fs.readFile(path.join(target, manifest.snapshots.at(-1).file), "utf8"));
         expect(summarizeDemoDataset(latest).missingEndpointFields.deviceModel).toBe(0);
         expect(latest.assets).toHaveLength(original.assets.length);
+        expect(latest.assets.find(asset => asset.id === "prd-demo-no-network"))
+            .toMatchObject({ networkId: "net-unassigned", systemContext: { systemId: "sys-21", environmentType: "Production" } });
+        const unmodelled = latest.assets.filter(asset => asset.networkId === "net-unassigned" && !asset.systemContext);
+        expect(unmodelled).toHaveLength(80);
+        expect(new Set(unmodelled.map(asset => asset.type))).toEqual(new Set(["printer-device", "storage-device", "other"]));
+        const environmentMembers = new Set(latest.ictSystems.flatMap(system => system.environments.flatMap(environment => environment.assetIds)));
+        const declaredNetworkMembers = new Set(latest.managedNetworks.flatMap(network => network.assetIds));
+        expect(unmodelled.filter(asset => environmentMembers.has(asset.id) || declaredNetworkMembers.has(asset.id))).toEqual([]);
+        expect(latest.ictSystems.filter(system => !system.missionCapabilities.length || !system.businessServices.length)).toHaveLength(17);
+        expect(latest.ictSystems.filter(system => !system.missionCapabilities.length && !system.businessServices.length)).toHaveLength(17);
+        const occupiedSystems = new Set(latest.assets.map(asset => asset.systemContext?.systemId));
+        expect(latest.ictSystems.filter(system => !occupiedSystems.has(system.id) && !system.environments.some(environment => environment.assetIds.length)).map(system => system.id))
+            .toEqual(["sys-demo-ratios-18"]);
+        const occupiedNetworks = new Set(latest.assets.map(asset => asset.networkId));
+        expect(latest.managedNetworks.filter(network => network.id !== "net-unassigned" && !occupiedNetworks.has(network.id) && !network.assetIds.length).map(network => network.id))
+            .toEqual(["net-disabled-reference"]);
     });
 });

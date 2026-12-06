@@ -1,6 +1,6 @@
 # Modelling Insights
 
-Open **Modelling Insights** under Governance Insights at `/governance/modelling-insights`. Apply a managed network or ICT system, security domains and a snapshot in the header. The briefing uses the same scoped model as Topology Explorer and shows the resolved snapshot.
+Open **Modelling Insights** under Governance Insights at `/governance/modelling-insights`. Apply a managed network, ICT system, mission service or business service scope, security domains and a snapshot in the header. The briefing uses the same scoped model as Topology Explorer and shows the resolved snapshot.
 
 ## Read the modelling evidence
 
@@ -11,6 +11,8 @@ The hero illustrates connected and incomplete model relationships. The animation
 - **CI gaps.** Use the gap inventory to identify CIs missing one or both membership types. Open an individual CI, network or system in Topology Explorer's Dependencies view to inspect its evidence. Links retain header scope, security domains and the resolved snapshot.
 
 Membership can be recorded directly against a CI or through a recorded ICT system environment. The briefing uses model relationships already shown in Topology. ARP observations and endpoint-to-endpoint communication do not count as membership. An empty category or a missing link describes the evidence visible at the selected scope and snapshot. Check scope before assessing completeness, particularly when the security-domain filter hides a related network or system.
+
+In the 5 December 2026 sample, select **Sample Print Service** under Business Service to see a printer with an ICT system link and missing managed network membership. Select **Disabled Reference Network** or **Sample Reserve Logistics System** to see a model with zero recorded CI memberships. Across the whole sample, 80 of 1,602 CIs (4.99%) have neither membership and fall outside entity-scoped views. Two of 100 managed network and ICT system records (2%) have zero linked CIs. Seventeen of 85 ICT systems (20%) have neither a mission service nor a business service association. [Shared sample evidence](../docs/sample-evidence.md)
 
 ## Workspace and data contract
 

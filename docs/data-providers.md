@@ -4,7 +4,7 @@ Both compilations use lib/data-loader.ts and lib/cmdb-attribute-loader.ts. Featu
 
 ## Inventory storage v2
 
-Fresh SQL and JSON stores consume the same eleven weekly snapshots and one supplemental capture (2026-09-19 through 2026-12-03), discovery settings/rules, persona defaults and CMDB attributes. Snapshot IDs/dates, inventory observation dates, unknown/inapplicable states and scope relationships are preserved. Existing JSON stores are never overwritten by setup or builds; v1 stores require the explicit [paired upgrade](feature-retirement.md).
+Fresh SQL and JSON stores consume the same twelve weekly snapshots from 19 September to 5 December 2026, the 3 December supplemental capture, discovery settings and rules, persona defaults and CMDB attributes. Both stores preserve snapshot IDs and dates, inventory observation dates, unknown and inapplicable states, and scope relationships. The latest sample includes CIs with deliberately missing model links. Existing demo stores can add it with the [paired sample append](sample-evidence.md). V1 stores require the explicit [paired upgrade](feature-retirement.md).
 
 Retained data includes managed networks/system hierarchy, environments, mission services/business services, endpoint identities, lifecycle status, OS family/vendor/version/support/patch level, installed software, vulnerability observations, ARP ownership and directed CI communication. Model metadata remains available to scoped CMDB details. Network-device patch state remains a CMDB/discovery input.
 

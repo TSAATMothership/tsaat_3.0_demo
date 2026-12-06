@@ -99,11 +99,19 @@ export function auditSampleHistory(datasets) {
   const dates = datasets.map(dataset => dataset.snapshotDate).sort();
   const errors = [];
   if (new Set(dates).size !== dates.length) errors.push('Duplicate snapshot dates');
-  if (dates.length < 5 || Date.parse(dates.at(-1)) - Date.parse(dates[0]) < 28 * 86400000) errors.push('At least four complete weeks of weekly evidence are required');
+  let previousBoundary = Date.parse(dates[0]), boundaries = dates.length ? 1 : 0, supplemental = false;
   for (let index = 1; index < dates.length; index++) {
-    const gap = (Date.parse(dates[index]) - Date.parse(dates[index - 1])) / 86400000;
-    const finalCapture = index === dates.length - 1 && dates.length >= 6 && gap > 0 && gap < 7;
-    if (gap !== 7 && !finalCapture) errors.push('Snapshots must be exactly one week apart');
+    const capture = Date.parse(dates[index]);
+    const elapsedDays = (capture - previousBoundary) / 86400000;
+    if (elapsedDays === 7) {
+      previousBoundary = capture;
+      boundaries++;
+    } else if (!supplemental && Number.isInteger(elapsedDays) && elapsedDays > 0 && elapsedDays < 7) {
+      supplemental = true;
+    } else {
+      errors.push('Snapshots must be exactly one week apart');
+    }
   }
+  if (boundaries < 5) errors.push('At least four complete weeks of weekly evidence are required');
   return { dates, errors };
 }
