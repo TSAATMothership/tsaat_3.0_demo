@@ -38,8 +38,7 @@ export function RemediationPriorities({ model, findingsHref }: {
     </ul>}
     {!model.total && <p className="discovery-overview-empty">No open findings in this scope.</p>}
     <figure className="remediation-priorities-figure">
-      <p className="remediation-priorities-scroll-hint">Scroll to see all priorities.</p>
-      <div className="remediation-priorities-scroll" role="region" aria-label="Priority charts" tabIndex={0}>
+      <div className="remediation-priorities-scroll" role="region" aria-label="Priority charts">
         <div className="remediation-priorities-graph" style={chartStyle}>
           <div className="remediation-priorities-axis remediation-priorities-total-axis">
             <span className="remediation-priorities-axis-name">Findings</span>

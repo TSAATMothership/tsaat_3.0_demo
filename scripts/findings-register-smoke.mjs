@@ -12,7 +12,7 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
   await page.waitForSelector('button[aria-label="Filter SPI"]');
   await page.waitForSelector('button[aria-label="Filter Open Timestamp"]');
   await page.waitForSelector('button[aria-label="Filter Close Timestamp"]');
-  const firstOpenRow = await page.$$eval("#finding-status-panel-open tbody tr:first-child td", cells => cells.map(cell => cell.textContent));
+  const firstOpenRow = await page.$$eval("#finding-status-panel-open tbody tr:first-child td", cells => cells.map(cell => cell.innerText));
   assert.match(firstOpenRow[4], /UTC$/);
   assert.equal(firstOpenRow[5], "", "The register leaves the close timestamp blank for open findings");
   assert.match(firstOpenRow[6], /^\d+$/);
@@ -72,7 +72,7 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
   const unknownBar = '[aria-label="By Priority"] button[aria-label^="Unknown,"]';
   await page.waitForSelector(`${unknownBar}[aria-pressed="true"]`);
   await page.keyboard.press("Escape");
-  const cells = await page.$$eval("#finding-status-panel-open tbody tr td:nth-child(3)", items => items.map(item => item.textContent));
+  const cells = await page.$$eval("#finding-status-panel-open tbody tr td:nth-child(3)", items => items.map(item => item.innerText));
   assert(cells.length > 0 && cells.every(value => value === "Unknown"), "The Unknown filter shows only unknown priorities");
   await page.locator('button[aria-label="Clear Priority table filter"]').click();
   await page.waitForSelector(`${unknownBar}[aria-pressed="false"]`);
@@ -141,7 +141,7 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
   assert.deepEqual(closedRange.findings, exported.findings.filter(finding => finding.durationDays === exported.findings[0].durationDays));
   const csv = await (await fetch(`${base}/api/findings/export?${query}&format=csv`)).text();
   assert.match(csv.split("\r\n")[0], /"openTimestamp","closeTimestamp","durationDays"$/);
-  const firstClosedRow = await page.$$eval("#finding-status-panel-closed tbody tr:first-child td", cells => cells.map(cell => cell.textContent));
+  const firstClosedRow = await page.$$eval("#finding-status-panel-closed tbody tr:first-child td", cells => cells.map(cell => cell.innerText));
   assert.match(firstClosedRow[4], /UTC$/);
   assert.match(firstClosedRow[5], /UTC$/);
   assert.equal(Number(firstClosedRow[6]), exported.findings[0].durationDays);
@@ -203,7 +203,7 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
   const spiId = openFindings[0].spiId;
   await page.goto(`${route}&spi=${spiId}`, { waitUntil: "networkidle0" });
   await page.waitForSelector('button[aria-label="Clear SPI table filter"]');
-  const spiCodes = await page.$$eval("#finding-status-panel-open .findings-spi-code", items => items.map(item => item.textContent));
+  const spiCodes = await page.$$eval("#finding-status-panel-open .findings-spi-code button", items => items.map(item => item.textContent));
   assert(spiCodes.length > 0 && spiCodes.every(code => code === `SPI ${spiId}`), "The SPI drill-through filters by code");
   assert(await page.$eval(".findings-summary-grid", grid => grid.scrollWidth === grid.clientWidth &&
     grid.getBoundingClientRect().right <= document.documentElement.clientWidth), "The summary charts fit a narrow viewport");
@@ -221,7 +221,7 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
   await page.goto(`${base}/findings?network=net-1&dataDate=${historicalDate}`, { waitUntil: "networkidle0" });
   const history = await (await fetch(`${base}/api/findings/export?network=net-1&dataDate=${historicalDate}`)).json();
   assert(history.findings.length > 0);
-  const historicalDuration = await page.$eval("#finding-status-panel-open tbody tr:first-child td:nth-child(7)", cell => Number(cell.textContent));
+  const historicalDuration = await page.$eval("#finding-status-panel-open tbody tr:first-child td:nth-child(7)", cell => Number(cell.lastChild.textContent));
   assert.equal(historicalDuration, history.findings[0].durationDays, "Historical duration uses the snapshot date");
   const old = `${base}/findings?system=sys-1&securityDomain=NONE&dataDate=${historicalDate}`;
   assert.equal((await page.goto(old, { waitUntil: "networkidle0" })).status(), 200);

@@ -162,41 +162,50 @@ export function DiscoveryToolCoverage({ tools, totals, compliant, total, scope }
       </div>
       <div className="discovery-overview-snapshot"><span>Snapshot</span><strong>{scope.dataDate}</strong></div>
     </header>
-    <QuickDrillThroughs titleId="tool-coverage-drill-throughs-title" className="coverage-drill-throughs" items={[
-      { label: "CIs meeting requirements", value: compliant, note: "Includes CIs with no required tools", tone: "teal",
-        href: complianceHref("compliant", "inapplicable") },
-      { label: "CIs with coverage gaps", value: total - compliant, note: "Missing required checks or evidence", tone: "amber",
-        href: complianceHref("nonCompliant", "unknown") },
-      { label: "CIs with no required tools", value: exempt, note: "Not applicable to coverage checks", tone: "violet",
-        href: complianceHref("inapplicable") }
-    ]} />
-    <div className="coverage-tool-overview">
-      <section className="discovery-overview-panel coverage-summary" aria-labelledby="tool-coverage-summary-title">
-        <header>
-          <h2 id="tool-coverage-summary-title">Coverage summary</h2>
-          <Link href={discoveryComplianceHref(scope)} prefetch={false}>Compliance Explorer <span aria-hidden="true">↗</span></Link>
-        </header>
-        <CoverageDoughnut label="Overall tool coverage" note="required tool checks" emptyLabel="No required tool checks"
-          labels={{ compliant: "Detected", nonCompliant: "Missing" }}
-          counts={{ compliant: covered, nonCompliant: applicable - covered, unknown: 0, total: applicable,
-            percent: applicable ? Number((covered / applicable * 100).toFixed(1)) : null }} />
-        <DiscoveryCoverageCiTotals totals={totals} />
-      </section>
-      <section className="discovery-overview-panel coverage-explorer-radar" aria-labelledby="tool-coverage-radar-title">
-        <header>
-          <h2 id="tool-coverage-radar-title">Coverage comparison</h2>
-          <a href="#discovery-tool-results">Tool details <span aria-hidden="true">↓</span></a>
-        </header>
-        {visibleTools.length > 0 && visibleTools.length < tools.length &&
-          <p className="discovery-overview-note" role="status">{number(visibleTools.length)} of {number(tools.length)} tools match the table filters.</p>}
-        {visibleTools.length
-          ? <CoverageByToolRadar data={visibleTools} scope={scope} />
-          : <p className="discovery-overview-empty">{tools.length
-            ? "No discovery tools match the table filters."
-            : "No discovery tools apply to this scope and snapshot."}</p>}
-      </section>
+    <div className="workspace-overview" role="region" aria-label="Tool coverage overview">
+      <QuickDrillThroughs titleId="tool-coverage-drill-throughs-title" className="coverage-drill-throughs" items={[
+        { label: "CIs meeting requirements", value: compliant, note: "Includes CIs with no required tools", tone: "teal",
+          href: complianceHref("compliant", "inapplicable") },
+        { label: "CIs with coverage gaps", value: total - compliant, note: "Missing required checks or evidence", tone: "amber",
+          href: complianceHref("nonCompliant", "unknown") },
+        { label: "CIs with no required tools", value: exempt, note: "Not applicable to coverage checks", tone: "violet",
+          href: complianceHref("inapplicable") }
+      ]} />
+      <div className="coverage-tool-overview">
+        <section className="discovery-overview-panel coverage-summary" aria-labelledby="tool-coverage-summary-title">
+          <header>
+            <h2 id="tool-coverage-summary-title">Coverage summary</h2>
+            <Link href={discoveryComplianceHref(scope)} prefetch={false}>Compliance Explorer <span aria-hidden="true">↗</span></Link>
+          </header>
+          <CoverageDoughnut label="Overall tool coverage" note="required tool checks" emptyLabel="No required tool checks"
+            labels={{ compliant: "Detected", nonCompliant: "Missing" }}
+            counts={{ compliant: covered, nonCompliant: applicable - covered, unknown: 0, total: applicable,
+              percent: applicable ? Number((covered / applicable * 100).toFixed(1)) : null }} />
+          <DiscoveryCoverageCiTotals totals={totals} />
+        </section>
+        <section className="discovery-overview-panel coverage-explorer-radar" aria-labelledby="tool-coverage-radar-title">
+          <header>
+            <h2 id="tool-coverage-radar-title">Coverage comparison</h2>
+            <a href="#discovery-tool-results">Tool details <span aria-hidden="true">↓</span></a>
+          </header>
+          {visibleTools.length > 0 && visibleTools.length < tools.length &&
+            <p className="discovery-overview-note" role="status">{number(visibleTools.length)} of {number(tools.length)} tools match the table filters.</p>}
+          {visibleTools.length
+            ? <CoverageByToolRadar data={visibleTools} scope={scope} />
+            : <p className="discovery-overview-empty">{tools.length
+              ? "No discovery tools match the table filters."
+              : "No discovery tools apply to this scope and snapshot."}</p>}
+        </section>
+      </div>
+      <details className="discovery-overview-method">
+        <summary>How coverage is calculated</summary>
+        <div>
+          <p>Overall tool coverage is detected checks divided by all required tool checks. Each CI can contribute one check per applicable tool.</p>
+          <p>The CI type totals count each CI with a required tool mapping once. The coverage comparison follows the tool table filters.</p>
+        </div>
+      </details>
     </div>
-    <div id="discovery-tool-results">
+    <div id="discovery-tool-results" className="coverage-tool-table-host">
       <FindingsDataTable title="Tool coverage details" rows={orderedTools} columns={toolColumns} className="coverage-tool-results"
         searchText={toolSearch} defaultPageSize={25} onFilteredRowsChange={setVisibleTools}
         emptyMessage="No discovery tools apply to the CIs in this scope and snapshot."
@@ -221,13 +230,6 @@ export function DiscoveryToolCoverage({ tools, totals, compliant, total, scope }
           <td><div className="coverage-percent"><span>{tool.coveragePercent}%</span><progress max={100} value={tool.coveragePercent} aria-label={`${tool.label} coverage`} /></div></td>
         </tr>} />
     </div>
-    <details className="discovery-overview-method">
-      <summary>How coverage is calculated</summary>
-      <div>
-        <p>Overall tool coverage is detected checks divided by all required tool checks. Each CI can contribute one check per applicable tool.</p>
-        <p>The CI type totals count each CI with a required tool mapping once. The coverage comparison follows the tool table filters.</p>
-      </div>
-    </details>
     {selection && <CoverageToolAssetsDialog tool={selection.tool} scope={scope} close={close} />}
   </div>;
 }

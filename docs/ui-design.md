@@ -8,6 +8,14 @@ Legacy network and system pages open the associated risk profile. Legacy install
 
 Selecting a retained page without at least one applied managed network or ICT system displays an illustrated notice inside the workspace. Its two keyboard-accessible actions open the corresponding header selector; the notice stays until the user chooses records and applies Update. It preserves the selected page, date and security domains and distinguishes a missing selection from a selected scope with no records. On narrow screens, selecting an unscoped sidebar page closes the sidebar to reveal the notice. The initial landing workspace stays empty until a page is selected. Known unscoped workspace navigation, clearing the last selected entity, and unscoped date/domain changes do not start the full-screen loading animation. Scoped route loading still waits for actual route readiness and supports cancellation; local option-loading feedback remains in the selector.
 
+## Workspace layout
+
+End Point Explorer defines the workspace height for every page. Use the shared workspace frame so the bottom edge of each page's final content container aligns with the bottom edge of the End Point Explorer table container at the same viewport size. Base the available space on the viewport and the rendered header so the layout follows changes in header height.
+
+Fit toolbars, cards, charts and tables to the available width. Wrap labels and values, let controls reflow, stack panels as space narrows and present wide records in a readable layout that preserves access to every field. Pages and their containers must fit without horizontal scrollbars. Allow tables and sections to scroll vertically within the shared frame when their content requires it. Keep keyboard focus visible and all content reachable, including expanded rows, disclosures and the last records in a table.
+
+Check new or changed workspaces against End Point Explorer at the same viewport size and zoom. Verify the final container's bottom edge, horizontal fit and vertical reachability on desktop, at 390px, and in a short viewport. Include long values and populated, loading, error and empty states.
+
 ## Insights and documents
 
 Three Governance briefings retain illustrated mastheads, chapter anchors, explicit counts and persona-aware Explorer links. Count links preserve resolved scope/date. Disclosures show complete distributions, including missing/unknown evidence. Insights retain their in-page coverage context.
@@ -18,7 +26,7 @@ Generate PDF remains beside the snapshot with busy/progress/cancel/retry and foc
 
 Discovery Tool Coverage uses the Risk Profile snapshot header, Quick Drill Throughs, coverage doughnut and tool radar. The summary distinguishes CI totals from required tool checks. The full-width tool table sits below the overview and filters the radar.
 
-The inventory, risk, measures and findings views use FindingsDataTable for shared table behavior. Keep native column filters, searchable facets, summary-chart filtering, pagination, export and horizontal scrolling inside the table. Labels and values complement chart colors. Unknown/inapplicable evidence remains explicit.
+The inventory, risk, measures and findings views use FindingsDataTable for shared table behavior. Keep native column filters, searchable facets, summary-chart filtering, pagination and export. Let rows scroll vertically when the table exceeds the space available. Labels and values complement chart colors. Unknown/inapplicable evidence remains explicit.
 
 CMDB uses native modal behavior, loading/error/Retry/empty states and Escape/focus return. Endpoints, networks, ICT systems, business services and mission services keep applicable inventory fields and Topology links. Affected CI rows in Findings can open CMDB details.
 

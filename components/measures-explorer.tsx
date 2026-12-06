@@ -40,7 +40,7 @@ function AssessmentCount({ id, mode, status, count, scope, group }: {
 }
 
 function MeasureDetails({ row, endpointScope }: { row: MeasureRecord; endpointScope: string }) {
-  return <tr className="measures-detail-row" id={`measure-detail-${row.id}`}><td colSpan={columns.length}>
+  return <tr role="row" className="measures-detail-row" id={`measure-detail-${row.id}`}><td role="cell" colSpan={columns.length}>
     <div className="measures-definition">
       <div><h3>Description</h3><p>{row.description}</p></div>
       <div><h3>Success measure</h3><p>{row.successMeasure}</p></div>
@@ -55,10 +55,10 @@ function MeasureDetails({ row, endpointScope }: { row: MeasureRecord; endpointSc
     {row.assetTypeBreakdown.length > 0 && <div className="measures-ci-breakdown">
       <h3>CI type breakdown</h3>
       <table><caption className="sr-only">Non-compliant and unknown CIs by type for {row.id}</caption>
-        <thead><tr><th scope="col">Result</th>{row.assetTypeBreakdown.map(group => <th scope="col" key={group.id}>{group.label}</th>)}</tr></thead>
-        <tbody>{(["nonCompliant", "unknown"] as const).map(status => <tr key={status}>
-          <th scope="row">{endpointAssessmentStatuses[status]}</th>
-          {row.assetTypeBreakdown.map(group => <td key={group.id}>
+        <thead><tr><th scope="col">CI type</th><th scope="col">Non-compliant</th><th scope="col">Unknown</th></tr></thead>
+        <tbody>{row.assetTypeBreakdown.map(group => <tr key={group.id}>
+          <th scope="row">{group.label}</th>
+          {(["nonCompliant", "unknown"] as const).map(status => <td key={status}>
             <AssessmentCount id={row.id} mode="spi" status={status} count={group[status]} scope={endpointScope} group={group} />
           </td>)}
         </tr>)}</tbody>

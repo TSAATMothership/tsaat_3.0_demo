@@ -7,7 +7,7 @@ import type { WorkspaceSearchParams } from "@/lib/workspace-navigation";
 const number = (value: number) => value.toLocaleString("en-AU");
 
 export function InstalledSoftwareInsights({ model, scope }: { model: InstalledSoftwareInsightsModel; scope: WorkspaceSearchParams }) {
-  return <article className="software-insights is-story" data-software-snapshot={model.snapshotDate} data-software-total={model.total}>
+  return <article className="workspace-page software-insights is-story" tabIndex={0} aria-label="Installed Software Insights" data-software-snapshot={model.snapshotDate} data-software-total={model.total}>
     {model.total ? <SoftwareInsightsBriefing model={model} scope={scope} /> : <SoftwareEmptyState />}
     <SoftwareMethodology unnamed={model.unnamed} />
   </article>;

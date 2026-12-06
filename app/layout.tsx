@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import "./globals.css";
+import "./workspace-table-layout.css";
+import "./workspace-responsive-layout.css";
 import { CmdbDrillThroughProvider } from "@/components/cmdb-drill-through";
 import { FilterLoadingOverlay } from "@/components/filter-loading-overlay";
 import { WorkspaceHeaderControls } from "@/components/workspace-header-controls";

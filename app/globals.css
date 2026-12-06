@@ -63,8 +63,7 @@
   .topology-impact-graph .impact-graph-inspector { border-left: 0; border-top: 1px solid #294251; max-height: 34rem; }
 }
 @media (min-width: 761px) {
-  .topology-workspace { --topology-panel-height: 44rem; }
-  .topology-results, .topology-main { display: flex; flex-direction: column; height: var(--topology-panel-height); }
+  .topology-results, .topology-main { display: flex; flex-direction: column; }
   .topology-results > header, .topology-results > footer { flex: none; }
   .topology-results > ul { flex: 1; min-height: 0; max-height: none; }
   .topology-results > ul:empty { display: none; }
@@ -100,7 +99,9 @@ html:has(.topology-fullscreen[open]) { scrollbar-gutter: auto; }
 .topology-relationship-list { display: grid; gap: .5rem; margin: 1rem 0; font-size: .75rem; max-height: 22rem; overflow-y: auto; }
 .topology-relationship-list li { display: flex; flex-wrap: wrap; gap: .5rem; border-bottom: 1px solid #254353; padding-bottom: .5rem; }
 .topology-relationship-list span { color: #9ebbc9; }
-.topology-method { padding: 0 .3rem; }
+.topology-method { margin-top: .45rem; }
+.topology-method summary { cursor: pointer; }
+.topology-method > p { margin-top: .35rem; }
 @media (max-width: 1150px) { .topology-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .topology-workspace { grid-template-columns: 15rem minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .topology-hero { flex-direction: column; gap: .6rem; padding: 1rem; } .topology-snapshot { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; }
@@ -263,7 +264,8 @@ html:has(.topology-fullscreen[open]) { scrollbar-gutter: auto; }
   .executive-hero, .executive-detail-grid { grid-template-columns: 1fr; }.executive-window { border-left: 0; border-top: 1px solid #3b5b69; padding: 1rem 0 0; }.executive-window > strong { font-size: 2.4rem; }.executive-window svg { display: none; }.executive-scorecards, .executive-mini-grid, .executive-decisions > div { grid-template-columns: 1fr; }.executive-scorecard { position: relative; padding: 1.1rem; }.executive-scorecard > .executive-chart { position: absolute; width: 35%; right: 1rem; top: 2.3rem; }.executive-value { font-size: 3rem; margin-top: .5rem; }.executive-metric-label { margin: .2rem 0 .7rem; }.executive-context { flex-direction: column; align-items: flex-start; gap: .3rem; }.executive-context > span { text-align: left; }.executive-server-priorities li > span { display: block; width: 100%; margin-bottom: .4rem; }.executive-mini-card { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }.executive-mini-card h3, .executive-mini-card > div:not(.executive-chart), .executive-mini-card > p { grid-column: 1; }.executive-mini-card > .executive-chart { grid-column: 2; grid-row: 1 / 4; }.executive-masthead > div { align-items: flex-start; }.executive-masthead label { align-items: flex-start; flex-direction: column; gap: .3rem; }.executive-masthead > div > button { align-self: flex-end; }.executive-tool { grid-template-columns: 1fr auto; }.executive-tool > .executive-tool-bar { grid-column: 1; grid-row: 2; }.executive-tool > strong { grid-column: 2; grid-row: 2; }.executive-tool > .executive-movement { grid-column: 1 / -1; }.executive-methodology > div { padding: 0 .6rem .6rem; }
 }
 
-.workspace-page.governance-insights, .software-insights-briefing, .workspace-page.discovery-insights, .workspace-page.endpoint-insights, .workspace-page.vulnerability-insights { container-type: inline-size; height: auto; min-height: 100%; overflow: visible; gap: 0; max-width: 1480px; margin: 0 auto; color: #dcebf2; --insight-cyan: #74d9ee; --insight-mint: #78e4c5; --insight-rose: #ff9aa7; --insight-amber: #f0cc84; --insight-slate: #a3b7c8; }
+.workspace-page.governance-insights, .workspace-page.discovery-insights { container-type: inline-size; height: auto; min-height: 100%; overflow: visible; gap: 0; max-width: 1480px; margin: 0 auto; color: #dcebf2; --insight-cyan: #74d9ee; --insight-mint: #78e4c5; --insight-rose: #ff9aa7; --insight-amber: #f0cc84; --insight-slate: #a3b7c8; }
+.software-insights-briefing, .workspace-page:is(.software-insights, .endpoint-insights, .vulnerability-insights) { container-type: inline-size; display: block; gap: 0; max-width: 1480px; margin: 0 auto; color: #dcebf2; --insight-cyan: #74d9ee; --insight-mint: #78e4c5; --insight-rose: #ff9aa7; --insight-amber: #f0cc84; --insight-slate: #a3b7c8; }
 .governance-insights svg, .software-insights-briefing svg, .discovery-insights svg { width: 24px; height: 24px; flex: none; }
 /* Vulnerability briefing: shared Insight theme, explicit observation units and expandable evidence facets. */
 .vulnerability-insights :is(a, summary):focus-visible { outline: 2px solid #85e9d5; outline-offset: 3px; border-radius: .2rem; }
@@ -694,7 +696,7 @@ html:has(.service-impact-graph-popup.is-fullscreen[open]) { scrollbar-gutter: au
   .workspace-scope-actions { flex-direction: column; }
   .workspace-scope-actions button { width: 100%; }
 }
-.workspace-page { display: flex; flex-direction: column; gap: .65rem; width: 100%; min-width: 0; height: 100%; min-height: 36rem; overflow: hidden; }
+.workspace-page { display: flex; flex-direction: column; gap: .65rem; width: 100%; min-width: 0; height: 100%; min-height: 0; overflow-y: auto; }
 .workspace-view-title { flex: none; font-size: 1.25rem; font-weight: 600; color: #e3f3ff; padding: .25rem 0 .5rem; }
 .workspace-content :focus-visible, .workspace-header :focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
 @media (max-width: 760px) {
@@ -724,7 +726,7 @@ html:has(.service-impact-graph-popup.is-fullscreen[open]) { scrollbar-gutter: au
 .software-table .software-file-path { min-width: 15rem; max-width: 25rem; font-family: Consolas, "Courier New", monospace; font-size: .7rem; }
 .software-product-name { font-weight: 500; color: #d7eaf5; }
 .software-table td:first-child { min-width: 13rem; }
-.endpoint-explorer { display: flex; flex-direction: column; gap: 1rem; height: 100%; min-height: 46rem; color: #d9e8f2; }
+.endpoint-explorer { gap: 1rem; color: #d9e8f2; }
 .endpoint-hero { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: .35rem .15rem .5rem; flex: none; }
 .endpoint-eyebrow { color: #73bdcf; font-size: .65rem; text-transform: uppercase; letter-spacing: .16em; }
 .endpoint-hero h1 { margin-top: .35rem; font-size: clamp(1.5rem, 2vw, 2rem); font-weight: 600; letter-spacing: -.025em; color: #edf8ff; }
@@ -781,7 +783,7 @@ html:has(.service-impact-graph-popup.is-fullscreen[open]) { scrollbar-gutter: au
 .endpoint-filter-sort > button:hover, .endpoint-filter-sort > button[aria-pressed="true"] { background: #1b3d50; border-color: #6ccedc; color: #effaff; }
 .endpoint-filter-sort > .endpoint-clear-sort { border: 0; padding: .15rem 0; color: #89d5e7; font-size: .68rem; }.endpoint-filter-sort > .endpoint-clear-sort:hover { background: transparent; text-decoration: underline; }
 .endpoint-filter-sort > button:disabled { opacity: .45; cursor: default; text-decoration: none; }
-@media (max-width: 1250px) { .endpoint-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }.endpoint-chart-bars { height: 7rem; }.endpoint-explorer { height: auto; min-height: 100%; }.endpoint-table-scroll { max-height: 34rem; }.endpoint-results { flex: none; } }
+@media (max-width: 1250px) { .endpoint-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }.endpoint-chart-bars { height: 7rem; } }
 @media (max-width: 760px) { .endpoint-hero { align-items: flex-start; }.endpoint-total { padding-left: .7rem; }.endpoint-total strong { font-size: 1.6rem; }.endpoint-summary-caption > span:last-child { display: none; }.endpoint-toolbar { flex-wrap: wrap; }.endpoint-toolbar-actions { width: 100%; }.endpoint-toolbar-actions > input { width: 100%; min-width: 0; }.endpoint-pagination { flex-wrap: wrap; }.endpoint-pagination > div { flex-wrap: wrap; }.endpoint-charts { gap: .5rem; }.endpoint-chart { padding: .7rem; } }
 @media (max-width: 480px) { .endpoint-charts { grid-template-columns: 1fr; }.endpoint-total { display: none; } }
 @media (prefers-reduced-motion: reduce) { .endpoint-chart-track > span { transition: none; } }
@@ -864,7 +866,15 @@ html:has(.service-impact-graph-popup.is-fullscreen[open]) { scrollbar-gutter: au
 .coverage-radar-tool[href]:hover { background: #254454; }
 .coverage-explorer-drawer aside { background: #091a28; border: 1px solid #355468; border-radius: .65rem; }
 .coverage-explorer-drawer .panel-alt { background: #102536; border: 1px solid #294454; border-radius: .5rem; }
-.coverage-assets-results .endpoint-table { min-width: 72rem; }
+.coverage-explorer-drawer.measure-scope-panel { width: min(78rem, 100vw); }
+.coverage-explorer-drawer .coverage-assets-results .endpoint-table { min-width: 0; }
+.coverage-explorer-drawer .coverage-assets-results :is(.endpoint-column-trigger, .endpoint-address) { white-space: normal; overflow-wrap: anywhere; }
+.coverage-explorer-drawer .coverage-assets-results .endpoint-name { min-width: 0; }
+@media (max-width: 760px) {
+  .coverage-explorer-drawer .measure-scope-content { padding: .75rem; }
+  .coverage-explorer-drawer .coverage-assets-results :is(.endpoint-column-trigger, .endpoint-table td) { padding: .5rem .2rem; }
+  .coverage-explorer-drawer .coverage-assets-results .endpoint-column-trigger { flex-wrap: wrap; gap: .2rem; }
+}
 .discovery-compliance-results .endpoint-table { min-width: 100rem; }
 .coverage-assets-table th { padding: 0; text-transform: none; letter-spacing: normal; font-size: .72rem; }
 .coverage-assets-toolbar { flex-wrap: wrap; margin-top: 1rem; padding-left: 0; padding-right: 0; }
@@ -1110,7 +1120,7 @@ a {
 }
 
 /* Discovery operational overview */
-.workspace-page.discovery-overview { container-type: inline-size; height: auto; min-height: 100%; overflow: visible; gap: .65rem; padding-bottom: .4rem; }
+.workspace-page.discovery-overview { container-type: inline-size; gap: .65rem; }
 .discovery-overview a:hover { background-color: #ffffff06; }.discovery-overview a:focus-visible, .discovery-overview summary:focus-visible { outline: 2px solid #73d8e7; outline-offset: 3px; border-radius: .25rem; }
 
 /* Report catalogue follows the Discovery explorer layout and controls. */
@@ -1139,7 +1149,7 @@ a {
 @media (max-width: 760px) { .workspace-page.reports-page { height: auto; min-height: 100%; overflow: visible; }.report-results { flex: none; height: 38rem; } }
 
 /* Observed Measures uses the Discovery explorer controls and compact dashboard rhythm. */
-.workspace-page.measures-page { gap: .75rem; min-height: 44rem; }
+.workspace-page.measures-page { gap: .75rem; }
 .measures-page .endpoint-hero h1 { font-size: clamp(1.35rem, 1.8vw, 1.75rem); }.measures-page .endpoint-total strong { font-size: 1.6rem; }
 .measures-explorer { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: .65rem; }
 .measure-scope-link { color: #92d8e6; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
@@ -1299,7 +1309,7 @@ a {
 .measures-name > button { display: flex; align-items: baseline; gap: .5rem; text-align: left; color: #d5eaf5; font-weight: 500; line-height: 1.45; }
 .measures-name .measure-disclosure-icon { flex: none; color: #79bdcc; }
 .measures-name strong { white-space: nowrap; color: #92d8e6; font-weight: 600; }
-.measures-explorer > .endpoint-charts { grid-template-columns: minmax(0, 1fr); }
+.measures-explorer > .workspace-overview > .endpoint-charts { grid-template-columns: minmax(0, 1fr); }
 .measures-explorer .endpoint-chart-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .5rem; height: auto; }
 .measure-result-badges { display: flex; flex-wrap: wrap; gap: .25rem; }.measure-result { display: inline-block; flex: none; width: 7rem; padding: .15rem .4rem; border: 1px solid #3f5666; border-radius: .3rem; font-size: .63rem; text-align: center; white-space: nowrap; }.measure-result.is-gap { color: #f0b893; border-color: #856047; background: #663b201f; }.measure-result.is-unknown { color: #d6c0f1; border-color: #66557e; background: #6e479322; }.measure-result.is-good { color: #9adecb; border-color: #3e786b; background: #296b5422; }.measure-result.is-empty { color: #98afbd; }
 .measures-score { min-width: 7rem; }.measures-score strong { color: #a5dfdb; font-weight: 500; }.measures-score progress { width: 100%; display: block; height: .25rem; border: 0; margin-top: .35rem; border-radius: .5rem; background: #223c4c; accent-color: #5bbcac; }.measures-score progress::-webkit-progress-bar { background: #223c4c; border-radius: .5rem; }.measures-score progress::-webkit-progress-value { background: #5bbcac; border-radius: .5rem; }
@@ -1328,7 +1338,6 @@ a {
 .measures-duration-segment { display: flex; flex: none; justify-content: center; align-items: center; height: 100%; overflow: hidden; color: #06111b; font-weight: 600; font-size: .63rem; font-variant-numeric: tabular-nums; }
 .measures-duration-segment:first-child { border-radius: .2rem 0 0 .2rem; }.measures-duration-segment:last-child { border-radius: 0 .2rem .2rem 0; }.measures-duration-segment:only-child { border-radius: .2rem; }.measures-duration-segment:hover { filter: brightness(1.18); }
 .measures-page button:focus-visible, .measures-page a:focus-visible, .measures-page select:focus-visible { outline: 2px solid #73d8e7; outline-offset: 3px; border-radius: .25rem; }
-@media (max-width: 1250px) { .workspace-page.measures-page { height: auto; min-height: 100%; overflow: visible; }.measures-results { min-height: 28rem; }.measures-results .endpoint-table-scroll { max-height: 36rem; } }
 @media (max-width: 760px) { .measures-result-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }.measures-page .endpoint-hero { flex-wrap: wrap; }.measures-results .endpoint-toolbar-actions > input { width: 100%; }.measures-results .endpoint-pagination, .measures-results .endpoint-pagination > div { flex-wrap: wrap; }.measures-results .endpoint-table-scroll { container-type: inline-size; }.measures-definition { grid-template-columns: 1fr; max-width: calc(100cqw - 1.75rem); } }
 
 /* Findings tables share the Endpoint Explorer controls in pages and nested dialogs. */
@@ -1339,9 +1348,6 @@ a {
 .findings-data-table .endpoint-table-scroll { max-height: none; }
 .findings-data-table .endpoint-pagination, .findings-data-table .endpoint-pagination > div { flex-wrap: wrap; gap: .5rem; }
 .findings-data-table .endpoint-pagination { padding: .55rem .8rem; }
-.workspace-content:has(> .spi-measures-page) { container: spi-workspace / size; }
-.workspace-page.spi-measures-page { height: 100%; min-height: 0; overflow: hidden; }
-.spi-measures-page .measures-results { height: auto; min-height: 0; }
 /* Contain the visually hidden CI breakdown captions within the scrolling table. */
 .spi-measures-page .endpoint-table-scroll { position: relative; }
 .spi-measures-page .endpoint-chart-bars { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
@@ -1352,11 +1358,6 @@ a {
   .spi-measures-page .endpoint-chart-bars > button { padding-block: .2rem; }
   .spi-measures-page .endpoint-toolbar { padding: .45rem .55rem; gap: .45rem; }
 }
-/* Short workspaces need one scroll region for the controls and table together. */
-@container spi-workspace (max-height: 27rem) or ((max-width: 25rem) and (max-height: 32.5rem)) {
-  .workspace-page.spi-measures-page { overflow: auto; }
-  .spi-measures-page :is(.measures-explorer, .measures-results, .endpoint-table-scroll) { flex: none; }
-}
 .findings-explorer-table { min-width: 950px; }
 .endpoint-column-label { display: block; padding: .8rem .85rem; white-space: nowrap; color: #b3cbd9; }
 .findings-explorer-table td { padding: .65rem .8rem; vertical-align: top; }
@@ -1365,9 +1366,6 @@ a {
 .findings-explorer-table td:has(button), .findings-explorer-table td:has(a) { min-width: 12rem; }
 .findings-register { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; gap: .6rem; }
 .findings-table-host { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
-.workspace-page.findings-page { height: auto; min-height: 100%; overflow: visible; }
-.findings-page .findings-register { flex: 1; height: auto; }
-.findings-page .findings-table-host { flex: 1 0 auto; height: clamp(22rem, 56vh, 42rem); }
 .findings-page .findings-spi-code { min-width: 0; white-space: nowrap; }
 .findings-summary { margin-top: .8rem; }
 .findings-summary-grid {
@@ -1551,8 +1549,7 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
 .coverage-explorer-radar { container-type: inline-size; }
 .coverage-explorer-radar > figure { margin-block: auto; }
 .coverage-explorer-radar .coverage-radar-area { --coverage-radar-height: clamp(15rem, 26vw, 20rem); }
-.coverage-tool-results.findings-data-table { height: auto; min-height: 0; }
-.coverage-tool-results .endpoint-table-scroll { position: relative; max-height: 32rem; }
+.coverage-tool-results .endpoint-table-scroll { position: relative; }
 @container (max-width: 47rem) {
   .coverage-tool-overview { grid-template-columns: minmax(0, 1fr); }
   .coverage-drill-throughs .discovery-overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1650,16 +1647,9 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
 .remediation-priorities-legend li { display: flex; align-items: center; gap: .35rem; }
 .remediation-priorities-legend li > span { flex: none; width: .55rem; height: .55rem; border-radius: .15rem; }
 .remediation-priorities-figure { min-width: 0; }
-.remediation-priorities-scroll-hint { display: none; }
-@container (max-width: 47rem) {
-  .remediation-priorities-scroll-hint { display: block; margin-bottom: .45rem; color: #a8c4d6; font-size: .72rem; }
-}
 .remediation-priorities-scroll {
   overflow-x: auto; border: 1px solid #294655; border-radius: .65rem; background: #0a1b28;
   scrollbar-color: #45687b #0a1b28;
-}
-.remediation-priorities-scroll:focus-visible {
-  outline: 2px solid #73d8e7; outline-offset: 3px;
 }
 .remediation-priorities-graph {
   display: grid; grid-template-columns: 5rem minmax(0, 1fr); min-width: 44rem; padding: 2.15rem 1rem .85rem 0;
@@ -1790,3 +1780,102 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
   .network-risk-header-actions { justify-content: flex-start; }
 }
 @container (max-width: 300px) { .discovery-overview-metrics { grid-template-columns: minmax(0, 1fr); } }
+
+
+/* Workspace views share the End Point Explorer's inset at the bottom of the viewport. */
+@media screen {
+  .workspace-layout { grid-template-rows: minmax(0, 1fr); }
+  .workspace-content { container: workspace / size; }
+
+  .workspace-overview {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: inherit;
+    min-height: 0;
+    max-height: 55%;
+    overflow-y: auto;
+  }
+  .workspace-overview > * { flex-shrink: 0; }
+
+  .endpoint-explorer > .endpoint-results,
+  .measures-explorer > .measures-results,
+  .findings-page .findings-table-host > .endpoint-results,
+  .coverage-tool-table-host > .endpoint-results {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .endpoint-explorer > .endpoint-results > .endpoint-active-filters,
+  .workspace-page .findings-data-table > .endpoint-active-filters {
+    max-height: 20%;
+    overflow-y: auto;
+  }
+  .workspace-page .endpoint-results .endpoint-table-scroll { max-height: none; }
+
+  .findings-page .findings-register { flex: 1; height: auto; }
+  .findings-page .findings-register > .panel {
+    flex: 0 0 auto;
+    max-height: 50%;
+    overflow-y: auto;
+  }
+  .coverage-tool-table-host {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .network-risk-page > [role="tabpanel"]:not([hidden]) {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+  }
+  .workspace-page.topology-explorer { gap: 1rem; padding-bottom: 0; }
+  .topology-explorer > .topology-hero { flex: none; }
+  .topology-lookup { flex: 0 0 auto; max-height: 45%; overflow-y: auto; }
+  .topology-workspace { flex: 1; min-height: 0; align-items: stretch; }
+  .topology-workspace > :is(.topology-results, .topology-main) { min-height: 0; overflow-y: auto; }
+  .topology-workspace .topology-graph-mode-panel { min-height: 25rem; }
+  .topology-evidence[open] { max-height: min(32%, 12rem); overflow-y: auto; }
+
+  @container workspace (height < 34rem) {
+    .topology-results > ul { flex: none; max-height: 15rem; }
+  }
+
+  @media (min-width: 761px) {
+    .topology-workspace > .topology-main > .topology-welcome {
+      justify-content: safe center;
+      min-height: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .topology-workspace { grid-auto-rows: max-content; overflow-y: auto; }
+  }
+
+  /* At short heights, scroll controls and rows together inside the anchored results panel. */
+  @container workspace (height < 30rem) or ((width < 25rem) and (height < 33rem)) {
+    .workspace-page .workspace-overview { max-height: 35%; }
+    .workspace-page .findings-register > .panel { max-height: 40%; }
+    .workspace-page :is(.endpoint-explorer > .endpoint-results, .measures-results, .findings-table-host > .endpoint-results, .coverage-tool-table-host > .endpoint-results) {
+      overflow-y: auto;
+    }
+    .workspace-page :is(.endpoint-explorer > .endpoint-results, .measures-results, .findings-table-host > .endpoint-results, .coverage-tool-table-host > .endpoint-results)
+      > :is(.endpoint-table-scroll, .endpoint-active-filters) {
+      flex: none;
+      max-height: none;
+      overflow-y: visible;
+    }
+  }
+}
+
+.endpoint-results-note {
+  flex: none;
+  max-height: 30%;
+  overflow-y: auto;
+  padding: .35rem .8rem;
+  border-top: 1px solid #294454;
+}

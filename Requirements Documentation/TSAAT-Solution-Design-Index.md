@@ -5,6 +5,7 @@ The workspace has Governance, Cyber Security, Discovery, Observed Measures and F
 | Area | Current contract |
 | --- | --- |
 | Home and header scope | [Workspace](01-Home-Redirect.md) |
+| Shared page layout | [Workspace layout](../docs/ui-design.md#workspace-layout) |
 | Governance | [Installed Software Insights](18-Installed-Software-Insights.md), [End Point Insights](22-End-Point-Insights.md), [Security Vulnerability Insights](23-Security-Vulnerability-Insights.md) |
 | Cyber Security | [Network Risk Profile](03-Networks.md), [ICT System Risk Profile](05-ICT-Systems.md) |
 | Discovery | [Inventory and Discovery Compliance Explorers](07-Discovery.md), [Topology Explorer](20-Topology-Explorer.md) |

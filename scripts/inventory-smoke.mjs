@@ -21,6 +21,85 @@ import { checkPersonaCatalogue } from './persona-catalogue-smoke.mjs';
 import { checkObservedMeasures } from './observed-measures-smoke.mjs';
 import { checkDiscoveryCoverage } from './discovery-coverage-smoke.mjs';
 
+const explorerViews = ['endpoints', 'installed-software', 'security-vulnerabilities', 'shadow-it', 'topology'];
+const workspaceRoutes = [
+  ...[...explorerViews, 'tools', 'compliance'].map(view => '/discovery-coverage?discoveryView=' + view),
+  '/network-risk-profile',
+  '/ict-system-risk-profile',
+  '/findings',
+  '/measures?measuresTab=measures-kpi',
+  '/measures?measuresTab=measures-spi',
+  '/governance/installed-software-insights',
+  '/governance/end-point-insights',
+  '/governance/security-vulnerability-insights',
+];
+
+export async function checkWorkspaceLayout(page, { base, date }) {
+  const sizes = [{ width: 1600, height: 1000 }, { width: 390, height: 844 }, { width: 1024, height: 600 }];
+  const referenceBottoms = new Map();
+
+  try {
+    for (const route of [...workspaceRoutes, '/documents/generate']) {
+      const isEndpointExplorer = route === workspaceRoutes[0];
+      const url = new URL(route, base);
+      const isSystemProfile = route === '/ict-system-risk-profile';
+      url.searchParams.set(isSystemProfile ? 'system' : 'network', isSystemProfile ? 'sys-1' : 'net-1');
+      url.searchParams.set('dataDate', date);
+      if (route === '/documents/generate') {
+        url.searchParams.set('source', '/api/networks/remediation-report?' + url.searchParams.toString());
+      }
+      await page.setViewport(sizes[0]);
+      const response = await page.goto(url.href, { waitUntil: 'networkidle0', timeout: 120000 });
+      assert.equal(response.status(), 200, route);
+      await page.waitForSelector('dialog.loading-modal[open]', { hidden: true });
+      if (route === '/documents/generate') {
+        await page.waitForSelector('.document-generation-page button.endpoint-export:enabled');
+      }
+
+      for (const size of sizes) {
+        const viewport = size.width + 'x' + size.height;
+        const label = route + ' at ' + viewport;
+        await page.setViewport(size);
+        const layout = await page.$eval('#workspace', workspace => {
+          const surface = workspace.querySelector(':scope > .workspace-page');
+          const paddingBottom = parseFloat(getComputedStyle(workspace).paddingBottom);
+          const finalPanel = surface?.matches('.endpoint-explorer, .coverage-explorer, .findings-page, .measures-page, .document-generation-page')
+            ? surface.querySelector('.endpoint-results')
+            : surface?.querySelector(':scope > [role="tabpanel"]:not([hidden]), :scope > .topology-workspace');
+          const overflowing = [workspace, ...workspace.querySelectorAll('*')].filter(element => {
+            if (!(element instanceof HTMLElement) || !element.clientWidth || element.scrollWidth <= element.clientWidth + 1) return false;
+            const { overflowX } = getComputedStyle(element);
+            return overflowX === 'auto' || overflowX === 'scroll';
+          }).map(element => element.id || element.className || element.tagName);
+
+          return {
+            heading: surface?.querySelector('h1')?.textContent,
+            surfaceBottom: surface?.getBoundingClientRect().bottom,
+            frameBottom: workspace.getBoundingClientRect().bottom - paddingBottom,
+            finalPanelBottom: finalPanel?.getBoundingClientRect().bottom,
+            documentOverflow: document.documentElement.scrollWidth - window.innerWidth,
+            workspaceOverflow: workspace.scrollWidth - workspace.clientWidth,
+            overflowing,
+          };
+        });
+        assert(layout.heading, label + ' renders its scoped view');
+        assert(layout.documentOverflow <= 1 && layout.workspaceOverflow <= 1, label + ' fits the available width');
+        assert.deepEqual(layout.overflowing, [], label + ' has no horizontal scrolling regions');
+        if (isEndpointExplorer) {
+          assert(Math.abs(layout.frameBottom - layout.finalPanelBottom) <= 1, label + ' table meets the workspace bottom');
+          referenceBottoms.set(viewport, layout.finalPanelBottom);
+        }
+        assert(Math.abs(layout.surfaceBottom - referenceBottoms.get(viewport)) <= 1, label + ' meets the End Point Explorer bottom');
+        if (layout.finalPanelBottom !== undefined) {
+          assert(Math.abs(layout.finalPanelBottom - referenceBottoms.get(viewport)) <= 1, label + ' final panel meets the workspace bottom');
+        }
+      }
+    }
+  } finally {
+    await page.setViewport(sizes[0]);
+  }
+  console.log('Workspace layout matched End Point Explorer on 15 workspace views and the document page at desktop, narrow and short sizes.');
+}
 /** Same compiled feature checks and selected history for both providers. All mutable stores are isolated. */
 export async function checkInventoryRuntime(provider) {
   assert(['json','sql'].includes(provider));
@@ -72,11 +151,9 @@ export async function checkInventoryRuntime(provider) {
       assert.equal(response.status(),200,route);await page.waitForSelector('dialog.loading-modal[open]',{hidden:true});
       assert(!await page.$('[data-nextjs-dialog-overlay]'),route);assert.deepEqual(errors,[],route);
     }
-    const explorerViews=['endpoints','installed-software','security-vulnerabilities','shadow-it','topology'];
-    const routes=['/governance/installed-software-insights','/governance/end-point-insights','/governance/security-vulnerability-insights',
-      '/findings','/measures','/measures?measuresTab=measures-kpi','/measures?measuresTab=measures-spi','/network-risk-profile','/ict-system-risk-profile',
-      ...[...explorerViews,'tools','compliance'].map(view=>'/discovery-coverage?discoveryView='+view)];
+    const routes=[...workspaceRoutes,'/measures'];
     for(const route of routes)for(const [scope,selected]of [['network=net-1',date],['system=sys-1',historicalDate],['network=net-1&securityDomain=NONE',date]])await navigate(route,scope,selected);
+    await checkWorkspaceLayout(page,{base,date});
     for(const route of ['/report','/cyber-cop','/governance/trends','/governance/insights','/governance/discovery-insights','/discovery-coverage?discoveryView=patch-management','/discovery-coverage?discoveryView=installed-software-insights']){
       await navigate(route);assert((await page.$eval('main',node=>node.textContent)).includes('retired'),route);
     }

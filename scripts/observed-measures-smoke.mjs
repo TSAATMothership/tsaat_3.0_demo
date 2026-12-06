@@ -55,7 +55,8 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
   async function assertSpiScrollLayout(shortWorkspace = false) {
     const layout = await page.$eval(".spi-measures-page", spi => {
       const workspace = spi.closest(".workspace-content");
-      const table = spi.querySelector(".endpoint-table-scroll");
+      const results = spi.querySelector(".measures-results");
+      const table = results.querySelector(".endpoint-table-scroll");
       const pagination = spi.querySelector(".endpoint-pagination");
       const finish = pagination.getBoundingClientRect().bottom;
       table.scrollTop = table.scrollHeight;
@@ -63,18 +64,19 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
       const paginationStaysVisible = finish <= workspace.getBoundingClientRect().bottom + 1 &&
         Math.abs(pagination.getBoundingClientRect().bottom - finish) <= 1;
       table.scrollTop = 0;
-      spi.scrollTop = spi.scrollHeight;
-      const spiScrolls = spi.scrollTop > 0;
-      const bottomReachable = pagination.getBoundingClientRect().bottom <= spi.getBoundingClientRect().bottom + 1;
-      spi.scrollTop = 0;
+      results.scrollTop = results.scrollHeight;
+      const resultsScroll = results.scrollTop > 0;
+      const bottomReachable = pagination.getBoundingClientRect().bottom <= results.getBoundingClientRect().bottom + 1;
+      results.scrollTop = 0;
       return { outerOverflow: workspace.scrollHeight - workspace.clientHeight,
-        tableScrolls, spiScrolls, paginationStaysVisible, bottomReachable };
+        pageOverflow: spi.scrollHeight - spi.clientHeight,
+        tableScrolls, resultsScroll, paginationStaysVisible, bottomReachable };
     });
-    assert(layout.outerOverflow <= 1, "Expanded SPI details fit without an outer vertical scrollbar.");
+    assert(layout.outerOverflow <= 1 && layout.pageOverflow <= 1, "Expanded SPI details fit the workspace.");
     if (shortWorkspace) {
-      assert(layout.spiScrolls && !layout.tableScrolls && layout.bottomReachable, "A short SPI workspace uses one scroll area with reachable pagination.");
+      assert(layout.resultsScroll && !layout.tableScrolls && layout.bottomReachable, "The short SPI results panel scrolls through pagination.");
     } else {
-      assert(layout.tableScrolls && !layout.spiScrolls && layout.paginationStaysVisible, "The SPI table scrolls independently of pagination.");
+      assert(layout.tableScrolls && !layout.resultsScroll && layout.paginationStaysVisible, "The SPI table scrolls independently of pagination.");
     }
   }
   try {

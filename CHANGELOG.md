@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06 - Workspace layout
+
+- Align workspace pages to the End Point Explorer height. Reflow content to fit without horizontal scrollbars and allow vertical scrolling within tables and sections.
+
+## 2026-12-06 - Discovery Tool Coverage
+
+- Widen the selected tool’s missing coverage panel and wrap its table content on narrow screens.
+
 ## 2026-12-05 - Risk Profile trend
 
 - Fade the vertical trend guide in when the pointer enters the chart and out when it leaves.

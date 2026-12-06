@@ -11,7 +11,7 @@ SPI definitions specify applicable CI types, configurable rules, parameters and 
 
 The explorer tables show the ID and measure name together in the Indicator column. The tables support search, column filters and numeric sorting. Every measure starts expanded to show its definition, success measure, remediation actions, contacts and available CI breakdown. Select the indicator to collapse or reopen its details. ICT system and network counts open keyboard-accessible tables of the relevant scope.
 
-The SPI table scrolls within the workspace with its search and pagination visible. In short viewports the SPI page uses a single scroll area for the controls and table together.
+The KPI and SPI tables scroll vertically inside the workspace with search and pagination visible where space permits. Short viewports use a scrollable section that keeps the controls and table reachable.
 
 Select a Compliant, Non-compliant or Unknown count to open End Point Explorer in a new browser window or tab. The link keeps the selected scope and snapshot and filters to that indicator and outcome. SPI breakdown links also filter by CI type group. KPI counts represent ICT system checks. Their links show in-scope endpoints associated with the matching systems, so the endpoint total can differ from the system count. Export uses the same endpoint selection.
 

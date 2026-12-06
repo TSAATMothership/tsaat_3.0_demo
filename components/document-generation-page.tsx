@@ -6,7 +6,7 @@ import { documentSourceMatchesHeader, isDocumentSourcePath } from "@/lib/documen
 export function DocumentGenerationPage({ source }: { source: string }) {
   const header = useSearchParams();
   const selectionMatches = documentSourceMatchesHeader(source, new URLSearchParams(header.toString()));
-  return <div className="workspace-page"><section className="endpoint-results p-6">
+  return <div className="workspace-page document-generation-page"><section className="endpoint-results p-6">
     <h1 className="text-2xl font-semibold">Generate document</h1>
     {isDocumentSourcePath(source) ? <>
       <p className="my-4">Generate the document for the scope and snapshot in this link. The file will download when it is ready.</p>

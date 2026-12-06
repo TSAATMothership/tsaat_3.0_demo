@@ -93,7 +93,7 @@ export function TopologyExplorer({ model }: { model: TopologyExplorerModel }) {
   const clearLegacy = (key: TopologyFilterColumn) => { const next = { ...legacy, [key]: "" }; setLegacy(next); setPage(1); saveLookup(next, filters, selectedId, mode, allResults); };
   const clearAll = () => { const next = emptyTopologyLookup(); setLegacy(next); setFilters({}); setPage(1); setOpenColumn(null); saveLookup(next, {}, selectedId, mode, allResults); };
   const activeFilters = TOPOLOGY_FILTER_COLUMNS.filter(({ key }) => filters[key]?.length || legacy[key]);
-  return <article className="topology-explorer" data-snapshot={model.snapshotDate} data-topology-mode={mode} data-topology-selection={allResults ? "all" : "single"}>
+  return <article className="workspace-page topology-explorer" data-snapshot={model.snapshotDate} data-topology-mode={mode} data-topology-selection={allResults ? "all" : "single"}>
     <header className="topology-hero panel">
       <div><p className="endpoint-eyebrow">Discovery / Recorded relationships</p><h1>Topology Explorer</h1>
         <p>Find a CI. Follow its connections from infrastructure to the services and mission services it supports.</p></div>
@@ -114,6 +114,9 @@ export function TopologyExplorer({ model }: { model: TopologyExplorerModel }) {
         </span>)}
       </div>}
       <p>Search a filter menu, then select matching values. Selections within a field combine with OR; different fields combine with AND. Counts show matching CIs and respect the other filters. Software, CVE and IP filters use endpoint evidence only.</p>
+      <details className="topology-method"><summary>How to read this topology</summary>
+        <p>Both views use the header scope, selected Security Domains and snapshot. Dependencies shows recorded model relationships and member CIs. Business Impact shows the higher-level context; any ARP links are labelled observations. Services and mission services associate independently with ICT systems. These views do not predict outages.</p>
+      </details>
     </section>
     <div className="topology-workspace">
       <aside className="topology-results panel" aria-label="CI lookup results">
@@ -151,7 +154,6 @@ export function TopologyExplorer({ model }: { model: TopologyExplorerModel }) {
       <ul className="topology-relationship-list">{trace.edges.map(edge => <li key={edge.id}><strong>{trace.nodes.find(node => node.id === edge.source)?.name}</strong><span>{edge.label} →</span><strong>{trace.nodes.find(node => node.id === edge.target)?.name}</strong></li>)}</ul>
       {!trace.edges.length && <p>No recorded relationships are available for this CI within the applied scope.</p>}
     </details>}
-    <p className="topology-method">Both views use the header scope, selected Security Domains and snapshot. Dependencies shows recorded model relationships and member CIs. Business Impact shows the higher-level context; any ARP links are labelled observations. Services and mission services associate independently with ICT systems. These views do not predict outages.</p>
   </article>;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { fitTableRow } from "@/components/fit-table-row";
 import { generateDocumentFromUrl } from "@/lib/documents/client";
 
 import { useMemo, useState } from "react";
@@ -60,22 +61,24 @@ export function ShadowItExplorer({ rows, snapshotDate, scope, initialFilters }: 
     }
     finally { setExporting(false); }
   };
-  return <div className="endpoint-explorer shadow-explorer">
+  return <div className="workspace-page endpoint-explorer shadow-explorer">
     <header className="endpoint-hero">
       <div><p className="endpoint-eyebrow">Discovery / Unclassified network endpoints</p><h1>Shadow IT Explorer</h1>
         <p className="endpoint-description">Investigate IP Nodes detected by scans and endpoint ARP tables.</p></div>
       <div className="endpoint-total"><span>Total IP Node records in scope</span><strong>{number(rows.length)}</strong><small>Snapshot · {snapshotDate}</small></div>
     </header>
-    <div className="endpoint-summary-caption"><span>IP Nodes at a glance</span><span>Click a chart bar to filter · Counts respect other filters</span></div>
-    <div className="endpoint-charts">
-      <SummaryChart title="Discovery approach" subtitle="How each unknown address was observed" counts={facets.discoveryApproach} selected={filters.columns.discoveryApproach ?? []}
-        onSelect={(value) => changeColumn("discoveryApproach", toggle(filters.columns.discoveryApproach ?? [], value))} tone="tone-amber" />
-      <SummaryChart title="Discovered by" subtitle="Sources reporting IP Node observations" counts={facets.discoveredBy} selected={filters.columns.discoveredBy ?? []}
-        onSelect={(value) => changeColumn("discoveredBy", toggle(filters.columns.discoveredBy ?? [], value))} tone="tone-violet" />
-      <SummaryChart title="ARP table owner CI type" subtitle="IP Scan records have no owning endpoint" counts={facets.endpointCiType} selected={filters.columns.endpointCiType ?? []}
-        onSelect={(value) => changeColumn("endpointCiType", toggle(filters.columns.endpointCiType ?? [], value))} tone="tone-blue" />
-      <SummaryChart title="Last discovered" subtitle={`Age as of snapshot ${snapshotDate}`} counts={ages} selected={filters.recency}
-        onSelect={(value) => { setFilters((current) => ({ ...current, recency: toggle(current.recency, value as DiscoveryAge) })); setPage(1); }} tone="tone-teal" />
+    <div className="workspace-overview" role="region" aria-label="IP Nodes at a glance">
+      <div className="endpoint-summary-caption"><span>IP Nodes at a glance</span><span>Click a chart bar to filter · Counts respect other filters</span></div>
+      <div className="endpoint-charts">
+        <SummaryChart title="Discovery approach" subtitle="How each unknown address was observed" counts={facets.discoveryApproach} selected={filters.columns.discoveryApproach ?? []}
+          onSelect={(value) => changeColumn("discoveryApproach", toggle(filters.columns.discoveryApproach ?? [], value))} tone="tone-amber" />
+        <SummaryChart title="Discovered by" subtitle="Sources reporting IP Node observations" counts={facets.discoveredBy} selected={filters.columns.discoveredBy ?? []}
+          onSelect={(value) => changeColumn("discoveredBy", toggle(filters.columns.discoveredBy ?? [], value))} tone="tone-violet" />
+        <SummaryChart title="ARP table owner CI type" subtitle="IP Scan records have no owning endpoint" counts={facets.endpointCiType} selected={filters.columns.endpointCiType ?? []}
+          onSelect={(value) => changeColumn("endpointCiType", toggle(filters.columns.endpointCiType ?? [], value))} tone="tone-blue" />
+        <SummaryChart title="Last discovered" subtitle={`Age as of snapshot ${snapshotDate}`} counts={ages} selected={filters.recency}
+          onSelect={(value) => { setFilters((current) => ({ ...current, recency: toggle(current.recency, value as DiscoveryAge) })); setPage(1); }} tone="tone-teal" />
+      </div>
     </div>
     <section className="endpoint-results" aria-label="Shadow IT results">
       <div className="endpoint-toolbar">
@@ -96,16 +99,16 @@ export function ShadowItExplorer({ rows, snapshotDate, scope, initialFilters }: 
       </div>}
       {exportError && <p role="alert" className="endpoint-export-error">{exportError}</p>}
       <hr className="endpoint-divider" />
-      <div className="endpoint-table-scroll"><table className="endpoint-table shadow-table"><thead><tr>{SHADOW_COLUMNS.map((column) => <th scope="col" key={column.key}>
+      <div className="endpoint-table-scroll"><table role="table" className="endpoint-table shadow-table"><thead role="rowgroup"><tr role="row">{SHADOW_COLUMNS.map((column) => <th role="columnheader" scope="col" key={column.key}>
         <FilterHeader column={column} selected={filters.columns[column.key] ?? []} options={facets[column.key]} open={openColumn === column.key}
           onOpen={(open) => setOpenColumn(open ? column.key : null)} onChange={(values) => changeColumn(column.key, values)} />
-      </th>)}</tr></thead><tbody>{filtered.slice(start, start + pageSize).map((row) => <tr key={row.assetId}>
+      </th>)}</tr></thead><tbody role="rowgroup">{filtered.slice(start, start + pageSize).map((row) => fitTableRow(<tr key={row.assetId}>
         {SHADOW_COLUMNS.map(({ key }) => <td key={key} className={`${key === "endpointName" ? "endpoint-name" : ""} ${["ipAddress", "endpointIpAddress", "endpointMacAddress"].includes(key) ? "endpoint-address" : ""} ${shadowMissing(row, key) ? "endpoint-missing" : ""}`}>
           {key === "endpointName" && row.discoveryApproach === "ARP Table" && row.ownerAssetId ? <><CmdbDeviceName assetId={row.ownerAssetId} name={shadowValue(row, key)} /><small>{row.ownerAssetId}</small></>
             : key === "ipAddress" ? <strong className="shadow-ip">{shadowValue(row, key)}</strong>
             : <span title={shadowValue(row, key)}>{shadowValue(row, key)}</span>}
         </td>)}
-      </tr>)}{!filtered.length && <tr><td colSpan={SHADOW_COLUMNS.length}><div className="endpoint-empty"><strong>No IP Nodes found</strong><p>{rows.length ? "Clear or adjust your filters to see more records." : "No unidentified IP Nodes are recorded for this scope and date."}</p></div></td></tr>}</tbody></table></div>
+      </tr>, SHADOW_COLUMNS))}{!filtered.length && <tr role="row"><td role="cell" colSpan={SHADOW_COLUMNS.length}><div className="endpoint-empty"><strong>No IP Nodes found</strong><p>{rows.length ? "Clear or adjust your filters to see more records." : "No unidentified IP Nodes are recorded for this scope and date."}</p></div></td></tr>}</tbody></table></div>
       <footer className="endpoint-pagination"><span>{filtered.length ? `${number(start + 1)}–${number(Math.min(start + pageSize, filtered.length))}` : "0"} of {number(filtered.length)} records</span>
         <div><label>Rows per page <select aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>{[25, 50, 100, 250].map((size) => <option key={size}>{size}</option>)}</select></label>
           <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>{currentPage} / {pages}</span>

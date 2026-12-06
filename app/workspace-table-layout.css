@@ -1,0 +1,151 @@
+/* The results viewport can scroll vertically at any width. */
+.endpoint-results {
+  min-width: 0;
+  container: results-panel / inline-size;
+}
+
+.endpoint-results > .endpoint-table-scroll {
+  min-width: 0;
+  position: relative;
+  container: results-table / inline-size;
+}
+
+.endpoint-results > .endpoint-table-scroll > .endpoint-table,
+.endpoint-results > .endpoint-table-scroll > .endpoint-table > tbody > tr > :is(th, td) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.endpoint-results :is(.endpoint-column-trigger, .endpoint-column-label, .endpoint-address, .endpoint-type-badge,
+  .coverage-status, .coverage-ci-breakdown summary, .findings-spi-code, .whitespace-nowrap,
+  .findings-explorer-table td span.rounded-full, .measures-name strong, .measures-report-links a, .measure-result) {
+  white-space: normal;
+}
+
+.endpoint-column-trigger > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.endpoint-results :is(.coverage-percent, .coverage-ci-breakdown dl, .measures-report-links) {
+  min-width: 0;
+}
+
+.endpoint-results :is(.endpoint-active-filters button, .measure-result, .measures-report-links a, select) {
+  max-width: 100%;
+}
+
+.endpoint-results :is(.endpoint-toolbar, .endpoint-toolbar-actions, .endpoint-pagination, .endpoint-pagination > div) {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.endpoint-results .endpoint-toolbar-actions > input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.endpoint-results .endpoint-export {
+  white-space: normal;
+  text-align: left;
+}
+
+.endpoint-record-label {
+  display: none;
+}
+
+@container results-panel (max-width: 34rem) {
+  .endpoint-results .endpoint-toolbar-actions > input {
+    flex: 1 1 11rem;
+    width: auto;
+  }
+
+  .coverage-tool-results .coverage-sort {
+    max-width: 100%;
+  }
+}
+
+/* Wider tables retain aligned columns. Dense tables become labelled records in narrow panels. */
+@container results-table (max-width: 54rem) {
+  .endpoint-table:has(> thead > tr > th:nth-child(5)),
+  .endpoint-table:has(> thead > tr > th:nth-child(5)) > :is(thead, tbody) {
+    display: block;
+  }
+
+  .endpoint-table:has(> thead > tr > th:nth-child(5)) > thead {
+    position: static;
+  }
+
+  .endpoint-table:has(> thead > tr > th:nth-child(5)) > :is(thead, tbody) > tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  }
+
+  .endpoint-table:has(> thead > tr > th:nth-child(5)) > thead > tr {
+    padding: .35rem;
+    gap: .2rem;
+    background: #122b3c;
+  }
+
+  .endpoint-results .endpoint-table:has(> thead > tr > th:nth-child(5)) > tbody > tr {
+    border-bottom: 1px solid #31566a;
+  }
+
+  .endpoint-results .endpoint-table:has(> thead > tr > th:nth-child(5)) > tbody > tr > :is(th, td) {
+    display: block;
+    width: auto;
+    max-width: none;
+    padding: .45rem .65rem;
+    text-align: left;
+    border-bottom: 0;
+  }
+
+  .endpoint-table:has(> thead > tr > th:nth-child(5)) > tbody > tr > :is(th[scope="row"], td[colspan]) {
+    grid-column: 1 / -1;
+  }
+
+  .endpoint-table:has(> thead > tr > th:nth-child(5)) > tbody > tr > :is(th, td) > .endpoint-record-label {
+    display: block;
+    margin-bottom: .12rem;
+    color: #9fbccc;
+    font: 500 .65rem/1.25 system-ui, sans-serif;
+  }
+}
+
+@container results-table (max-width: 32rem) {
+  .endpoint-results :is(.endpoint-column-trigger, .endpoint-column-label, .endpoint-table > tbody > tr > td) {
+    padding-inline: .5rem;
+  }
+
+  .endpoint-results .endpoint-column-trigger {
+    flex-wrap: wrap;
+    column-gap: .25rem;
+  }
+
+  .measures-definition {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+  }
+}
+
+.measures-ci-breakdown {
+  overflow: visible;
+}
+
+.measures-ci-breakdown table {
+  table-layout: fixed;
+}
+
+.measures-ci-breakdown tr > :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.remediation-priorities .remediation-priorities-data > .remediation-priorities-table-scroll {
+  overflow: visible;
+}
+
+.remediation-priorities .remediation-priorities-data table {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

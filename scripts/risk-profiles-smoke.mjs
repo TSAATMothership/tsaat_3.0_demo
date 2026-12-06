@@ -111,7 +111,7 @@ export async function checkRemediationPriorities(page, { base, date, historicalD
         await page.waitForSelector('button[aria-label="Clear Priority table filter"]');
         await page.waitForSelector("#finding-status-panel-open tbody tr td:nth-child(3)");
         const rows = await page.$$eval("#finding-status-panel-open tbody tr", nodes =>
-          nodes.filter(node => node.cells.length > 1).map(node => Array.from(node.cells, cell => cell.textContent)));
+          nodes.filter(node => node.cells.length > 1).map(node => Array.from(node.cells, cell => cell.innerText)));
         assert(rows.length > 0 && rows.every(row => row[2] === searchParams.get("priority")), href);
         const severity = searchParams.get("severity");
         if (severity) assert(rows.every(row => row[3] === severity));
@@ -143,11 +143,10 @@ export async function checkRemediationPriorities(page, { base, date, historicalD
     }
     assert.equal(await page.$eval(stacks, node => getComputedStyle(node).animationName), "none");
     assert.equal(await page.$eval(rail, node => getComputedStyle(node, "::after").animationName), "none");
-    assert(await page.$eval(viewport, node => node.scrollWidth > node.clientWidth));
+    assert(await page.$eval(viewport, node => node.scrollWidth <= node.clientWidth + 1), "All priority lanes fit the narrow workspace");
     assert(await page.$eval(profile, node => node.scrollWidth <= node.clientWidth + 2));
     if (artifacts) await page.screenshot({ path: path.join(artifacts, "remediation-priorities-narrow.png"), fullPage: true });
-    await page.$eval(viewport, node => { node.scrollLeft = node.scrollWidth; });
-    assert(await page.$eval(viewport, node => node.scrollLeft > 0));
+    assert.deepEqual(await page.$$eval(labels, nodes => nodes.map(node => node.textContent)), priorityOrder);
 
     await page.goto(`${base}/network-risk-profile?network=net-1&securityDomain=NONE&dataDate=${historicalDate}&riskView=remediation-priorities`,
       { waitUntil: "networkidle0" });
@@ -305,7 +304,7 @@ export async function checkRiskProfiles(page, { base, date, historicalDate, arti
     assert.match(await page.$eval(severityFilter, node => node.textContent), /2 selected/);
     assert.match(await page.$eval("#finding-status-panel-open [role=status]", node => node.textContent),
       new RegExp("^" + severeCount + " matching records"));
-    const findingSeverities = await page.$$eval("#finding-status-panel-open tbody td:nth-child(4)", cells => cells.map(cell => cell.textContent));
+    const findingSeverities = await page.$$eval("#finding-status-panel-open tbody td:nth-child(4)", cells => cells.map(cell => cell.innerText));
     assert(findingSeverities.every(value => value === "Critical Exposure" || value === "High Risk"));
 
     await navigateLegacy("/networks/net-1?dataDate=" + date + "&securityDomain=PROTECTED", "/network-risk-profile");

@@ -1,5 +1,6 @@
 "use client";
 
+import { fitTableRow } from "@/components/fit-table-row";
 import Link from "@/components/persona-link";
 import { SPI_REPORT_ASSET_TYPE_GROUPS } from "@/lib/spi-report-model";
 import { discoveryExplorerHref } from "@/lib/discovery-explorer-links";
@@ -61,7 +62,7 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters, as
     }
     finally { setExporting(false); }
   };
-  return <div className="endpoint-explorer">
+  return <div className="workspace-page endpoint-explorer">
     <header className="endpoint-hero">
       <div><p className="endpoint-eyebrow">Discovery / CMDB inventory</p><h1>End Point Explorer</h1>
         <p className="endpoint-description">Find, filter and inspect the endpoints in your selected scope.</p></div>
@@ -74,16 +75,18 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters, as
         Clear assessment filter
       </Link>
     </div>}
-    <div className="endpoint-summary-caption"><span>Inventory at a glance</span><span>Click a chart bar to filter · Counts respect other filters</span></div>
-    <div className="endpoint-charts">
-      <SummaryChart title="CI type" subtitle="Composition of the endpoint estate" counts={facets.ciType} selected={filters.columns.ciType ?? []}
-        onSelect={(value) => changeColumn("ciType", toggle(filters.columns.ciType ?? [], value))} tone="tone-cyan" />
-      <SummaryChart title="Managed network" subtitle="Distribution across managed networks" counts={facets.managedNetwork} selected={filters.columns.managedNetwork ?? []}
-        onSelect={(value) => changeColumn("managedNetwork", toggle(filters.columns.managedNetwork ?? [], value))} tone="tone-blue" />
-      <SummaryChart title="Discovered by" subtitle="Discovery sources recorded in the CMDB" counts={facets.discoveredBy} selected={filters.columns.discoveredBy ?? []}
-        onSelect={(value) => changeColumn("discoveredBy", toggle(filters.columns.discoveredBy ?? [], value))} tone="tone-violet" />
-      <SummaryChart title="Last discovered" subtitle={`Age as of snapshot ${snapshotDate}`} counts={ages} selected={filters.recency}
-        onSelect={(value) => { setFilters((current) => ({ ...current, recency: toggle(current.recency, value as DiscoveryAge) })); setPage(1); }} tone="tone-teal" />
+    <div className="workspace-overview" role="region" aria-label="Inventory at a glance">
+      <div className="endpoint-summary-caption"><span>Inventory at a glance</span><span>Click a chart bar to filter · Counts respect other filters</span></div>
+      <div className="endpoint-charts">
+        <SummaryChart title="CI type" subtitle="Composition of the endpoint estate" counts={facets.ciType} selected={filters.columns.ciType ?? []}
+          onSelect={(value) => changeColumn("ciType", toggle(filters.columns.ciType ?? [], value))} tone="tone-cyan" />
+        <SummaryChart title="Managed network" subtitle="Distribution across managed networks" counts={facets.managedNetwork} selected={filters.columns.managedNetwork ?? []}
+          onSelect={(value) => changeColumn("managedNetwork", toggle(filters.columns.managedNetwork ?? [], value))} tone="tone-blue" />
+        <SummaryChart title="Discovered by" subtitle="Discovery sources recorded in the CMDB" counts={facets.discoveredBy} selected={filters.columns.discoveredBy ?? []}
+          onSelect={(value) => changeColumn("discoveredBy", toggle(filters.columns.discoveredBy ?? [], value))} tone="tone-violet" />
+        <SummaryChart title="Last discovered" subtitle={`Age as of snapshot ${snapshotDate}`} counts={ages} selected={filters.recency}
+          onSelect={(value) => { setFilters((current) => ({ ...current, recency: toggle(current.recency, value as DiscoveryAge) })); setPage(1); }} tone="tone-teal" />
+      </div>
     </div>
     <section className="endpoint-results" aria-label="Endpoint results">
       <div className="endpoint-toolbar">
@@ -103,15 +106,15 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters, as
       </div>}
       {exportError && <p role="alert" className="endpoint-export-error">{exportError}</p>}
       <hr className="endpoint-divider" />
-      <div className="endpoint-table-scroll"><table className="endpoint-table"><thead><tr>{ENDPOINT_COLUMNS.map((column) => <th scope="col" key={column.key}>
+      <div className="endpoint-table-scroll"><table role="table" className="endpoint-table"><thead role="rowgroup"><tr role="row">{ENDPOINT_COLUMNS.map((column) => <th role="columnheader" scope="col" key={column.key}>
         <FilterHeader column={column} selected={filters.columns[column.key] ?? []} options={facets[column.key]} open={openColumn === column.key}
           onOpen={(open) => setOpenColumn(open ? column.key : null)} onChange={(values) => changeColumn(column.key, values)} />
-      </th>)}</tr></thead><tbody>{filtered.slice(start, start + pageSize).map((row) => <tr key={row.assetId}>
+      </th>)}</tr></thead><tbody role="rowgroup">{filtered.slice(start, start + pageSize).map((row) => fitTableRow(<tr key={row.assetId}>
         {ENDPOINT_COLUMNS.map(({ key }) => <td key={key} className={`${key === "name" ? "endpoint-name" : ""} ${key === "ipAddress" || key === "macAddress" ? "endpoint-address" : ""} ${endpointValue(row, key) === NOT_RECORDED ? "endpoint-missing" : ""}`}>
           {key === "name" ? <><CmdbDeviceName assetId={row.assetId} name={row.name} /><small>{row.assetId}</small></>
             : key === "ciType" ? <span className="endpoint-type-badge">{row.ciType}</span> : endpointValue(row, key)}
         </td>)}
-      </tr>)}{!filtered.length && <tr><td colSpan={ENDPOINT_COLUMNS.length}><div className="endpoint-empty"><strong>No endpoints found</strong><p>{rows.length ? "Clear or adjust your filters to see more records." : assessment ? "No endpoints match this assessment for the selected scope and date." : "No CMDB endpoints are available for this scope and date."}</p></div></td></tr>}</tbody></table></div>
+      </tr>, ENDPOINT_COLUMNS))}{!filtered.length && <tr role="row"><td role="cell" colSpan={ENDPOINT_COLUMNS.length}><div className="endpoint-empty"><strong>No endpoints found</strong><p>{rows.length ? "Clear or adjust your filters to see more records." : assessment ? "No endpoints match this assessment for the selected scope and date." : "No CMDB endpoints are available for this scope and date."}</p></div></td></tr>}</tbody></table></div>
       <footer className="endpoint-pagination"><span>{filtered.length ? `${number(start + 1)}–${number(Math.min(start + pageSize, filtered.length))}` : "0"} of {number(filtered.length)} records</span>
         <div><label>Rows per page <select aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>{[25, 50, 100, 250].map((size) => <option key={size}>{size}</option>)}</select></label>
           <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>{currentPage} / {pages}</span>

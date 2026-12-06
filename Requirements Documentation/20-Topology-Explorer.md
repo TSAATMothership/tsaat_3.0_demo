@@ -45,7 +45,7 @@ Scrolling the mouse wheel over the canvas zooms in (up) or out (down), in both m
 
 Layout and navigation use a slim toolbar without a separate card heading: the labelled layout selector, zoom controls, percentage and Fit graph share one row when space permits and wrap into two on narrow panels. The same controls remain visible in full screen, with native keyboard operation and visible focus.
 
-When Matching CIs and Impact Topology appear side by side, both panels share a 44rem height, including their headings and controls. The results list and graph workspace scroll internally so filtering, pagination and long inspector details do not change the aligned panel edges. On phones the panels stack and retain independent content heights, including the taller compact graph layout.
+When Matching CIs and Impact Topology appear side by side, both panels fill the space available inside the shared workspace and align their bottom edges. The results list and graph workspace scroll internally so filtering and long inspector details preserve that alignment. Stacked layouts and short viewports allow vertical scrolling inside the workspace section to reach both panels.
 
 **Full screen** in the graph header opens a native modal covering the application viewport. **Exit full screen** or Escape restores the inline graph and returns focus to the toggle. The selected root/mode, lookup/scope/date, layout, zoom/pan, moved nodes, graph search and inspected node are retained. The underlying page is inactive while expanded; keyboard focus stays within the modal. Nested CMDB popups remain usable and close before the graph on Escape. No new persona popup permission is introduced because this is an alternate presentation of the same permitted page.
 

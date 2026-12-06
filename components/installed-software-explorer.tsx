@@ -1,5 +1,6 @@
 "use client";
 
+import { fitTableRow } from "@/components/fit-table-row";
 import { generateDocumentFromUrl } from "@/lib/documents/client";
 
 import { useMemo, useState } from "react";
@@ -60,22 +61,24 @@ export function InstalledSoftwareExplorer({ rows, snapshotDate, scope, initialFi
     }
     finally { setExporting(false); }
   };
-  return <div className="endpoint-explorer software-explorer">
+  return <div className="workspace-page endpoint-explorer software-explorer">
     <header className="endpoint-hero">
       <div><p className="endpoint-eyebrow">Discovery / CMDB software inventory</p><h1>Installed Software Explorer</h1>
         <p className="endpoint-description">Explore software installations and the endpoints that host them.</p></div>
       <div className="endpoint-total"><span>Total installation records in scope</span><strong>{number(rows.length)}</strong><small>Snapshot · {snapshotDate}</small></div>
     </header>
-    <div className="endpoint-summary-caption"><span>Software across your endpoints</span><span>Click a chart bar to filter · Counts represent installations</span></div>
-    <div className="endpoint-charts">
-      <SummaryChart title="Software products" subtitle="Installations by software name" counts={facets.softwareName} selected={filters.columns.softwareName ?? []}
-        onSelect={(value) => changeColumn("softwareName", toggle(filters.columns.softwareName ?? [], value))} tone="tone-cyan" />
-      <SummaryChart title="Endpoint operating systems" subtitle="Installations by endpoint OS" counts={facets.osName} selected={filters.columns.osName ?? []}
-        onSelect={(value) => changeColumn("osName", toggle(filters.columns.osName ?? [], value))} tone="tone-blue" />
-      <SummaryChart title="Discovered by" subtitle="Software discovery sources in the CMDB" counts={facets.discoveredBy} selected={filters.columns.discoveredBy ?? []}
-        onSelect={(value) => changeColumn("discoveredBy", toggle(filters.columns.discoveredBy ?? [], value))} tone="tone-violet" />
-      <SummaryChart title="Last discovered" subtitle={`Age as of snapshot ${snapshotDate}`} counts={ages} selected={filters.recency}
-        onSelect={(value) => { setFilters((current) => ({ ...current, recency: toggle(current.recency, value as DiscoveryAge) })); setPage(1); }} tone="tone-teal" />
+    <div className="workspace-overview" role="region" aria-label="Software across your endpoints">
+      <div className="endpoint-summary-caption"><span>Software across your endpoints</span><span>Click a chart bar to filter · Counts represent installations</span></div>
+      <div className="endpoint-charts">
+        <SummaryChart title="Software products" subtitle="Installations by software name" counts={facets.softwareName} selected={filters.columns.softwareName ?? []}
+          onSelect={(value) => changeColumn("softwareName", toggle(filters.columns.softwareName ?? [], value))} tone="tone-cyan" />
+        <SummaryChart title="Endpoint operating systems" subtitle="Installations by endpoint OS" counts={facets.osName} selected={filters.columns.osName ?? []}
+          onSelect={(value) => changeColumn("osName", toggle(filters.columns.osName ?? [], value))} tone="tone-blue" />
+        <SummaryChart title="Discovered by" subtitle="Software discovery sources in the CMDB" counts={facets.discoveredBy} selected={filters.columns.discoveredBy ?? []}
+          onSelect={(value) => changeColumn("discoveredBy", toggle(filters.columns.discoveredBy ?? [], value))} tone="tone-violet" />
+        <SummaryChart title="Last discovered" subtitle={`Age as of snapshot ${snapshotDate}`} counts={ages} selected={filters.recency}
+          onSelect={(value) => { setFilters((current) => ({ ...current, recency: toggle(current.recency, value as DiscoveryAge) })); setPage(1); }} tone="tone-teal" />
+      </div>
     </div>
     <section className="endpoint-results" aria-label="Installed software results">
       <div className="endpoint-toolbar">
@@ -96,16 +99,16 @@ export function InstalledSoftwareExplorer({ rows, snapshotDate, scope, initialFi
       </div>}
       {exportError && <p role="alert" className="endpoint-export-error">{exportError}</p>}
       <hr className="endpoint-divider" />
-      <div className="endpoint-table-scroll"><table className="endpoint-table software-table"><thead><tr>{SOFTWARE_COLUMNS.map((column) => <th scope="col" key={column.key}>
+      <div className="endpoint-table-scroll"><table role="table" className="endpoint-table software-table"><thead role="rowgroup"><tr role="row">{SOFTWARE_COLUMNS.map((column) => <th role="columnheader" scope="col" key={column.key}>
         <FilterHeader column={column} selected={filters.columns[column.key] ?? []} options={facets[column.key]} open={openColumn === column.key}
           onOpen={(open) => setOpenColumn(open ? column.key : null)} onChange={(values) => changeColumn(column.key, values)} />
-      </th>)}</tr></thead><tbody>{filtered.slice(start, start + pageSize).map((row) => <tr key={JSON.stringify([row.assetId, row.softwareOrdinal])}>
+      </th>)}</tr></thead><tbody role="rowgroup">{filtered.slice(start, start + pageSize).map((row) => fitTableRow(<tr key={JSON.stringify([row.assetId, row.softwareOrdinal])}>
         {SOFTWARE_COLUMNS.map(({ key }) => <td key={key} className={`${key === "deviceName" ? "endpoint-name" : ""} ${key === "filePath" ? "software-file-path" : ""} ${endpointMissing(row, key) ? "endpoint-missing" : ""}`}>
           {key === "deviceName" ? <><CmdbDeviceName assetId={row.assetId} name={row.deviceName} /><small>{row.assetId}</small></>
             : key === "softwareName" ? <strong className="software-product-name">{softwareValue(row, key)}</strong>
             : <span title={softwareValue(row, key)}>{softwareValue(row, key)}</span>}
         </td>)}
-      </tr>)}{!filtered.length && <tr><td colSpan={SOFTWARE_COLUMNS.length}><div className="endpoint-empty"><strong>No installed software found</strong><p>{rows.length ? "Clear or adjust your filters to see more records." : "No software installations are recorded for this scope and date."}</p></div></td></tr>}</tbody></table></div>
+      </tr>, SOFTWARE_COLUMNS))}{!filtered.length && <tr role="row"><td role="cell" colSpan={SOFTWARE_COLUMNS.length}><div className="endpoint-empty"><strong>No installed software found</strong><p>{rows.length ? "Clear or adjust your filters to see more records." : "No software installations are recorded for this scope and date."}</p></div></td></tr>}</tbody></table></div>
       <footer className="endpoint-pagination"><span>{filtered.length ? `${number(start + 1)}–${number(Math.min(start + pageSize, filtered.length))}` : "0"} of {number(filtered.length)} records</span>
         <div><label>Rows per page <select aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>{[25, 50, 100, 250].map((size) => <option key={size}>{size}</option>)}</select></label>
           <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>{currentPage} / {pages}</span>

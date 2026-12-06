@@ -44,7 +44,7 @@ export function DiscoveryComplianceExplorer({ rows, snapshotDate, scope, initial
     }
   };
 
-  return <div className="endpoint-explorer discovery-compliance-page">
+  return <div className="workspace-page endpoint-explorer discovery-compliance-page">
     <header className="endpoint-hero">
       <div><p className="endpoint-eyebrow">Discovery</p><h1>Discovery Compliance Explorer</h1>
         <p className="endpoint-description">Explore CI discovery evidence and investigate missing tool coverage.</p></div>
@@ -55,6 +55,7 @@ export function DiscoveryComplianceExplorer({ rows, snapshotDate, scope, initial
       title="Discovery compliance" rows={rows} columns={discoveryComplianceColumns} className="discovery-compliance-results"
       initialFilters={initialFilters} onFiltersChange={setFilters} searchText={discoveryComplianceSearch}
       summaryCharts={charts} summaryTitle="Discovery across your CIs"
+      footerNote={<p className="endpoint-export-note">Excel exports include every matching record and an export timestamp in UTC.</p>}
       emptyMessage="No CIs are available for this scope and snapshot."
       matchingSummary={matching => {
         const covered = matching.reduce((total, row) => total + row.coveredToolCount, 0);
@@ -73,6 +74,5 @@ export function DiscoveryComplianceExplorer({ rows, snapshotDate, scope, initial
         </td>;
       })}</tr>}
     />
-    <p className="endpoint-export-note">Excel exports include every matching record and an export timestamp in UTC.</p>
   </div>;
 }

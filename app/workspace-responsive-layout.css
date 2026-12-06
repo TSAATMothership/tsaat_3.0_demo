@@ -1,0 +1,68 @@
+/* Keep the priority lanes on one shared scale while letting them shrink with the workspace. */
+.remediation-priorities-scroll {
+  overflow: visible;
+}
+
+.remediation-priorities-graph {
+  grid-template-columns: clamp(2.4rem, 10cqw, 5rem) minmax(0, 1fr);
+  min-width: 0;
+  padding-inline-end: clamp(.25rem, 1.5cqw, 1rem);
+}
+
+.remediation-priorities-age-axis-title {
+  flex-wrap: wrap;
+  gap: .25rem .5rem;
+}
+
+@container (max-width: 43rem) {
+  .remediation-priorities-axis {
+    font-size: .65rem;
+  }
+
+  .remediation-priorities-total-axis > span,
+  .remediation-priorities-age-axis > span {
+    right: .25rem;
+  }
+
+  .remediation-priorities-rail-axis,
+  .remediation-priorities-days-axis {
+    padding-inline-end: .25rem;
+  }
+
+  .remediation-priorities-count-bar {
+    width: 65%;
+  }
+
+  .remediation-priorities-count-bar > strong {
+    width: calc(100% / .65);
+    text-align: center;
+    font-size: .65rem;
+    overflow-wrap: anywhere;
+  }
+
+  .remediation-priorities-rail-step::after {
+    width: .3rem;
+    height: .3rem;
+  }
+
+  .remediation-priorities-rank,
+  .remediation-priorities-rank[data-unknown] {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 1.8rem;
+    padding-inline: .1rem;
+    font-size: .65rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+    box-shadow: 0 0 0 1px #0a1b28;
+  }
+
+  .remediation-priorities-age-column {
+    padding-inline: .15rem;
+  }
+}
+
+.document-generation-page > .endpoint-results {
+  min-height: 0;
+  overflow-y: auto;
+}

@@ -41,7 +41,7 @@ export function EndpointInsights({ rows, model, scope, scopeLabels }: {
     <ul className="discovery-insight-bars endpoint-insight-distribution">{facets(key).map(({ value, count }) => <li key={value}><Evidence href={endpointLink({ [key]: [value] })} count={count}><span>{value}</span><strong>{number(count)}</strong></Evidence><Bar count={count} total={rows.length} tone={tone} /></li>)}</ul>
     {!rows.length && <p>No endpoint records in this selection.</p>}</div>;
 
-  return <article className="workspace-page endpoint-insights" aria-label="End Point Insights briefing">
+  return <article className="workspace-page endpoint-insights" tabIndex={0} aria-label="End Point Insights briefing">
     <header className="insight-masthead" id="endpoint-insights-top"><div><p className="insight-kicker">Governance / End Point Insights</p><span>Endpoint evidence briefing</span></div><div className="insight-masthead-actions"><div className="insight-edition"><span className="insight-status-dot" />Snapshot <time dateTime={snapshotDate}>{snapshotDate}</time></div><InsightsReportButton href={inventoryInsightsReportHref("endpoints", scope, snapshotDate)} filename={`end-point-insights-${snapshotDate}.pdf`} title="End Point Insights" /></div></header>
     <section className="insight-hero" aria-labelledby="endpoint-insights-title"><div className="insight-hero-copy">
       <div className="insight-brand"><Image src="/tsaat-logo.png" width={34} height={34} alt="TSAAT" /><span>Identify. Observe. Understand.</span></div>

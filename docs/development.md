@@ -50,7 +50,7 @@ Set TSAAT_SQL_INTEGRATION=1 only against an explicitly selected disposable compa
 
 Inventory parity compares all eight selected dates and identical network/system/domain scopes against an explicitly disposable TSAAT_EvidenceParity_* database. CMDB integration covers asset and model-CI mappings in rollback transactions. See [retirement validation](feature-retirement.md).
 
-For UI work, check representative snapshot data, desktop/narrow layouts, keyboard use, loading/error/retry/empty states and retained scope. For reports, inspect PDF pages, endpoint columns, filenames, totals and date scope. Unit tests do not replace these checks.
+For UI work, check representative snapshot data, desktop/narrow layouts, keyboard use, loading/error/retry/empty states and retained scope. For reports, inspect PDF pages, endpoint columns, filenames, totals and date scope. Compare workspace boundaries and scroll behavior with End Point Explorer for layout changes. [Workspace layout](ui-design.md#workspace-layout). Unit tests do not replace these checks.
 
 ## Troubleshooting
 
