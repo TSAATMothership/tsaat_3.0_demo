@@ -32,6 +32,8 @@ const workspaceRoutes = [
   '/governance/installed-software-insights',
   '/governance/end-point-insights',
   '/governance/security-vulnerability-insights',
+  '/governance/discovery-compliance-insights',
+  '/governance/modelling-insights',
 ];
 
 export async function checkWorkspaceLayout(page, { base, date }) {
@@ -98,7 +100,7 @@ export async function checkWorkspaceLayout(page, { base, date }) {
   } finally {
     await page.setViewport(sizes[0]);
   }
-  console.log('Workspace layout matched End Point Explorer on 15 workspace views and the document page at desktop, narrow and short sizes.');
+  console.log(`Workspace layout matched End Point Explorer on ${workspaceRoutes.length} workspace views and the document page at desktop, narrow and short sizes.`);
 }
 /** Same compiled feature checks and selected history for both providers. All mutable stores are isolated. */
 export async function checkInventoryRuntime(provider) {

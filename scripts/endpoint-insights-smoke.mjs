@@ -15,7 +15,7 @@ export async function checkEndpointInsights(page, { date, historicalDate, artifa
   const noOverflow = () => page.$eval('.workspace-content', node => node.scrollWidth <= node.clientWidth + 1);
   await page.setViewport({ width: 1600, height: 1000 }); await visit();
   assert.equal(await page.$eval('.workspace-navigation [aria-current=page]', node => node.textContent.trim()), 'End Point Insights');
-  const governance = await page.$$eval('.workspace-nav-group', nodes => nodes.find(node => node.querySelector('.workspace-group-toggle').textContent.trim() === 'Governance').textContent);
+  const governance = await page.$$eval('.workspace-nav-group', nodes => nodes.find(node => node.querySelector('.workspace-group-toggle').textContent.trim() === 'Governance Insights').textContent);
   assert(governance.indexOf('End Point Insights') > governance.indexOf('Installed Software Insights'));
   assert.equal(await page.$$('.endpoint-insights .endpoint-insight-field').then(nodes => nodes.length), 9);
   await page.$eval('.insight-footer', node => node.scrollIntoView());

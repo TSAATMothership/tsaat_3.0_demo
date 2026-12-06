@@ -1,6 +1,6 @@
 # Installed Software Insights
 
-Governance opens **Installed Software Insights** at `/governance/installed-software-insights`, including Generate PDF. Header network/ICT system, Security Domain and selected snapshot govern the page; no inventory is read before a workspace scope is selected.
+Governance Insights opens **Installed Software Insights** at `/governance/installed-software-insights`, including Generate PDF. Header network/ICT system, Security Domain and selected snapshot govern the page; no inventory is read before a workspace scope is selected.
 
 ## Retired Dashboard URL
 

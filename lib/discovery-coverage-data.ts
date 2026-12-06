@@ -28,5 +28,6 @@ export async function loadScopedDiscoveryCoverage(params: WorkspaceSearchParams)
   ]);
   const assets = filterDiscoveryAssets(applyAssetFilters(dataset.assets, dataset.ictSystems, parseFilters(scope)));
   const coverage = buildScopedDiscoveryToolCoverage(assets, settings, dataset.discoveryCoverageEvaluations);
-  return { dataset, assets, settings, coverage, scope: { ...scope, dataDate: dataset.snapshotDate } };
+  const resolvedScope: WorkspaceSearchParams & { dataDate: string } = { ...scope, dataDate: dataset.snapshotDate };
+  return { dataset, assets, settings, coverage, scope: resolvedScope };
 }

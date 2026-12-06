@@ -12,6 +12,7 @@ export const PERSONA_SECTIONS = [...WORKSPACE_GROUPS]
   .sort((left, right) => permissionSectionOrder.indexOf(left.id) - permissionSectionOrder.indexOf(right.id))
   .map(group => ({ id: group.id, label: group.label, pages: group.items }));
 export const PERSONA_PAGES = PERSONA_SECTIONS.flatMap(section => section.pages.map(page => ({ ...page, section: section.id })));
+const explicitSelectionPages = new Set(["governance-discovery-compliance-insights", "governance-modelling-insights"]);
 // The Discovery sidebar placement retains the existing persona section gate.
 const permissionSection = (page: Pick<typeof PERSONA_PAGES[number], "id" | "section">) =>
   page.id === "discovery-tools" ? "observed-measures" : page.section;
@@ -74,8 +75,9 @@ export function parsePersonaSettings(input: unknown, { forWrite = false }: { for
     const activeSections = PERSONA_SECTIONS.map(section => section.id);
     const sections = selection(entry.sections, [...new Set([...activeSections, ...RETIRED_PERSONA_SECTIONS])])
       .filter(id => activeSections.includes(id));
-    // Version 1 had only section gates. Upgrade in memory, without rewriting storage on read.
-    const pages = candidate.schemaVersion === 1 ? STORED_PERSONA_PAGES.filter(page => sections.includes(permissionSection(page))).map(page => page.id)
+    // Version 1 expanded section gates into pages. New briefings require an explicit selection.
+    const pages = candidate.schemaVersion === 1 ? STORED_PERSONA_PAGES.filter(page =>
+      !explicitSelectionPages.has(page.id) && sections.includes(permissionSection(page))).map(page => page.id)
       : selection(entry.pages, [...new Set([...STORED_PERSONA_PAGES.map(page => page.id), ...RETIRED_PERSONA_PAGES])])
         .filter(id => STORED_PERSONA_PAGES.some(page => page.id === id));
     const popups = candidate.schemaVersion === 1 ? PERSONA_POPUPS.map(popup => popup.id)

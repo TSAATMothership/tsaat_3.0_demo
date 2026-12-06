@@ -1,8 +1,8 @@
-# Observed Measures
+# Goverance Measures
 
 Risk profile SPI Compliance links open Security Posture Indicators with the selected assessment count filtered to at least one. This includes indicators with mixed outcomes. The selected network or ICT system, security domains and snapshot carry through.
 
-Observed Measures contains Key Performance Indicators (KPIs) and Security Posture Indicators (SPIs). These views use /measures with measuresTab=measures-kpi or measuresTab=measures-spi. The KPI explorer is the default. Existing measuresTab=summary bookmarks redirect to the KPI explorer with the same scope and snapshot.
+Goverance Measures contains Key Performance Indicators (KPIs) and Security Posture Indicators (SPIs). These views use /measures with measuresTab=measures-kpi or measuresTab=measures-spi. The KPI explorer is the default. Existing measuresTab=summary bookmarks redirect to the KPI explorer with the same scope and snapshot.
 ## KPI and SPI explorers
 
 KPI-1 checks for a recorded ICT system ATO number. KPI-2 checks the ICT system's recorded DIIS registration flag. Each system contributes one assessment per KPI. A direct system scope retains selected systems without assigned infrastructure. Network scope resolves systems through infrastructure in the selected networks, including shared system environment membership.

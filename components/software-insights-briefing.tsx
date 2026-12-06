@@ -10,7 +10,8 @@ import type { InstalledSoftwareInsightsModel } from "@/lib/installed-software-in
 import { scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 import { securityDomainSelection } from "@/lib/security-domain.mjs";
 import { insightsHref } from "@/lib/insights-navigation";
-import { InsightsReportButton } from "@/components/insights-report-button";
+import { InsightsMasthead } from "@/components/insights-masthead";
+import { InsightsHeroImage } from "@/components/insights-hero-image";
 
 const number = (value: number) => value.toLocaleString("en-AU");
 const percent = (value: number | null) => value === null ? "N/A" : `${value}%`;
@@ -48,17 +49,16 @@ export function SoftwareInsightsBriefing({ model, scope }: { model: InstalledSof
     { title: "Locate the installation", count: model.missingPath, detail: "installations have no file path recorded. Add location evidence where the discovery tool can supply it.", href: columnHref("filePath", NOT_RECORDED) }
   ];
   return <div className="software-insights-briefing" aria-label="Software inventory briefing">
-    <header className="insight-masthead" id="software-briefing-top"><div><p className="insight-kicker">Governance / Installed software insights</p><span>Inventory intelligence briefing</span></div>
-      <div className="insight-masthead-actions"><div className="insight-edition"><span className="insight-status-dot" />Snapshot <time dateTime={model.snapshotDate}>{model.snapshotDate}</time></div>
-        <InsightsReportButton href={insightsHref({ ...scope, dataDate: model.snapshotDate }, "/api/discovery/installed-software-insights/report")} filename={`software-insights-${model.snapshotDate}.pdf`} title="Software Insights" />
-      </div></header>
+    <InsightsMasthead id="software-briefing-top" title="Installed Software Insights" subtitle="Inventory intelligence briefing"
+      snapshotDate={model.snapshotDate} reportTitle="Software Insights"
+      reportHref={insightsHref({ ...scope, dataDate: model.snapshotDate }, "/api/discovery/installed-software-insights/report")} />
     <section className="insight-hero" aria-labelledby="software-briefing-title">
       <div className="insight-hero-copy"><div className="insight-brand"><Image src="/tsaat-logo.png" width={34} height={34} alt="TSAAT" /><span>Know the footprint. Strengthen the evidence.</span></div>
         <h1 id="software-briefing-title">Software<br /><em>Insights.</em></h1>
         <p className="insight-lead">Understand what is installed.<br />Decide where to look next.</p>
         <p className="insight-hero-description">A connected view of software footprint, product concentration and version variation. From inventory records to focused evidence improvement.</p>
         <a className="insight-primary-link" href="#software-briefing-evidence">Read the evidence priorities<Icon name="arrow" /></a></div>
-      <figure className="insight-hero-art"><Image src="/software-terrain.svg" width={620} height={480} alt="Conceptual layers connecting software products, versions and endpoints; not a measured topology." />
+      <figure className="insight-hero-art"><InsightsHeroImage asset="software-terrain" alt="Conceptual layers connecting software products, versions and endpoints; not a measured topology." />
         <figcaption><span>01 / Discover</span><span>02 / Understand</span><span>03 / Verify</span></figcaption></figure>
       <div className="insight-scope"><span>Applied scope</span><p>{scopeText}</p><div>{securityDomainSelection(scope.securityDomain).map(domain => <span className="insight-domain" key={domain}>{domain}</span>)}</div></div>
     </section>

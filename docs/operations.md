@@ -18,7 +18,7 @@ For the current release, apply the [inventory v2 paired upgrade](feature-retirem
 
 ## Smoke checks
 
-Verify direct access without cookies, legacy-login redirects, both scope types, security domains, selected dates and empty results. Check all three Governance Insights, the five Discovery Explorers, the software Dashboard compatibility view and retained PDF/Excel downloads. Exercise CMDB keyboard opening/Escape/focus return and Topology layout/filter/selection/full-screen behavior. Settings has only read-only Personas and Discovery Tools; removed API routes return 410 and old pages explain retirement.
+Verify direct access without cookies, legacy-login redirects, both scope types, security domains, selected dates and empty results. Check the five Governance Insights briefings, the five Discovery Explorers, the software Dashboard compatibility view and retained PDF/Excel downloads. Exercise CMDB keyboard opening/Escape/focus return and Topology layout/filter/selection/full-screen behavior. Settings has only read-only Personas and Discovery Tools; removed API routes return 410 and old pages explain retirement.
 
 The compiled provider smoke uses matching history/scopes. Run test:nosql, then scripts/test-sql-evidence.mjs with TSAAT_EVIDENCE_PARITY_DATABASE explicitly selecting a disposable TSAAT_EvidenceParity_* database. A missing SQL run is not parity evidence. Test current and historical inventory, domain filtering, settings persistence after restart, downloads and browser errors. Record real provider integration results with the release.
 

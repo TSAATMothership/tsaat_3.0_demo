@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-06 - Modelling Insights
+
+- Add a Governance Insights briefing comparing recorded network and ICT system modelling links, with a CI gap inventory and scoped Topology drill-throughs.
+
+## 2026-12-06 - Discovery Compliance Insights
+
+- Add a Governance Insights briefing for missing discovery evidence, CI compliance and discovery tool coverage, with scoped drill-throughs to matching records.
+
+## 2026-12-06 - Workspace section names
+
+- Rename the Observed Measures section to Goverance Measures and the Governance section to Governance Insights.
+
+## 2026-12-06 - Governance hero illustrations
+
+- Animate the software layers, endpoint evidence paths and vulnerability lens on the three Governance briefings.
+
+## 2026-12-06 - Governance headings
+
+- Align the heading, snapshot date and Generate PDF action across the three Governance briefings.
+
+## 2026-12-06 - Governance scrollbars
+
+- Use slim blue-grey scrollbars in the three Governance briefings.
+
 ## 2026-12-06 - Workspace layout
 
 - Align workspace pages to the End Point Explorer height. Reflow content to fit without horizontal scrollbars and allow vertical scrolling within tables and sections.

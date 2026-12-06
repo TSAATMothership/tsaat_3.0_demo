@@ -15,6 +15,8 @@ This documentation describes the current source. SQL and TypeScript define exact
 | Header persona selection, sidebar visibility and stored revisions | [Personas](personas.md) |
 | Endpoint identity gaps, freshness and coverage context | [End Point Insights](../Requirements%20Documentation/22-End-Point-Insights.md) |
 | Vulnerability observations, missing evidence and discovery coverage | [Security Vulnerability Insights](../Requirements%20Documentation/23-Security-Vulnerability-Insights.md) |
+| Missing discovery data, CI compliance and tool coverage | [Discovery Compliance Insights](../Requirements%20Documentation/24-Discovery-Compliance-Insights.md) |
+| Recorded network and ICT system modelling coverage | [Modelling Insights](../Requirements%20Documentation/25-Modelling-Insights.md) |
 | Endpoint and vulnerability briefing PDF exports | [Inventory Insights reports](inventory-insights-reports.md) |
 | All PDF/Excel locations, browser workers and progress behavior | [Client document generation](client-document-generation.md) |
 | System structure and data flow | [Architecture](architecture.md) |

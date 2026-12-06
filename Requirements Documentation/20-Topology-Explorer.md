@@ -2,6 +2,8 @@
 
 Discovery includes **Topology Explorer** immediately below Shadow IT Explorer at `/discovery-coverage?discoveryView=topology`. Header network/ICT-system scope, security domains, selected snapshot and persona page visibility apply. No header scope means no topology load. Existing saved persona selections remain intact; the new page appears in the configurable catalogue and default all-enabled personas.
 
+For a scoped review of recorded modelling membership and gaps, open [Modelling Insights](25-Modelling-Insights.md) under Governance Insights.
+
 ## CI lookup
 
 The mission model category is displayed as **Mission Service**, with the **MS** graph glyph. Existing `mission:` node IDs, `mission-capability` CMDB requests and SQL/JSON relationship fields remain compatible. Saved CI-type filters using the former Mission Capability or Mission System labels resolve to Mission Service.

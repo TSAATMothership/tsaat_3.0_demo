@@ -2,7 +2,7 @@
 
 Topology Explorer supports **Show all results in Impact Topology** across pagination and **Generate Impact Report** from the inline/full-screen graph. The PDF uses a consistent print theme, vector topology/category graphics, executive decisions and complete analyst registers. Captured positions match the displayed layout; the full graph fits to paper. Empty selections disable export; the shared document dialog preserves progress, cancellation, retry and focus return. See [Topology Impact Report](topology-impact-report.md).
 
-The sidebar groups active pages into Cyber Security, Discovery, Findings, Observed Measures and Governance, in that order. Discovery Tool Coverage is the last item in Discovery. All available groups start expanded on initial load and refresh. They preserve their open or closed state during client-side navigation. Section controls support keyboard activation, visible focus and aria-expanded. Links and reports retain header network/system scope, security domains and snapshot date.
+The sidebar groups active pages into Cyber Security, Discovery, Findings, Goverance Measures and Governance Insights, in that order. Discovery Tool Coverage is the last item in Discovery. All available groups start expanded on initial load and refresh. They preserve their open or closed state during client-side navigation. Section controls support keyboard activation, visible focus and aria-expanded. Links and reports retain header network/system scope, security domains and snapshot date.
 
 Legacy network and system pages open the associated risk profile. Legacy installed software dashboard and other retired pages show the standard retirement notice. Their retired APIs return 410 before accessing data.
 
@@ -18,9 +18,9 @@ Check new or changed workspaces against End Point Explorer at the same viewport 
 
 ## Insights and documents
 
-Three Governance briefings retain illustrated mastheads, chapter anchors, explicit counts and persona-aware Explorer links. Count links preserve resolved scope/date. Disclosures show complete distributions, including missing/unknown evidence. Insights retain their in-page coverage context.
+Governance briefings use a shared masthead, chapter anchors, explicit counts and persona-aware Explorer links. Count links preserve resolved scope/date. Disclosures show complete distributions, including missing/unknown evidence. Insights retain their in-page coverage context. Animated hero illustrations play once and settle into their final composition. Reduced-motion settings show the finished artwork immediately.
 
-Generate PDF remains beside the snapshot with busy/progress/cancel/retry and focus handling. Four inventory Explorers retain Excel downloads. Renderers use local workers/assets and the active provider's selected evidence. See [document contract](client-document-generation.md) and [report design](inventory-insights-reports.md).
+Use the shared Governance masthead with the page heading on the left and the Snapshot label, date and page action in a consistent group on the right. On narrow workspaces, place that group below the heading. Where the action generates a PDF, use the shared progress, cancellation, retry and focus return behavior. Four inventory Explorers retain Excel downloads. Renderers use local workers/assets and the active provider's selected evidence. See [document contract](client-document-generation.md) and [report design](inventory-insights-reports.md).
 
 ## Tables, CMDB and Topology
 

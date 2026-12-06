@@ -2,7 +2,7 @@
 
 Current scope: the shared inventory context supplies discovery coverage and snapshot-pinned inventory. Discovery Insights itself is retired; links into retired compliance/tool views are removed. See [retirement scope and upgrades](../docs/feature-retirement.md).
 
-Governance > **End Point Insights** appears below Installed Software Insights at `/governance/end-point-insights`. End Point Explorer remains in Discovery. The briefing follows the retained Insights visual system: navy/mint illustrated hero, snapshot/scope strip, four headline figures, five numbered chapter anchors, charts and evidence actions. Its local SVG is conceptual, not measured data.
+Governance Insights > **End Point Insights** appears below Installed Software Insights at `/governance/end-point-insights`. End Point Explorer remains in Discovery. The briefing follows the retained Insights visual system: navy/mint illustrated hero, snapshot/scope strip, four headline figures, five numbered chapter anchors, charts and evidence actions. Its local SVG is conceptual, not measured data.
 
 ## Story and interpretation
 

@@ -57,6 +57,9 @@ export function legacyRiskProfileHref(pathname: "/network-risk-profile" | "/ict-
 export interface WorkspaceItem { id: string; label: string; href: string; sidebar?: boolean }
 export interface WorkspaceGroup { id: string; label: string; items: WorkspaceItem[] }
 
+export const MEASURES_SECTION_LABEL = "Goverance Measures";
+export const INSIGHTS_SECTION_LABEL = "Governance Insights";
+
 export const WORKSPACE_GROUPS: WorkspaceGroup[] = [
   { id: "cyber-security", label: "Cyber Security", items: [
     { id: "network-risk-profile", label: "Network Risk Profile", href: "/network-risk-profile" },
@@ -74,14 +77,16 @@ export const WORKSPACE_GROUPS: WorkspaceGroup[] = [
   { id: "findings", label: "Findings", items: [
     { id: "findings-register", label: "Findings Register", href: "/findings" }
   ] },
-  { id: "observed-measures", label: "Observed Measures", items: [
+  { id: "observed-measures", label: MEASURES_SECTION_LABEL, items: [
     { id: "measures-kpi", label: "Key Performance Indicators (KPIs)", href: "/measures?measuresTab=measures-kpi" },
     { id: "measures-spi", label: "Security Posture Indicators (SPIs)", href: "/measures?measuresTab=measures-spi" }
   ] },
-  { id: "governance", label: "Governance", items: [
+  { id: "governance", label: INSIGHTS_SECTION_LABEL, items: [
     { id: "governance-software-insights", label: "Installed Software Insights", href: "/governance/installed-software-insights" },
     { id: "governance-endpoint-insights", label: "End Point Insights", href: "/governance/end-point-insights" },
-    { id: "governance-vulnerability-insights", label: "Security Vulnerability Insights", href: "/governance/security-vulnerability-insights" }
+    { id: "governance-vulnerability-insights", label: "Security Vulnerability Insights", href: "/governance/security-vulnerability-insights" },
+    { id: "governance-discovery-compliance-insights", label: "Discovery Compliance Insights", href: "/governance/discovery-compliance-insights" },
+    { id: "governance-modelling-insights", label: "Modelling Insights", href: "/governance/modelling-insights" }
   ] }
 ];
 export const WORKSPACE_LINKS: WorkspaceItem[] = [

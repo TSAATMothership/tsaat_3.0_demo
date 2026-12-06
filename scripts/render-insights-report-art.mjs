@@ -39,6 +39,7 @@ async function render(executablePath) {
     const page = await browser.newPage();
     await page.setViewport({ width: 620, height: 480, deviceScaleFactor: 2 });
     await page.setJavaScriptEnabled(false);
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     await page.setOfflineMode(true);
     await page.setRequestInterception(true);
     const blocked = new Set();
@@ -72,7 +73,7 @@ async function render(executablePath) {
 try {
   const config = options(process.argv.slice(2));
   if (config.help) {
-    console.log(`Render the five bundled Governance Insights SVGs to transparent 1240 x 960 PNGs.
+    console.log(`Render the bundled Governance Insights SVGs to transparent 1240 x 960 PNGs.
 
 Usage:
   node scripts/render-insights-report-art.mjs --browser <absolute-local-Chrome-path>

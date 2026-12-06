@@ -21,6 +21,8 @@ Generated from routes, navigation, package metadata and SQL reference JSON. Do n
 | Installed Software Insights | `/governance/installed-software-insights` | Both scope types |
 | End Point Insights | `/governance/end-point-insights` | Both scope types |
 | Security Vulnerability Insights | `/governance/security-vulnerability-insights` | Both scope types |
+| Discovery Compliance Insights | `/governance/discovery-compliance-insights` | Both scope types |
+| Modelling Insights | `/governance/modelling-insights` | Both scope types |
 
 ## Pages and APIs
 
@@ -82,10 +84,12 @@ Generated from routes, navigation, package metadata and SQL reference JSON. Do n
 | `/discovery-coverage` | Page | [Source](../../app/discovery-coverage/page.tsx) |
 | `/documents/generate` | Page | [Source](../../app/documents/generate/page.tsx) |
 | `/findings` | Page | [Source](../../app/findings/page.tsx) |
+| `/governance/discovery-compliance-insights` | Page | [Source](../../app/governance/discovery-compliance-insights/page.tsx) |
 | `/governance/discovery-insights` | Page | [Source](../../app/governance/discovery-insights/page.tsx) |
 | `/governance/end-point-insights` | Page | [Source](../../app/governance/end-point-insights/page.tsx) |
 | `/governance/insights` | Page | [Source](../../app/governance/insights/page.tsx) |
 | `/governance/installed-software-insights` | Page | [Source](../../app/governance/installed-software-insights/page.tsx) |
+| `/governance/modelling-insights` | Page | [Source](../../app/governance/modelling-insights/page.tsx) |
 | `/governance/overview` | Page | [Source](../../app/governance/overview/page.tsx) |
 | `/governance/security-vulnerability-insights` | Page | [Source](../../app/governance/security-vulnerability-insights/page.tsx) |
 | `/governance/trends` | Page | [Source](../../app/governance/trends/page.tsx) |

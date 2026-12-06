@@ -3,17 +3,17 @@
   "assets": [
     {
       "source": "public/software-terrain.svg",
-      "sourceSha256": "d4e05efdf83f4380e39748cc5863e2385230b94f0c37678312ec250885a15625",
+      "sourceSha256": "de036868020291eca6fcbcd05651dd8b3593d645381f786b403f2586ea04cd82",
       "output": "public/insights-report-art/software-terrain.png"
     },
     {
       "source": "public/endpoint-evidence.svg",
-      "sourceSha256": "815cd0f204a113fd0d96116472edfb08e01a43d0e78c5863907c0e8c5ffeca28",
+      "sourceSha256": "ccacf37f2caa679a6314dafdf9efb8f47d134808302ed2dc9d5a619fd4f12f11",
       "output": "public/insights-report-art/endpoint-evidence.png"
     },
     {
       "source": "public/vulnerability-evidence.svg",
-      "sourceSha256": "61a6320c03c6b6d9c121c69d0546e3aece34fd21461cf969e61a7286a980a152",
+      "sourceSha256": "927dde8b0b9429cd62fc9417c42907707383ca5b39bce8ac943970ac2d860b0a",
       "output": "public/insights-report-art/vulnerability-evidence.png"
     }
   ]

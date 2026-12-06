@@ -2,6 +2,8 @@
 
 Discovery contains End Point Explorer, Installed Software Explorer, Security Vulnerability Explorer, Discovery Compliance Explorer, Shadow IT Explorer, Topology Explorer and Discovery Tool Coverage. Discovering inventory requires a network or ICT system selection. The views use the selected network or system, security domains and resolved snapshot through the shared SQL/JSON data facade.
 
+For a briefing on missing inventory evidence, CI compliance and required tool checks, open [Discovery Compliance Insights](24-Discovery-Compliance-Insights.md) under Governance Insights.
+
 ## Discovery Compliance Explorer
 
 Open Discovery Compliance Explorer from Discovery or use `/discovery-coverage?discoveryView=compliance`. The search and column facets filter the same CI records as the four chart cards covering compliance, missing discovery tools, recorded discovery sources and UTC discovery dates. A CI can contribute to multiple missing-tool counts. Selecting chart values keeps the other filters, and the matching rows show the share of required tool checks covered. With no required checks, the page shows that no checks apply.

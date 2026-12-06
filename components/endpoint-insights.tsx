@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "@/components/persona-link";
-import { InsightsReportButton } from "@/components/insights-report-button";
+import { InsightsMasthead } from "@/components/insights-masthead";
+import { InsightsHeroImage } from "@/components/insights-hero-image";
 import { inventoryInsightsReportHref } from "@/lib/inventory-insights-report-links";
 import type { CSSProperties, ReactNode } from "react";
 import { ENDPOINT_COLUMNS, NOT_RECORDED, endpointFacetCounts, type EndpointRecord, type EndpointColumn, type EndpointFilters, type DiscoveryAge } from "@/lib/endpoint-explorer";
@@ -42,13 +43,14 @@ export function EndpointInsights({ rows, model, scope, scopeLabels }: {
     {!rows.length && <p>No endpoint records in this selection.</p>}</div>;
 
   return <article className="workspace-page endpoint-insights" tabIndex={0} aria-label="End Point Insights briefing">
-    <header className="insight-masthead" id="endpoint-insights-top"><div><p className="insight-kicker">Governance / End Point Insights</p><span>Endpoint evidence briefing</span></div><div className="insight-masthead-actions"><div className="insight-edition"><span className="insight-status-dot" />Snapshot <time dateTime={snapshotDate}>{snapshotDate}</time></div><InsightsReportButton href={inventoryInsightsReportHref("endpoints", scope, snapshotDate)} filename={`end-point-insights-${snapshotDate}.pdf`} title="End Point Insights" /></div></header>
+    <InsightsMasthead id="endpoint-insights-top" title="End Point Insights" subtitle="Endpoint evidence briefing" snapshotDate={snapshotDate}
+      reportHref={inventoryInsightsReportHref("endpoints", scope, snapshotDate)} />
     <section className="insight-hero" aria-labelledby="endpoint-insights-title"><div className="insight-hero-copy">
       <div className="insight-brand"><Image src="/tsaat-logo.png" width={34} height={34} alt="TSAAT" /><span>Identify. Observe. Understand.</span></div>
       <h1 id="endpoint-insights-title">End Point<br /><em>Insights.</em></h1><p className="insight-lead">Every endpoint has a story.<br />The gaps matter as much as the records.</p>
       <p className="insight-hero-description">See what is known about the estate, where identity is incomplete, and how discovery evidence supports confidence in the inventory.</p>
       <a className="insight-primary-link" href="#endpoint-insights-gaps">Find the missing evidence <span aria-hidden="true">↗</span></a></div>
-      <figure className="insight-hero-art"><Image src="/endpoint-evidence.svg" width={620} height={480} alt="Conceptual endpoint evidence card connecting identity, discovery and coverage; not measured data." /><figcaption><span>01 / Identity</span><span>02 / Evidence</span><span>03 / Coverage</span></figcaption></figure>
+      <figure className="insight-hero-art"><InsightsHeroImage asset="endpoint-evidence" alt="Conceptual endpoint evidence card connecting identity, discovery and coverage; not measured data." /><figcaption><span>01 / Identity</span><span>02 / Evidence</span><span>03 / Coverage</span></figcaption></figure>
       <div className="insight-scope"><span>Applied scope</span><p>{[...scopeLabels.networks, ...scopeLabels.systems].join(" · ")}</p><div>{scopeLabels.domains.map(domain => <span className="insight-domain" key={domain}>{domain}</span>)}</div></div>
     </section>
     {!rows.length && <div className="insight-card discovery-insights-empty" role="status"><h2>No endpoint records in this scope</h2><p>Select another network, ICT system, security domain or snapshot. An empty inventory does not establish complete discovery or absence of devices.</p></div>}

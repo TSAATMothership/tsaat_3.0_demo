@@ -6,6 +6,7 @@ import { createAssetTypeRecord } from "@/lib/asset-taxonomy";
 import { buildDiscoveryComplianceRows, discoveryComplianceColumns, discoveryComplianceSearch, parseDiscoveryComplianceFilters } from "@/lib/discovery-compliance-explorer";
 import { discoveryToolGapsHref } from "@/lib/discovery-explorer-links";
 import { loadScopedDiscoveryCoverage } from "@/lib/discovery-coverage-data";
+import { loadDiscoveryComplianceInsights } from "@/lib/discovery-compliance-insights-data";
 import { emptyExplorerTableFilters, prepareExplorerRows, queryExplorerRows } from "@/lib/explorer-table";
 import type { Asset, StoredDiscoveryCoverageEvaluation } from "@/lib/types";
 import { readXlsxTextEntries, renderWorkbookResponse } from "./workbook-test-utils";
@@ -130,5 +131,73 @@ describe("restored discovery coverage", () => {
     expect((await GET(assetsRequest("toolId=scanner"))).status).toBe(400);
     expect((await GET(assetsRequest("toolId=scanner&network=net-unassigned"))).status).toBe(400);
     expect(loadDataset).not.toHaveBeenCalled();
+  });
+});
+
+describe("Discovery Compliance Insights", () => {
+  it("uses resolved header scope and links every displayed facet count to matching Explorer evidence", async () => {
+    const sample = await loadDataset();
+    const assets = sample.assets.map((item: Asset) => item.id === "compliant"
+      ? { ...item, systemContext: { systemId: "sys-a", environmentType: "Production" } }
+      : item);
+    loadDataset.mockResolvedValue({
+      ...sample, assets: [...assets,
+        asset("missing-evaluation", { discoveredBy: " ", lastDiscoveredDate: null, ipAddress: "  " }),
+        asset("no-required-tools", { type: "server" })],
+      ictSystems: [{ id: "sys-a", name: "Managed System" }]
+    });
+    loadDataset.mockClear();
+
+    const model = await loadDiscoveryComplianceInsights({ ...scope, dataDate: ["2026-11-01", date],
+      environment: "Development", assetType: "server", discoveryFilters: "obsolete" });
+    expect(loadDataset).toHaveBeenCalledOnce();
+    expect(loadDataset).toHaveBeenCalledWith("2026-11-01", { profile: "summary" });
+    expect(model).toMatchObject({ snapshotDate: date, total: 5,
+      scopeLabels: { networks: ["Managed A (net-a)"], systems: [], domains: ["SECRET"] },
+      coverage: { applicableChecks: 8, coveredChecks: 3, missingChecks: 5, percent: 37.5 }
+    });
+    expect(model.assessments.map(({ label, count }) => [label, count])).toEqual([
+      ["Compliant", 1], ["Coverage gaps", 2], ["Unknown", 1], ["Not applicable", 1]
+    ]);
+    expect(model.quality.map(({ key, count }) => [key, count])).toEqual([
+      ["discoveredBy", 1], ["lastDiscoveredDate", 1], ["ipAddress", 1], ["environment", 4], ["system", 4]
+    ]);
+    expect(model.tools).toMatchObject([
+      { id: "scanner", missing: 3, confirmedGaps: 2 }, { id: "inventory", missing: 2, confirmedGaps: 1 }
+    ]);
+
+    const scoped = await loadScopedDiscoveryCoverage(scope);
+    const rows = buildDiscoveryComplianceRows(scoped.assets, scoped.coverage, scoped.dataset);
+    const prepared = prepareExplorerRows(rows, discoveryComplianceColumns, discoveryComplianceSearch);
+    const links = [...model.assessments, ...model.quality, ...model.tools.map(tool => ({ ...tool, count: tool.confirmedGaps }))];
+    for (const { href, count } of links) {
+      const target = new URL(href, "http://localhost");
+      const { discoveryFilters, ...query } = Object.fromEntries(target.searchParams);
+      expect(target.pathname).toBe("/discovery-coverage");
+      expect(query).toEqual({ discoveryView: "compliance", ...scope, network: "net-a" });
+      const filters = parseDiscoveryComplianceFilters(JSON.parse(discoveryFilters));
+      expect(queryExplorerRows(prepared, discoveryComplianceColumns, filters).filtered).toHaveLength(count);
+    }
+    expect(Object.fromEntries(new URL(model.toolCoverageHref, "http://localhost").searchParams))
+      .toEqual({ discoveryView: "tools", ...scope, network: "net-a" });
+  });
+
+  it("keeps empty and unmapped selections distinct and rejects unassigned-only scope before reading", async () => {
+    await expect(loadDiscoveryComplianceInsights({ network: "net-unassigned" })).rejects.toThrow("Select a managed network or ICT system.");
+    expect(loadDataset).not.toHaveBeenCalled();
+
+    const sample = await loadDataset();
+    loadDataset.mockResolvedValue({ ...sample, assets: [asset("no-required-tools", { type: "server" })] });
+    const notApplicable = await loadDiscoveryComplianceInsights(scope);
+    expect(notApplicable.total).toBe(1);
+    expect(notApplicable.assessments.find(row => row.status === "inapplicable")?.count).toBe(1);
+    expect(notApplicable.coverage).toEqual({ applicableChecks: 0, coveredChecks: 0, missingChecks: 0, percent: null });
+    expect(notApplicable.tools).toEqual([]);
+
+    const empty = await loadDiscoveryComplianceInsights({ ...scope, securityDomain: "NONE" });
+    expect(empty.total).toBe(0);
+    expect(empty.scopeLabels.domains).toEqual([]);
+    expect(empty.assessments.every(row => row.count === 0)).toBe(true);
+    expect(empty.coverage.percent).toBeNull();
   });
 });

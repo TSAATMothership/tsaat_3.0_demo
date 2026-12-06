@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { hasWorkspaceScope, workspaceHref, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { MEASURES_SECTION_LABEL, hasWorkspaceScope, workspaceHref, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 import { MeasuresExplorer } from "@/components/measures-explorer";
 import { RouteReadyMarker } from "@/components/route-ready-marker";
 import { buildKpiRows, evaluateObservedKpis } from "@/lib/measures";
@@ -49,7 +49,7 @@ export default async function MeasuresPage({ searchParams }: { searchParams: Wor
   const initialFilters = resolveMeasureIndicatorFilters(initialMeasureFilters(searchParams,
     mode === "spi" && spiDefinitions.some(definition => definition.spiId === selectedSpiId) ? selectedSpiId : undefined), rows);
   return <div className={`workspace-page measures-page${mode === "spi" ? " spi-measures-page" : ""}`}>
-    {marker}<header className="endpoint-hero"><div><p className="endpoint-eyebrow">Observed measures / {mode === "kpi" ? "Performance" : "Security posture"}</p><h1>{title}</h1><p className="endpoint-description">Compare indicator results, inspect definitions and open current or trend reports.</p></div><div className="endpoint-total"><span>Indicators in scope</span><strong>{rows.length}</strong><small>Snapshot · {dataset.snapshotDate}</small></div></header>
+    {marker}<header className="endpoint-hero"><div><p className="endpoint-eyebrow">{MEASURES_SECTION_LABEL} / {mode === "kpi" ? "Performance" : "Security posture"}</p><h1>{title}</h1><p className="endpoint-description">Compare indicator results, inspect definitions and open current or trend reports.</p></div><div className="endpoint-total"><span>Indicators in scope</span><strong>{rows.length}</strong><small>Snapshot · {dataset.snapshotDate}</small></div></header>
     <MeasuresExplorer key={JSON.stringify([activeTab, filters, dataset.snapshotDate, initialFilters])} rows={rows} mode={mode}
       initialFilters={initialFilters} endpointScope={measuresScopeParams(filters, dataset.snapshotDate).toString()} />
   </div>;
