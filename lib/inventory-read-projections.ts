@@ -1,9 +1,15 @@
+import { modelledSystemMembership } from "@/lib/modelled-system-membership";
 import type { Dataset } from "@/lib/types";
-import { scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { hasWorkspaceServiceScope, scopeIds, workspaceSystemIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
 /** Retain ARP owners as context even when their own domain is excluded by the final projector. */
 export function topologyReadAssets(dataset: Dataset, scope: WorkspaceSearchParams) {
-  const networks = scopeIds(scope.network), systems = scopeIds(scope.system);
+  const networks = scopeIds(scope.network), systems = workspaceSystemIds(scope);
+  if (hasWorkspaceServiceScope(scope)) {
+    const membership = modelledSystemMembership(dataset.ictSystems, systems);
+    return dataset.assets.filter(asset => (!networks.length || networks.includes(asset.networkId)) &&
+      (systems.includes(asset.systemContext?.systemId ?? "") || membership.has(asset.id)));
+  }
   if (!networks.length && !systems.length) return [];
   const memberships = new Map<string, Set<string>>();
   const add = (assetId: string, systemId: string) => {

@@ -11,7 +11,7 @@ import { emptyEndpointFilters, parseEndpointAssessmentFilter, parseEndpointFilte
 import { emptySoftwareFilters, parseSoftwareFilters } from "@/lib/installed-software-explorer";
 import { emptyShadowFilters, parseShadowFilters } from "@/lib/shadow-it-explorer";
 import { RouteReadyMarker } from "@/components/route-ready-marker";
-import { hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { hasWorkspaceScope, scopeIds, WORKSPACE_SCOPE_KEYS, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 import { EndpointExplorer } from "@/components/endpoint-explorer";
 import { InstalledSoftwareExplorer } from "@/components/installed-software-explorer";
 import { SecurityVulnerabilityExplorer } from "@/components/security-vulnerability-explorer";
@@ -20,7 +20,6 @@ import { emptyExplorerTableFilters } from "@/lib/explorer-table";
 import { loadSecurityVulnerabilityExplorerData } from "@/lib/data-loader";
 import { ShadowItExplorer } from "@/components/shadow-it-explorer";
 import { loadInstalledSoftwareExplorerData, loadShadowItExplorerData } from "@/lib/data-loader";
-import { scopeIds } from "@/lib/workspace-navigation";
 import { TopologyExplorer } from "@/components/topology-explorer";
 import { loadTopologyExplorer } from "@/lib/topology-explorer-data";
 
@@ -61,6 +60,12 @@ export default async function DiscoveryCoveragePage({ searchParams }: { searchPa
     return <RetiredFeature pathname="/discovery-coverage" searchParams={searchParams} />;
   }
   if (!hasWorkspaceScope(searchParams)) return <RouteReadyMarker pathname="/discovery-coverage" searchParams={searchParams} />;
+  const explorerScope = {
+    network: scopeIds(searchParams.network), system: scopeIds(searchParams.system),
+    missionService: scopeIds(searchParams.missionService), businessService: scopeIds(searchParams.businessService),
+    securityDomain: securityDomainFilter(searchParams.securityDomain)
+  };
+  const selectedDate = firstSearchParam(searchParams.dataDate);
   const assessment = searchParams.assessment === undefined ? undefined : readEndpointAssessment(searchParams);
   // Bookmarks from the previous chart links open the corresponding inventory filter.
   if (requestedView === "compliance" && assessment) redirect(discoveryWorkspaceHref(searchParams, "endpoints"));
@@ -89,10 +94,10 @@ export default async function DiscoveryCoveragePage({ searchParams }: { searchPa
     const ready = <RouteReadyMarker pathname="/discovery-coverage" searchParams={searchParams} />;
     try {
       const model = await loadTopologyExplorer(searchParams);
-      return <>{ready}<TopologyExplorer model={model} key={JSON.stringify([model.snapshotDate, scopeIds(searchParams.network), scopeIds(searchParams.system), searchParams.securityDomain])} /></>;
+      return <>{ready}<TopologyExplorer model={model} key={JSON.stringify([model.snapshotDate, explorerScope])} /></>;
     } catch {
       const query = new URLSearchParams({ discoveryView: "topology" });
-      for (const key of ["network", "system", "securityDomain", "dataDate", "topologyCi", "topologyAll", "topologyMode", "topology_filters", "topology_name", "topology_software", "topology_cve", "topology_ip", "topology_kind"]) {
+      for (const key of [...WORKSPACE_SCOPE_KEYS, "topologyCi", "topologyAll", "topologyMode", "topology_filters", "topology_name", "topology_software", "topology_cve", "topology_ip", "topology_kind"]) {
         const value = searchParams[key]; if (value) query.set(key, Array.isArray(value) ? value.join(",") : value);
       }
       return <>{ready}<section className="panel p-5" role="alert"><p className="endpoint-eyebrow">Discovery / Topology Explorer</p>
@@ -104,39 +109,36 @@ export default async function DiscoveryCoveragePage({ searchParams }: { searchPa
     const data = await loadSecurityVulnerabilityExplorerData(searchParams);
     const initialFilters = initialDiscoveryFilters(searchParams.discoveryFilters, parseVulnerabilityFilters, emptyExplorerTableFilters);
     return <><RouteReadyMarker pathname="/discovery-coverage" searchParams={searchParams} />
-      <SecurityVulnerabilityExplorer key={JSON.stringify([data.snapshotDate, scopeIds(searchParams.network), scopeIds(searchParams.system), searchParams.securityDomain, initialFilters])}
+      <SecurityVulnerabilityExplorer key={JSON.stringify([data.snapshotDate, explorerScope, initialFilters])}
         initialFilters={initialFilters} rows={data.rows} snapshotDate={data.snapshotDate}
-        scope={{ network: scopeIds(searchParams.network), system: scopeIds(searchParams.system), securityDomain: securityDomainFilter(searchParams.securityDomain), dataDate: data.snapshotDate }} /></>;
+        scope={{ ...explorerScope, dataDate: data.snapshotDate }} /></>;
   }
   if (requestedView === "shadow-it") {
     const data = await loadShadowItExplorerData(searchParams);
     const initialFilters = initialDiscoveryFilters(searchParams.discoveryFilters, parseShadowFilters, emptyShadowFilters);
-    const selectedDate = Array.isArray(searchParams.dataDate) ? searchParams.dataDate[0] : searchParams.dataDate;
     return <>
       <RouteReadyMarker pathname="/discovery-coverage" searchParams={searchParams} />
-      <ShadowItExplorer initialFilters={initialFilters} key={JSON.stringify([data.snapshotDate, scopeIds(searchParams.network), scopeIds(searchParams.system), searchParams.securityDomain, initialFilters])}
-        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ network: scopeIds(searchParams.network), system: scopeIds(searchParams.system), securityDomain: securityDomainFilter(searchParams.securityDomain), dataDate: selectedDate ?? data.snapshotDate }} />
+      <ShadowItExplorer initialFilters={initialFilters} key={JSON.stringify([data.snapshotDate, explorerScope, initialFilters])}
+        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ ...explorerScope, dataDate: selectedDate ?? data.snapshotDate }} />
     </>;
   }
   if (requestedView === "installed-software") {
     const data = await loadInstalledSoftwareExplorerData(searchParams);
     const initialFilters = initialDiscoveryFilters(searchParams.discoveryFilters, parseSoftwareFilters, emptySoftwareFilters);
-    const selectedDate = Array.isArray(searchParams.dataDate) ? searchParams.dataDate[0] : searchParams.dataDate;
     return <>
       <RouteReadyMarker pathname="/discovery-coverage" searchParams={searchParams} />
-      <InstalledSoftwareExplorer initialFilters={initialFilters} key={JSON.stringify([data.snapshotDate, scopeIds(searchParams.network), scopeIds(searchParams.system), searchParams.securityDomain, initialFilters])}
-        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ network: scopeIds(searchParams.network), system: scopeIds(searchParams.system), securityDomain: securityDomainFilter(searchParams.securityDomain), dataDate: selectedDate ?? data.snapshotDate }} />
+      <InstalledSoftwareExplorer initialFilters={initialFilters} key={JSON.stringify([data.snapshotDate, explorerScope, initialFilters])}
+        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ ...explorerScope, dataDate: selectedDate ?? data.snapshotDate }} />
     </>;
   }
   if (requestedView === "endpoints") {
     const data = await loadEndpointExplorerSelection(searchParams, assessment);
     const initialFilters = initialDiscoveryFilters(searchParams.discoveryFilters, parseEndpointFilters, emptyEndpointFilters);
-    const selectedDate = Array.isArray(searchParams.dataDate) ? searchParams.dataDate[0] : searchParams.dataDate;
     return <>
       <RouteReadyMarker pathname="/discovery-coverage" searchParams={searchParams} />
       <EndpointExplorer initialFilters={initialFilters} assessment={assessment}
-        key={JSON.stringify([data.snapshotDate, scopeIds(searchParams.network), scopeIds(searchParams.system), searchParams.securityDomain, initialFilters, assessment])}
-        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ network: scopeIds(searchParams.network), system: scopeIds(searchParams.system), securityDomain: securityDomainFilter(searchParams.securityDomain), dataDate: selectedDate ?? data.snapshotDate }} />
+        key={JSON.stringify([data.snapshotDate, explorerScope, initialFilters, assessment])}
+        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ ...explorerScope, dataDate: selectedDate ?? data.snapshotDate }} />
     </>;
   }
   return <RetiredFeature pathname="/discovery-coverage" searchParams={searchParams} />;

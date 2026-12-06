@@ -7,7 +7,7 @@ The workspace has Cyber Security, Discovery, Findings, Goverance Measures and Go
 | Home and header scope | [Workspace](01-Home-Redirect.md) |
 | Shared page layout | [Workspace layout](../docs/ui-design.md#workspace-layout) |
 | Governance Insights | [Installed Software Insights](18-Installed-Software-Insights.md), [End Point Insights](22-End-Point-Insights.md), [Security Vulnerability Insights](23-Security-Vulnerability-Insights.md), [Discovery Compliance Insights](24-Discovery-Compliance-Insights.md), [Modelling Insights](25-Modelling-Insights.md) |
-| Cyber Security | [Network Risk Profile](03-Networks.md), [ICT System Risk Profile](05-ICT-Systems.md) |
+| Cyber Security | [Risk Profile](03-Networks.md), [ICT system scope](05-ICT-Systems.md) |
 | Discovery | [Inventory and Discovery Compliance Explorers](07-Discovery.md), [Topology Explorer](20-Topology-Explorer.md) |
 | Goverance Measures | [KPIs and SPIs](08-Measures.md) |
 | Findings | [Findings Register and evidence](09-Findings-and-Evidence.md) |

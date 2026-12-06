@@ -1,8 +1,8 @@
 # Security domain scope
 
-The header offers PROTECTED, SECRET and UNKNOWN. All three are selected initially. Changes use the existing Update interaction and retain the selected snapshot and network/ICT-system scope. Selecting none is an explicit empty result; it never means all. Network and ICT options are narrowed by their own domain, while selected options remain available for removal. Keyboard dismissal returns focus to the trigger. Navigation, compatibility links, impact windows, reports and inventory exports retain applied domains.
+The header offers PROTECTED, SECRET and UNKNOWN. All three are selected initially. Changes use the existing Update interaction and retain the selected snapshot and entity scope. Selecting none gives an empty result. Network and ICT options use their own domain. Mission Services and Business Service options use the domains of their recorded ICT system associations. Selected options remain available for removal. Keyboard dismissal returns focus to the trigger. Navigation, compatibility links, impact windows, reports and inventory exports retain applied domains.
 
-Each endpoint, ICT system and managed-network model has a required securityDomain. It describes that entity, independently of its parent: mixed-domain inventories remain possible. Endpoint and observation views filter the endpoint's domain; model lists filter the model's domain. UNKNOWN represents unavailable or unsupported classification. This filter does not change authentication or grant access. Domain selection alone does not replace the required network/system workspace scope.
+Each endpoint, ICT system and managed-network model has a required securityDomain. It describes that entity independently of its parent, so inventories may contain mixed domains. Endpoint and observation views filter the endpoint's domain. Model lists filter the model's domain. UNKNOWN represents unavailable or unsupported classification. The workspace requires at least one selection in Managed Network, ICT System, Mission Services or Business Service.
 
 ## Representation and compatibility
 

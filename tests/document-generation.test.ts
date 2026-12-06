@@ -31,6 +31,14 @@ describe("browser document transport", () => {
         expect(target.searchParams.get("dataDate")).toBe("2026-10-31");
         expect(target.searchParams.has("kind")).toBe(false);
     });
+    it("preserves a saved service scope in the document header", () => {
+        const source = "/api/governance/end-point-insights/report?missionService=mission-1&system=sys-1&dataDate=2026-10-31";
+        const response = documentResponse(new Request("http://localhost" + source, { headers: { Accept: "text/html" } }), job);
+        const target = new URL(response.headers.get("location")!);
+        expect(target.searchParams.get("missionService")).toBe("mission-1");
+        expect(target.searchParams.get("system")).toBe("sys-1");
+        expect(target.searchParams.get("source")).toBe(source);
+    });
     it("rejects incomplete or unsupported response contracts and accepts chunked Unicode JSON", async () => {
         for (const invalid of [null, {}, { ...job, version: 2 }, { ...job, generatedAt: "invalid" }, { ...job, filename: "run.html" }, { ...job, data: null }])
             expect(() => parseDocumentEnvelope(invalid)).toThrow();
@@ -45,9 +53,9 @@ describe("browser document transport", () => {
         await expect(readDocumentEnvelope(new Response("{}", { status: 409 }))).rejects.toThrow("Reload the page");
     });
     it("allows only audited document endpoints on the compatibility page", () => {
-        for (const path of ["/api/discovery-coverage/endpoints/export?network=net-1", "/api/governance/end-point-insights/report?securityDomain=NONE"])
+        for (const path of ["/api/discovery-coverage/endpoints/export?network=net-1", "/api/governance/end-point-insights/report?securityDomain=NONE", "/api/tasking-report?kind=kpi&id=KPI-1"])
             expect(isDocumentSourcePath(path)).toBe(true);
-        for (const path of ["https://evil.invalid/api/tasking-report", "//evil.invalid/api/tasking-report", "/api/settings/database", "/api/settings/personas", "/api/findings/export", "/api/tasking-report", "/api/tasking-report/extra"])
+        for (const path of ["https://evil.invalid/api/tasking-report", "//evil.invalid/api/tasking-report", "/api/settings/database", "/api/settings/personas", "/api/findings/export", "/api/tasking-report/extra"])
             expect(isDocumentSourcePath(path)).toBe(false);
     });
 });

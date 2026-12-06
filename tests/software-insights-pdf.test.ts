@@ -128,6 +128,14 @@ describe("Software Insights report data and endpoint", () => {
     expect(job).toMatchObject({version:1,kind:"insights-software",filename:`software-insights-${date}.pdf`});
     expect((await readPdf(await renderInsightsDocument(job, insightsRenderContext))).text).toContain("Security domains: None selected");
   });
+  it("retains selected mission services when loading the report from a saved link", async () => {
+    const query = "system=sys-1&missionService=m-1&missionService=m-2&securityDomain=SECRET&dataDate=2026-11-01";
+    const response = await GET(new NextRequest("http://localhost/api/discovery/installed-software-insights/report?" + query));
+    expect(response.status).toBe(200);
+    expect(readers.loadInstalledSoftwareExplorerData).toHaveBeenCalledExactlyOnceWith({
+      network: [], system: ["sys-1"], missionService: ["m-1", "m-2"], securityDomain: "SECRET", dataDate: "2026-11-01"
+    });
+  });
   it("reports provider failure without private details or a misleading empty report", async () => {
     readers.loadInstalledSoftwareExplorerData.mockRejectedValueOnce(new Error("Private SQL credential details"));
     const response = await GET(new NextRequest("http://localhost/api/discovery/installed-software-insights/report?network=net-1"));

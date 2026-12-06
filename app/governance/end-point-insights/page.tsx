@@ -3,12 +3,12 @@ import { RouteReadyMarker } from "@/components/route-ready-marker";
 import { loadEndpointExplorerData } from "@/lib/data-loader";
 import { loadInventoryContext } from "@/lib/inventory-context-data";
 import { insightsHref } from "@/lib/insights-navigation";
-import { INSIGHTS_SECTION_LABEL, hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { INSIGHTS_SECTION_LABEL, WORKSPACE_SCOPE_KEYS, hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
 export default async function EndpointInsightsPage({ searchParams }: { searchParams: WorkspaceSearchParams }) {
   const ready = <RouteReadyMarker pathname="/governance/end-point-insights" searchParams={searchParams} />;
   if (!hasWorkspaceScope(searchParams)) return ready;
-  const scope = { network: searchParams.network, system: searchParams.system, securityDomain: searchParams.securityDomain, dataDate: searchParams.dataDate };
+  const scope = Object.fromEntries(WORKSPACE_SCOPE_KEYS.map(key => [key, searchParams[key]]));
   try {
     const data = await loadInventoryContext(scope);
     // Reuse the Explorer's cached projection at the overview's resolved snapshot.

@@ -49,7 +49,7 @@ export async function checkWorkspaceScopeNotice(page, { date, historicalDate, ar
   };
   const expectNotice = async context => {
     await page.waitForSelector(notice, { visible: true });
-    assert.match(await page.$eval(notice, node => node.textContent), /Select a network or ICT system/i, context);
+    assert.match(await page.$eval(notice, node => node.textContent), /Select a workspace scope/i, context);
     assert.equal(await page.$('.workspace-content table, .workspace-content [data-cmdb-asset-id], .workspace-content button.endpoint-export'), null, `${context}: no data results are shown without scope.`);
     await noAnimation(context);
   };
@@ -86,7 +86,7 @@ export async function checkWorkspaceScopeNotice(page, { date, historicalDate, ar
     const shared = new URLSearchParams({ dataDate: historicalDate, securityDomain: "UNKNOWN" });
     await page.goto(`${origin}/?${shared}`, { waitUntil: "networkidle0" }); await ready(); await openGroups();
     const destinations = await page.$$eval('.workspace-nav-link', nodes => nodes.map(node => ({ href: node.getAttribute("href"), label: node.textContent.trim() })));
-    assert.equal(destinations.length, 8, "All eight retained sidebar destinations are available with All sections.");
+    assert.equal(destinations.length, 16, "All current sidebar destinations are available with All sections.");
     const visited = [];
     for (const [index, item] of destinations.entries()) {
       await resetWatch();
@@ -122,7 +122,12 @@ export async function checkWorkspaceScopeNotice(page, { date, historicalDate, ar
     const unscoped = new URL(page.url());
     assert.equal(unscoped.searchParams.get("dataDate"), date);
 
-    for (const [text, label, id] of [["Select managed networks", "Managed Network", "managed-network-options"], ["Select ICT systems", "ICT System", "ict-system-options"]]) {
+    for (const [text, label, id] of [
+      ["Select managed networks", "Managed Network", "managed-network-options"],
+      ["Select ICT systems", "ICT System", "ict-system-options"],
+      ["Select mission services", "Mission Services", "mission-services-options"],
+      ["Select business services", "Business Service", "business-service-options"]
+    ]) {
       await resetWatch(); const action = await noticeButton(text); await action.focus(); await page.keyboard.press("Enter");
       await page.waitForSelector(`#${id}`);
       assert(await page.$eval(`#${id} input[type="search"]`, node => node === document.activeElement), `${text} opens the header search with keyboard focus.`);

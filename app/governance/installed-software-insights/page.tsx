@@ -3,12 +3,12 @@ import { RouteReadyMarker } from "@/components/route-ready-marker";
 import { loadInstalledSoftwareExplorerData } from "@/lib/data-loader";
 import { buildInstalledSoftwareInsights } from "@/lib/installed-software-insights";
 import { insightsHref } from "@/lib/insights-navigation";
-import { INSIGHTS_SECTION_LABEL, hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { INSIGHTS_SECTION_LABEL, WORKSPACE_SCOPE_KEYS, hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
 export default async function InstalledSoftwareInsightsPage({ searchParams }: { searchParams: WorkspaceSearchParams }) {
   const ready = <RouteReadyMarker pathname="/governance/installed-software-insights" searchParams={searchParams} />;
   if (!hasWorkspaceScope(searchParams)) return ready;
-  const scope = { network: searchParams.network, system: searchParams.system, securityDomain: searchParams.securityDomain, dataDate: searchParams.dataDate };
+  const scope = Object.fromEntries(WORKSPACE_SCOPE_KEYS.map(key => [key, searchParams[key]]));
   try {
     const data = await loadInstalledSoftwareExplorerData(scope);
     return <>{ready}<InstalledSoftwareInsights model={buildInstalledSoftwareInsights(data.rows, data.snapshotDate)} scope={scope} /></>;

@@ -5,7 +5,7 @@ import type { EndpointFilters } from "@/lib/endpoint-explorer";
 import type { SoftwareFilters } from "@/lib/installed-software-explorer";
 import type { ShadowFilters } from "@/lib/shadow-it-explorer";
 import type { ExplorerTableFilters } from "@/lib/explorer-table";
-import { scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { WORKSPACE_SERVICE_SCOPE_KEYS, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 import { securityDomainFilter } from "@/lib/security-domain.mjs";
 
 type ExplorerFilters = {
@@ -23,7 +23,7 @@ export function discoveryExplorerHref<V extends keyof ExplorerFilters>(
   const query = new URLSearchParams({ discoveryView: view, dataDate: snapshotDate });
   const domain = securityDomainFilter(scope.securityDomain);
   if (domain) query.set("securityDomain", domain);
-  for (const key of ["network", "system"] as const) {
+  for (const key of ["network", "system", ...WORKSPACE_SERVICE_SCOPE_KEYS] as const) {
     const ids = scopeIds(scope[key]);
     if (ids.length) query.set(key, ids.join(","));
   }

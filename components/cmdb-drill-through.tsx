@@ -22,6 +22,7 @@ import { DATA_DATE_PARAM, normalizeDataDate } from "@/lib/data-date";
 import type { ExplorerColumn } from "@/lib/explorer-table";
 import { cmdbTopologyHref } from "@/lib/cmdb-topology-navigation";
 import type { ModelCiType } from "@/lib/cmdb-ci-types";
+import { hasWorkspaceServiceScope, readWorkspaceScope, WORKSPACE_SCOPE_KEYS } from "@/lib/workspace-navigation";
 
 const PANEL_TWEEN_MS = 220;
 const FOCUSABLE_SELECTOR =
@@ -67,8 +68,10 @@ function detailsEndpoint(request: CmdbRequest): string {
   if (request.ciType) {
     params.set("ciType", request.ciType);
     const source = new URLSearchParams(request.workspaceSearch);
-    for (const key of ["network", "system", "securityDomain"]) for (const value of source.getAll(key)) params.append(key, value);
-    if (request.topologySystemIds) { params.delete("network"); params.set("system", request.topologySystemIds); }
+    for (const key of WORKSPACE_SCOPE_KEYS) for (const value of source.getAll(key)) params.append(key, value);
+    if (request.topologySystemIds && !hasWorkspaceServiceScope(readWorkspaceScope(source))) {
+      params.delete("network"); params.set("system", request.topologySystemIds);
+    }
   }
   if (request.dataDate) {
     params.set(DATA_DATE_PARAM, request.dataDate);

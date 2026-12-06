@@ -1,8 +1,9 @@
 import { RiskProfilePage } from "@/components/risk-profile-page";
 import { RouteReadyMarker } from "@/components/route-ready-marker";
-import type { WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { scopeIds, workspaceSystemIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
-export default function NetworkRiskProfilePage({ searchParams }: { searchParams: WorkspaceSearchParams }) {
+export default function UnifiedRiskProfilePage({ searchParams }: { searchParams: WorkspaceSearchParams }) {
+  const kind = !scopeIds(searchParams.network).length && workspaceSystemIds(searchParams).length ? "system" : "network";
   return <><RouteReadyMarker pathname="/network-risk-profile" searchParams={searchParams} />
-    <RiskProfilePage searchParams={searchParams} kind="network" /></>;
+    <RiskProfilePage searchParams={searchParams} kind={kind} /></>;
 }

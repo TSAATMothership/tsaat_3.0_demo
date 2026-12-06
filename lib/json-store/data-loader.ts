@@ -2,11 +2,12 @@ import { assertRetainedDataset } from "@/lib/inventory-schema.mjs";
 import { formatAssetTypeLabel } from "@/lib/asset-taxonomy";
 import { normalizeDataDate,subtractCalendarMonthsDateKey,todayDateKey } from "@/lib/data-date";
 import { normalizeDiscoveryToolsScopeUpdate,normalizeDiscoveryToolsSettings } from "@/lib/discovery-tools-settings";
+import { modelledSystemMembership } from "@/lib/modelled-system-membership";
 import { matchesSecurityDomain,normalizeDatasetSecurityDomains } from "@/lib/security-domain.mjs";
 import { buildSecurityVulnerabilityRows } from "@/lib/security-vulnerability-explorer";
 import type * as SqlLoader from "@/lib/sql-data-loader";
 import type { Dataset } from "@/lib/types";
-import { scopeIds,type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { hasWorkspaceServiceScope,scopeIds,workspaceSystemIds,type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 import "server-only";
 import { evaluateDiscovery,type DetectionRule } from "./evaluations";
 import { atomicWriteJson,fileVersion,jsonStoreDirectory,loadStoreManifest,readJson,withStoreWriteLock } from "./files";
@@ -106,9 +107,12 @@ export async function loadWorkspaceFilterOptionsForDate(date?: string) {
 
 async function inventory(params: WorkspaceSearchParams) {
   const dataset = await rawSnapshotForDate(Array.isArray(params.dataDate) ? params.dataDate[0] : params.dataDate);
-  const networks = scopeIds(params.network), systems = scopeIds(params.system);
-  const assets = dataset.assets.filter(a => matchesSecurityDomain(a.securityDomain, params.securityDomain) && (networks.length || systems.length) && a.networkId !== "net-unassigned" &&
-    (!networks.length || networks.includes(a.networkId)) && (!systems.length || systems.includes(a.systemContext?.systemId ?? "")));
+  const networks = scopeIds(params.network), systems = workspaceSystemIds(params);
+  const serviceScope = hasWorkspaceServiceScope(params);
+  const membership = serviceScope ? modelledSystemMembership(dataset.ictSystems, systems) : undefined;
+  const assets = dataset.assets.filter(a => matchesSecurityDomain(a.securityDomain, params.securityDomain) && (networks.length || systems.length) &&
+    (serviceScope || a.networkId !== "net-unassigned") && (!networks.length || networks.includes(a.networkId)) &&
+    (!systems.length || systems.includes(a.systemContext?.systemId ?? "") || membership?.has(a.id)));
   return { dataset, assets };
 }
 export async function loadEndpointExplorerData(params: WorkspaceSearchParams): Promise<SqlLoader.EndpointExplorerData> {
@@ -129,14 +133,19 @@ export async function loadInstalledSoftwareExplorerData(params: WorkspaceSearchP
 }
 export async function loadShadowItExplorerData(params: WorkspaceSearchParams): Promise<SqlLoader.ShadowItExplorerData> {
   const dataset = await rawSnapshotForDate(Array.isArray(params.dataDate) ? params.dataDate[0] : params.dataDate);
-  const networks = scopeIds(params.network), systems = scopeIds(params.system);
+  const networks = scopeIds(params.network), systems = workspaceSystemIds(params);
+  const serviceScope = hasWorkspaceServiceScope(params);
+  const membership = serviceScope ? modelledSystemMembership(dataset.ictSystems, systems) : undefined;
   const byId = new Map(dataset.assets.map(asset => [asset.id, asset]));
   return { snapshotDate: dataset.snapshotDate, rows: dataset.assets.flatMap(a => {
-    if (!matchesSecurityDomain(a.securityDomain, params.securityDomain) || a.type !== "ip-node" || (!networks.length && !systems.length) || !a.networkId.trim() || a.networkId === "net-unassigned") return [];
+    if (!matchesSecurityDomain(a.securityDomain, params.securityDomain) || a.type !== "ip-node" || (!networks.length && !systems.length)) return [];
+    if (!serviceScope && (!a.networkId.trim() || a.networkId === "net-unassigned")) return [];
     const candidate = a.discoveryApproach === "ARP Table" ? byId.get(a.arpOwnerAssetId ?? "") : undefined;
     const owner = candidate?.networkId === a.networkId ? candidate : undefined;
     if (networks.length && !networks.includes(a.networkId)) return [];
-    if (systems.length && !systems.includes(a.systemContext?.systemId ?? "") && !systems.includes(owner?.systemContext?.systemId ?? "")) return [];
+    const systemMatch = systems.includes(a.systemContext?.systemId ?? "") ||
+      (serviceScope ? membership?.has(a.id) : systems.includes(owner?.systemContext?.systemId ?? ""));
+    if (systems.length && !systemMatch) return [];
     return [{ assetId: a.id, ownerAssetId: owner?.id ?? null, ipAddress: a.ipAddress ?? "", discoveryApproach: a.discoveryApproach,
       lastDiscoveredDate: a.lastDiscoveredDate ?? null, discoveredBy: a.discoveredBy ?? null, endpointName: owner?.name ?? null,
       endpointCiType: owner ? formatAssetTypeLabel(owner.type) : null, endpointIpAddress: owner?.ipAddress ?? null,
@@ -147,12 +156,13 @@ export async function loadShadowItExplorerData(params: WorkspaceSearchParams): P
 }
 
 export async function loadSecurityVulnerabilityExplorerData(params: WorkspaceSearchParams): Promise<SqlLoader.SecurityVulnerabilityExplorerData> {
-  if (!scopeIds(params.network).length && !scopeIds(params.system).length) {
+  if (!scopeIds(params.network).length && !workspaceSystemIds(params).length) {
     const date = Array.isArray(params.dataDate) ? params.dataDate[0] : params.dataDate;
     return { snapshotDate: normalizeDataDate(date) ?? todayDateKey(), rows: [] };
   }
   const { dataset, assets } = await inventory(params);
-  return { snapshotDate: dataset.snapshotDate, rows: buildSecurityVulnerabilityRows(assets.filter(asset => asset.networkId.trim()), dataset.snapshotDate) };
+  const eligibleAssets = hasWorkspaceServiceScope(params) ? assets : assets.filter(asset => asset.networkId.trim());
+  return { snapshotDate: dataset.snapshotDate, rows: buildSecurityVulnerabilityRows(eligibleAssets, dataset.snapshotDate) };
 }
 
 import { loadObservedMeasuresConfiguration } from "@/lib/json-store/observed-measures-configuration";

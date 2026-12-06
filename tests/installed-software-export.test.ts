@@ -53,6 +53,16 @@ describe("installed software Excel export", () => {
     expect((await POST(request({ scope: invalid, filters: emptySoftwareFilters() }))).status).toBe(400);
     expect(load).not.toHaveBeenCalled();
   });
+  it("keeps a business service selection and rejects ambiguous export scopes", async () => {
+    const serviceScope = { ...scope, network: [], system: ["sys-1", "sys-2"], businessService: ["service-1"] };
+    const filters = emptySoftwareFilters();
+    const response = await POST(request({ scope: serviceScope, filters }));
+    expect(response.status).toBe(200);
+    expect(load).toHaveBeenCalledExactlyOnceWith(serviceScope);
+    load.mockClear();
+    expect((await POST(request({ scope: { ...serviceScope, missionService: ["mission-1"] }, filters }))).status).toBe(400);
+    expect(load).not.toHaveBeenCalled();
+  });
   it("supports empty filtered results", async () => {
     const response = await POST(request({ scope, filters: { ...emptySoftwareFilters(), search: "no such product" } }));
     expect(sheet(await renderWorkbookResponse(response))).toContain('dimension ref="A1:K1"');

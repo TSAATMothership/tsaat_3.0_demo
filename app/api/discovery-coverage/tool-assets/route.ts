@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { filterToolAssets, readToolAssetFilters, toolAssetFacets, type CoverageToolAsset } from "@/lib/coverage-tool-assets";
 import { discoveryCoverageScope, discoveryScopeExtras, loadScopedDiscoveryCoverage } from "@/lib/discovery-coverage-data";
 import { parseSecurityDomainScope } from "@/lib/security-domain.mjs";
-import { hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { WORKSPACE_SERVICE_SCOPE_KEYS, hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   try {
     const domain = params.getAll("securityDomain");
     scope = discoveryCoverageScope({
-      network: params.getAll("network"), system: params.getAll("system"),
+      ...Object.fromEntries(["network", "system", ...WORKSPACE_SERVICE_SCOPE_KEYS].map(key => [key, params.getAll(key)])),
       securityDomain: parseSecurityDomainScope(domain.length ? domain : undefined),
       dataDate: params.get("dataDate") ?? undefined,
       ...Object.fromEntries(discoveryScopeExtras.map(key => [key, params.get(key) ?? undefined]))

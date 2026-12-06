@@ -11,7 +11,7 @@ import { applyAssetFilters, parseFilters } from "@/lib/selectors";
 import type { SpiDefinition } from "@/lib/spi-definitions";
 import type { Dataset, Finding } from "@/lib/types";
 import { securityDomainFilter } from "@/lib/security-domain.mjs";
-import { hasWorkspaceScope, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { hasWorkspaceScope, hasWorkspaceServiceScope, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
 export function isFindingsDate(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -73,9 +73,12 @@ export async function loadFindingsRegisterData(searchParams: WorkspaceSearchPara
   const network = scopeIds(searchParams.network);
   const system = scopeIds(searchParams.system);
   const securityDomain = securityDomainFilter(searchParams.securityDomain);
-  const filters = parseFilters({ network, system, securityDomain });
+  const scope = { network, system, securityDomain, dataDate: today,
+    missionService: scopeIds(searchParams.missionService), businessService: scopeIds(searchParams.businessService) };
+  const filters = parseFilters(scope);
+  const inventory = hasWorkspaceServiceScope(scope) ? dataset.assets : dataset.assets.filter(asset => isRealNetworkId(asset.networkId));
   const assets = hasWorkspaceScope(searchParams) && (!network.length || filters.managedNetwork)
-    ? applyAssetFilters(dataset.assets.filter(asset => isRealNetworkId(asset.networkId)), dataset.ictSystems, filters)
+    ? applyAssetFilters(inventory, dataset.ictSystems, filters)
     : [];
   const { findings: scopedFindings, spiDefinitions, severityLabels } =
     await loadScopedFindings(dataset, new Set(assets.map(asset => asset.id)), selectedAsOf);
@@ -111,7 +114,7 @@ export async function loadFindingsRegisterData(searchParams: WorkspaceSearchPara
   const selectedSeverities = [...new Set((Array.isArray(severity) ? severity : [severity ?? ""])
     .map(value => value.trim()).filter(Boolean))];
   const selectedDurationRange = parseFindingDurationRange(firstSearchParam(searchParams.durationMin), firstSearchParam(searchParams.durationMax));
-  const exportContext: FindingsExportContext = { scope: { network, system, securityDomain, dataDate: today }, asOf: selectedAsOf, status: selectedStatus };
+  const exportContext: FindingsExportContext = { scope, asOf: selectedAsOf, status: selectedStatus };
   return { findings, spiMeasures, severityLabels, assetDetailsByAssetId, findingDisplayConfiguration, today, historyStart, selectedAsOf, selectedStatus,
     selectedSpi, selectedPriority, selectedSeverities, selectedDurationRange, exportContext };
 }

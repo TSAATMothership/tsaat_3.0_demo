@@ -76,10 +76,12 @@ export function parsePersonaSettings(input: unknown, { forWrite = false }: { for
     const sections = selection(entry.sections, [...new Set([...activeSections, ...RETIRED_PERSONA_SECTIONS])])
       .filter(id => activeSections.includes(id));
     // Version 1 expanded section gates into pages. New briefings require an explicit selection.
-    const pages = candidate.schemaVersion === 1 ? STORED_PERSONA_PAGES.filter(page =>
+    const selectedPages = candidate.schemaVersion === 1 ? STORED_PERSONA_PAGES.filter(page =>
       !explicitSelectionPages.has(page.id) && sections.includes(permissionSection(page))).map(page => page.id)
-      : selection(entry.pages, [...new Set([...STORED_PERSONA_PAGES.map(page => page.id), ...RETIRED_PERSONA_PAGES])])
-        .filter(id => STORED_PERSONA_PAGES.some(page => page.id === id));
+      : selection(entry.pages, [...new Set([...STORED_PERSONA_PAGES.map(page => page.id), ...RETIRED_PERSONA_PAGES])]);
+    // Either former risk profile grant selects the consolidated workspace.
+    const pages = STORED_PERSONA_PAGES.filter(page => selectedPages.includes(page.id)
+      || (page.id === "network-risk-profile" && selectedPages.includes("ict-system-risk-profile"))).map(page => page.id);
     const popups = candidate.schemaVersion === 1 ? PERSONA_POPUPS.map(popup => popup.id)
       : selection(entry.popups, [...new Set([...PERSONA_POPUPS.map(popup => popup.id), ...RETIRED_PERSONA_POPUPS])]).filter((id): id is PersonaPopupId => PERSONA_POPUPS.some(popup => popup.id === id));
     personas.push({ id: entry.id, label, sections, pages, popups });

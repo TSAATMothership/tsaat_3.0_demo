@@ -66,8 +66,8 @@ function filterSummary(searchParams: URLSearchParams): string {
     `Environment=${searchParams.get("environment") ?? "All"}`,
     `Asset Type=${searchParams.get("assetType") ?? "All"}`,
     `Severity=${searchParams.get("severity") ?? "All"}`,
-    `Mission Capability=${searchParams.get("mission") ?? "All"}`,
-    `Business Service=${searchParams.get("service") ?? "All"}`
+    `Mission Service=${searchParams.get("missionService") ?? searchParams.get("mission") ?? "All"}`,
+    `Business Service=${searchParams.get("businessService") ?? searchParams.get("service") ?? "All"}`
   ];
 
   if (searchParams.get("results") === "non-compliant") parts.push("Results=Non-Compliance Only");

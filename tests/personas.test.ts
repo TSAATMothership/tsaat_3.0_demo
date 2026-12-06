@@ -40,7 +40,7 @@ it('reads restored permissions from existing revisions while dropping still-reti
     const parsed=parsePersonaSettings(source,{forWrite});
     expect(parsed.personas[0]).toMatchObject({
       sections: ['governance', 'cyber-security', 'observed-measures', 'findings'],
-      pages: ['network-risk-profile', 'ict-system-risk-profile', 'discovery-compliance', 'discovery-tools', 'measures-summary', 'measures-kpi', 'measures-spi', 'findings-register']
+      pages: ['network-risk-profile', 'discovery-compliance', 'discovery-tools', 'measures-summary', 'measures-kpi', 'measures-spi', 'findings-register']
     });
     expect(retirePersonaPermissions(source).personas[0]).toMatchObject({sections:['governance'],pages:[],popups:[]});
     expect(personaShowsSection(parsed,'analyst','governance')).toBe(false);
@@ -49,6 +49,23 @@ it('reads restored permissions from existing revisions while dropping still-reti
   expect(JSON.stringify(source)).toBe(before);
   source.personas[0].pages.push(RETIRED_PERSONA_PAGES[0]);
   expect(()=>parsePersonaSettings(source)).toThrow();
+});
+it('carries either former Risk Profile grant into the unified page without granting other personas', () => {
+  const source = defaultPersonaSettings();
+  const grants = [['ict-system-risk-profile'], ['network-risk-profile'], ['network-risk-profile', 'ict-system-risk-profile'], []];
+  source.personas = source.personas.slice(0, grants.length).map((persona, index) => ({
+    ...persona, sections: ['cyber-security', 'discovery'], pages: ['discovery-endpoints', ...grants[index]]
+  }));
+  for (const forWrite of [false, true]) {
+    const parsed = parsePersonaSettings(source, { forWrite });
+    parsed.personas.forEach((persona, index) => {
+      const allowed = grants[index].length > 0;
+      expect(persona.pages).toEqual(allowed ? ['network-risk-profile', 'discovery-endpoints'] : ['discovery-endpoints']);
+      expect(personaAllowsHref(parsed, persona.id, '/network-risk-profile?system=sys-1')).toBe(allowed);
+      expect(personaAllowsHref(parsed, persona.id, '/ict-system-risk-profile?system=sys-1')).toBe(allowed);
+      expect(persona.popups).toEqual(source.personas[index].popups);
+    });
+  }
 });
 it.each([1,2])('upgrades legacy v%i settings without refilling intentionally hidden retained pages',schemaVersion=>{
   const source=defaultPersonaSettings();

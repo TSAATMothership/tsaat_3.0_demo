@@ -13,7 +13,8 @@ export async function loadEndpointExplorerSelection(params: WorkspaceSearchParam
 
   if ("indicatorId" in assessment) {
     const data = await getObservedMeasuresData({
-      network: params.network, system: params.system, securityDomain: params.securityDomain, dataDate: inventory.snapshotDate,
+      network: params.network, system: params.system, missionService: params.missionService, businessService: params.businessService,
+      securityDomain: params.securityDomain, dataDate: inventory.snapshotDate,
       criticality: assessment.criticality, mission: assessment.mission, service: assessment.service
     });
     const matching = measureEndpointIds(assessment, data.dataset, data.filters, data.evaluations, data);

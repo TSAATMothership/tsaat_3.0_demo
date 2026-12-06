@@ -428,25 +428,23 @@ html:has(.topology-fullscreen[open]) { scrollbar-gutter: auto; }
   .insight-masthead-copy > .insight-kicker { display: block; min-height: 2lh; }
 }
 
-/* Discovery Compliance Insights uses live evidence in the hero graphic. */
+/* Governance illustrations and Discovery Compliance summaries. */
 :is(.discovery-compliance-insights, .modelling-insights) .insight-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
 :is(.discovery-compliance-insights, .modelling-insights) .insight-hero h1 { font-size: clamp(2.25rem, 4.5cqw, 4.5rem); overflow-wrap: anywhere; }
 :is(.discovery-compliance-insights, .modelling-insights) :is(.insight-masthead-actions, .insight-masthead-copy) { min-width: 0; }
 :is(.discovery-compliance-insights, .modelling-insights) .insight-masthead-actions > a { white-space: normal; }
 .insight-hero-graphic {
   display: grid;
-  align-self: stretch;
-  align-items: center;
+  place-items: center;
   min-width: 0;
-  padding: clamp(1rem, 3cqw, 2.8rem);
-  background: repeating-radial-gradient(ellipse at 45% 50%, #64c5bf20 0 1px, transparent 1px 32px);
+  padding: clamp(.75rem, 2cqw, 1.5rem);
 }
 .compliance-insight-checks.network-risk-coverage {
   gap: 1.2rem;
+  margin-bottom: .85rem;
   padding: clamp(1rem, 2.4cqw, 1.85rem);
   border-color: #406d77;
   background: linear-gradient(145deg, #163b49, #0e2537 70%);
-  box-shadow: 0 24px 70px #06162280;
 }
 .compliance-insight-checks .network-risk-doughnut { width: clamp(6rem, 12cqw, 10.5rem); }
 .compliance-insight-checks .network-risk-doughnut svg .compliant { fill: #85e9d5; }
@@ -501,13 +499,10 @@ html:has(.topology-fullscreen[open]) { scrollbar-gutter: auto; }
 }
 
 /* Modelling Insights distinguishes saved status from visible graph membership. */
-.model-insight-hero-card.insight-card {
-  border-color: #416b7b;
-  background: linear-gradient(145deg, #173a49, #0e2537 75%);
-  box-shadow: 0 24px 70px #06162280;
-}
-.model-insight-hero-card h2 { color: #e7f3f8; font-size: 1.05rem; font-weight: 650; }
-.model-insight-hero-card h3 { font-size: .85rem; margin-top: 1rem; }
+.model-insight-flag-summary { margin-bottom: .85rem; }
+.model-insight-flag-summary h2 { color: #e7f3f8; font-size: 1.05rem; font-weight: 650; }
+.model-insight-flag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem 1.75rem; }
+.model-insight-flag-summary h3 { font-size: .85rem; }
 .model-insight-track {
   display: flex;
   height: .75rem;
@@ -545,14 +540,6 @@ html:has(.topology-fullscreen[open]) { scrollbar-gutter: auto; }
 .model-insight-relations small { display: block; color: #9bb5c5; }
 .modelling-insights .insight-footer > div { flex-wrap: wrap; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .model-insight-hero-card .model-insight-track > span { animation: model-insight-band-reveal .65s ease-out backwards; }
-}
-@keyframes model-insight-band-reveal {
-  from { opacity: .15; }
-  to { opacity: 1; }
-}
-
 /* Shared application frame: the header owns scope; every view fits its workspace. */
 .app-workspace-shell { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 .workspace-header { flex: none; position: relative; z-index: 100; border-bottom: 1px solid var(--line); background: #081524; }
@@ -562,13 +549,14 @@ html:has(.topology-fullscreen[open]) { scrollbar-gutter: auto; }
 .workspace-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; }
 .workspace-header-placeholder { height: 38px; }
 .workspace-field-label { display: block; margin-bottom: .2rem; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: #95b6cc; }
-.workspace-persona { display: flex; flex-direction: column; justify-content: center; width: clamp(10rem, 14vw, 14rem); min-height: 3.1rem; padding: .35rem .7rem; border-left: 2px solid #64c6e4; color: #d9f3ff; }
+.workspace-persona { display: flex; flex-direction: column; justify-content: center; width: clamp(8rem, 11vw, 11rem); min-height: 3.1rem; padding: .35rem .7rem; border-left: 2px solid #64c6e4; color: #d9f3ff; }
 .workspace-persona [data-active-persona] { font-size: .75rem; line-height: 1.2; overflow-wrap: anywhere; }
-.workspace-scope-select { position: relative; width: clamp(10rem, 13vw, 14rem); }
-.workspace-scope-trigger { position: relative; display: flex; align-items: center; width: 100%; height: 3.1rem; padding: .4rem .7rem; text-align: left; border: 1px solid var(--line); border-radius: .5rem; background: #102337; }
+.workspace-scope-select { position: relative; width: clamp(8rem, 10vw, 11rem); }
+.workspace-scope-trigger { position: relative; display: flex; align-items: center; width: 100%; height: 3.1rem; padding: .4rem .55rem; text-align: left; border: 1px solid var(--line); border-radius: .5rem; background: #102337; }
 .workspace-scope-trigger > span { flex: 1; }
+.workspace-scope-trigger .workspace-field-label { letter-spacing: .04em; white-space: nowrap; }
 .workspace-scope-trigger > span > .truncate { padding-right: 1.5rem; }
-.workspace-scope-trigger > svg { position: absolute; top: 50%; right: .7rem; transform: translateY(-50%); }
+.workspace-scope-trigger > svg { position: absolute; top: 50%; right: .55rem; transform: translateY(-50%); }
 .workspace-scope-trigger:hover, .workspace-scope-trigger[aria-expanded="true"] { border-color: #64c6e4; }
 .workspace-scope-popover { position: fixed; display: flex; flex-direction: column; width: min(21rem, calc(100vw - 2rem)); padding: .7rem; overflow-y: auto; background: #0b1b2b; border: 1px solid #3c637b; border-radius: .65rem; box-shadow: 0 18px 50px #0008; z-index: 110; }
 .workspace-scope-popover > * { flex: none; }
@@ -585,6 +573,7 @@ html:has(.topology-fullscreen[open]) { scrollbar-gutter: auto; }
 .workspace-scope-update:hover { color: #e0f5ff; }
 .workspace-scope-update:disabled { cursor: wait; opacity: .5; }
 .workspace-scope-help { margin-top: .6rem; border-top: 1px solid var(--line); padding-top: .6rem; color: #8faabb; font-size: .7rem; }
+.workspace-scope-resolution-error { flex: 1 0 100%; color: #f7c2b4; font-size: .75rem; }
 .workspace-date { padding: .25rem .5rem; }
 .workspace-date input { color-scheme: dark; width: 8.6rem; background: transparent; color: #d8ebf6; }
 .workspace-date input:disabled { opacity: .45; cursor: wait; }
@@ -842,6 +831,12 @@ html:has(.service-impact-graph-popup.is-fullscreen[open]) { scrollbar-gutter: au
   .workspace-sidebar { position: absolute; inset: 0 auto 0 0; width: 17rem; z-index: 80; transition: width 220ms ease; box-shadow: 10px 0 25px #0005; background: #081725; }
   .sidebar-collapsed .workspace-sidebar { width: 2.75rem; }
   .workspace-content { margin-left: 2.75rem; height: 100%; padding: .7rem; }
+}
+@media (max-width: 365px) {
+  .workspace-header-inner { gap: .6rem; }
+  .workspace-header-controls { width: 100%; }
+  .workspace-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .workspace-scope-select, .workspace-persona { width: 100%; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace-layout, .workspace-sidebar, .workspace-group-toggle svg { transition: none; }

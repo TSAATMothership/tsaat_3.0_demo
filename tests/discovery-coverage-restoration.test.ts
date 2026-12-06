@@ -81,6 +81,25 @@ describe("restored discovery coverage", () => {
       .toEqual([{ id: "scanner", applicable: 3, covered: 1 }, { id: "inventory", applicable: 3, covered: 2 }]);
   });
 
+  it("keeps a service-linked CI whose managed network is unassigned", async () => {
+    const snapshot = await loadDataset();
+    const linked = asset("linked-unknown-network", { networkId: "net-unassigned" });
+    loadDataset.mockResolvedValue({
+      ...snapshot,
+      assets: [...snapshot.assets, linked],
+      ictSystems: [{ id: "sys-a", environments: [{ assetIds: [linked.id] }] }]
+    });
+    const { assets } = await loadScopedDiscoveryCoverage({ system: "sys-a", businessService: "service-a", dataDate: date });
+    expect(assets.map(item => item.id)).toEqual([linked.id]);
+  });
+  it("keeps selected services in tool coverage drill-down links", () => {
+    const url = new URL(discoveryToolGapsHref({
+      system: ["sys-a", "sys-b"], missionService: ["mission-a", "mission-b"], securityDomain: "SECRET", dataDate: date
+    }, "Inventory Agent"), "http://localhost");
+    expect(url.searchParams.get("missionService")).toBe("mission-a,mission-b");
+    expect(url.searchParams.get("system")).toBe("sys-a,sys-b");
+    expect(url.searchParams.get("dataDate")).toBe(date);
+  });
   it("exports the snapshot and the same multi-valued missing-tool selection as the Explorer", async () => {
     const response = await POST(exportRequest({ scope, filters: { search: "", columns: { missingTools: ["Inventory Agent"] } } }));
     expect(response.status).toBe(200);

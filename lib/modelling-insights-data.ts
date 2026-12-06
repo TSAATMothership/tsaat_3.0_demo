@@ -109,7 +109,7 @@ export function buildModellingInsights(dataset: Dataset, scope: WorkspaceSearchP
   const networkScope = scopeIds(scope.network);
   // Keep selected systems with saved modelling status even when no real hosting network gives them a Topology node.
   const systems = hasWorkspaceScope(scope) && (!networkScope.length || networkScope.some(isRealNetworkId))
-    ? filterSystems(dataset.ictSystems, parseFilters({ network: scope.network, system: scope.system, securityDomain: scope.securityDomain }))
+    ? filterSystems(dataset.ictSystems, parseFilters(scope))
       .map(system => entityRow({ id: "system:" + system.id, sourceId: system.id, name: system.name, domain: system.securityDomain }, system.modellingStatus))
       .sort((left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id))
     : [];
@@ -128,8 +128,8 @@ export function buildModellingInsights(dataset: Dataset, scope: WorkspaceSearchP
 
 export type ModellingInsightsData = ReturnType<typeof buildModellingInsights>;
 
-export async function loadModellingInsights({ network, system, securityDomain, dataDate }: WorkspaceSearchParams) {
-  const scope = { network, system, securityDomain };
+export async function loadModellingInsights({ network, system, missionService, businessService, securityDomain, dataDate }: WorkspaceSearchParams) {
+  const scope = { network, system, missionService, businessService, securityDomain };
   const requestedDate = Array.isArray(dataDate) ? dataDate[0] : dataDate;
   return buildModellingInsights(await loadTopologyDatasetForDate(requestedDate, scope), scope);
 }

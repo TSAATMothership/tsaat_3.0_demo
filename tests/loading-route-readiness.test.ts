@@ -18,7 +18,6 @@ describe("route loading readiness", () => {
     expect(sharedOverlay).toContain('className = "fixed inset-0 z-[9999]"');
 
     const routeLoadingComponents = [
-      "components/workspace-header-controls.tsx",
       "components/workspace-filters.tsx",
       "components/workspace-shell.tsx",
     ];
@@ -49,7 +48,6 @@ describe("route loading readiness", () => {
       ["app/findings/page.tsx", 'pathname="/findings"'],
       ["app/measures/page.tsx", 'pathname="/measures"'],
       ["app/network-risk-profile/page.tsx", 'pathname="/network-risk-profile"'],
-      ["app/ict-system-risk-profile/page.tsx", 'pathname="/ict-system-risk-profile"'],
       ["app/report/page.tsx", 'pathname="/report"'],
       ["app/settings/page.tsx", 'pathname="/settings"']
     ];
@@ -60,6 +58,7 @@ describe("route loading readiness", () => {
       expect(source, pagePath).toContain(markerPath);
     }
 
+    expect(readRepoFile("app/ict-system-risk-profile/page.tsx")).toContain("redirect(legacyRiskProfileHref");
     expect(readRepoFile("app/networks/[networkId]/page.tsx")).toContain("redirect(riskDetailsHref");
     expect(readRepoFile("app/systems/[systemId]/page.tsx")).toContain("redirect(riskDetailsHref");
   });

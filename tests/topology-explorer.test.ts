@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildTopologyExplorer, emptyTopologyLookup, layoutTopology, lookupTopology, traceTopology, parseTopologyMode } from "@/lib/topology-explorer";
+import { buildWorkspaceServiceOptions, resolveWorkspaceServiceScope } from "@/lib/workspace-service-scope";
 import { WORKSPACE_GROUPS, activeWorkspaceItem } from "@/lib/workspace-navigation";
 import { defaultPersonaSettings, personaAllowsHref } from "@/lib/personas";
 import type { Dataset, ICTSystem, ManagedNetwork, ServerAsset } from "@/lib/types";
@@ -250,4 +251,74 @@ it("loads one scoped historical projection using the shared facade", async () =>
     const model = await loadTopologyExplorer({ ...scope, dataDate: ["2026-11-08"] });
     expect(loadTopologyDatasetForDate).toHaveBeenCalledWith("2026-11-08", { ...scope, dataDate: ["2026-11-08"] });
     expect(model.snapshotDate).toBe("2026-11-07");
+});
+
+describe("Workspace service dependencies", () => {
+    function serviceFixture() {
+        const data = dependencyFixture();
+        data.ictSystems[0].childSystemIds = ["s3"];
+        data.ictSystems[1].networkId = "n4";
+        data.ictSystems[2].environments = [{ id: "test", name: "Test", type: "Test", assetIds: ["outside"] }];
+        data.ictSystems[3].missionCapabilities.push(data.ictSystems[0].missionCapabilities[0]);
+        data.managedNetworks.push(network("n4"), network("n5"));
+        data.assets.push(server("other-net", { networkId: "n5", systemContext: { systemId: "s1", environmentType: "Production" } }));
+        return data;
+    }
+    it("uses the union of service roots, recorded descendants and direct CI memberships", () => {
+        const data = serviceFixture();
+        const resolved = resolveWorkspaceServiceScope(data, { missionService: ["mc-s1", "mc-s3", "mc-s1"] });
+        expect(resolved).toEqual({
+            snapshotDate: data.snapshotDate,
+            systemIds: ["s1", "s3", "s4"],
+            networkIds: ["n1", "n2", "n3", "n5"],
+            assetIds: ["a", "c", "other-net", "outside", "secret"]
+        });
+    });
+    it("keeps other systems sharing a CI, sibling CIs, ARP and flow peers out of scope", () => {
+        const data = serviceFixture();
+        expect(resolveWorkspaceServiceScope(data, { businessService: "bs-s1", network: "n4", system: "s2" })).toEqual({
+            snapshotDate: data.snapshotDate,
+            systemIds: ["s1", "s3"],
+            networkIds: ["n1", "n2", "n5"],
+            assetIds: ["a", "c", "other-net", "outside"]
+        });
+    });
+    it("filters systems, CIs and networks by their own domain", () => {
+        const data = serviceFixture();
+        data.managedNetworks.find(item => item.id === "n5")!.securityDomain = "SECRET";
+        const resolved = resolveWorkspaceServiceScope(data, { missionService: "mc-s1", securityDomain: "PROTECTED" });
+        expect(resolved.systemIds).toEqual(["s1", "s3"]);
+        expect(resolved.networkIds).toEqual(["n1", "n2"]);
+        expect(resolved.assetIds).toEqual(["a", "c", "other-net", "outside"]);
+    });
+    it("keeps recorded systems and CIs when a managed network is unavailable", () => {
+        const data = serviceFixture();
+        data.ictSystems[0].networkId = "net-unassigned";
+        data.ictSystems[0].childSystemIds = [];
+        data.ictSystems[0].environments = [{ id: "e1", name: "Production", type: "Production", assetIds: ["a"] }];
+        data.assets = data.assets.filter(asset => asset.id === "a").map(asset => ({ ...asset, networkId: "net-unassigned" }));
+        const resolved = resolveWorkspaceServiceScope(data, { businessService: "bs-s1" });
+        expect(resolved).toEqual({ snapshotDate: data.snapshotDate, systemIds: ["s1"], networkIds: [], assetIds: ["a"] });
+        expect(buildWorkspaceServiceOptions(data).businessServices.some(option => option.id === "bs-s1")).toBe(true);
+        const selection = { businessService: "bs-s1", system: "s1" };
+        expect(buildTopologyExplorer(data, selection).nodes.map(node => node.id)).toContain("asset:a");
+        expect(buildTopologyExplorer(data, { system: "s1" }).nodes).toEqual([]);
+    });
+    it("lists stable service IDs and labels once with all associated system domains", () => {
+        const data = serviceFixture();
+        const options = buildWorkspaceServiceOptions({ ...data, assets: [] });
+        expect(options.missionServices.filter(option => option.id === "mc-s1")).toEqual([
+            { id: "mc-s1", label: "Mission s1", securityDomains: ["PROTECTED", "SECRET"] }
+        ]);
+        expect(options.businessServices.find(option => option.id === "bs-s1")).toEqual({
+            id: "bs-s1", label: "Service s1", securityDomains: ["PROTECTED"]
+        });
+    });
+    it("returns an empty scope for retired IDs, incompatible filters and no selected domains", () => {
+        const data = serviceFixture();
+        const empty = { snapshotDate: data.snapshotDate, systemIds: [], networkIds: [], assetIds: [] };
+        expect(resolveWorkspaceServiceScope(data, { missionService: "retired" })).toEqual(empty);
+        expect(resolveWorkspaceServiceScope(data, { missionService: "mc-s1", businessService: "bs-s1" })).toEqual(empty);
+        expect(resolveWorkspaceServiceScope(data, { missionService: "mc-s1", securityDomain: "NONE" })).toEqual(empty);
+    });
 });

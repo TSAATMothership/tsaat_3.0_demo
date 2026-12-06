@@ -1,5 +1,7 @@
+import type { ExplorerExportScope } from "@/lib/workspace-request-scope";
+
 export interface FindingsExportContext {
-  scope: { network: string[]; system: string[]; securityDomain?: string; dataDate: string };
+  scope: ExplorerExportScope;
   asOf: string;
   status: "open" | "closed";
 }

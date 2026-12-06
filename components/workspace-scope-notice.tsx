@@ -24,7 +24,7 @@ function ScopeIllustration() {
 export function WorkspaceScopeNotice({ viewLabel }: { viewLabel: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, [viewLabel]);
-  const openScope = (id: "managed-network-options" | "ict-system-options") => {
+  const openScope = (id: "managed-network-options" | "ict-system-options" | "mission-services-options" | "business-service-options") => {
     const trigger = document.querySelector<HTMLButtonElement>(`.workspace-header button[aria-controls="${id}"]`);
     if (!trigger) return;
     trigger.focus();
@@ -37,8 +37,8 @@ export function WorkspaceScopeNotice({ viewLabel }: { viewLabel: string }) {
       <p className="workspace-scope-context">{viewLabel}</p>
       <div role="status" aria-live="polite">
         <span className="workspace-scope-required"><span aria-hidden="true" /> Selection required</span>
-        <h1 id="workspace-scope-title" ref={heading} tabIndex={-1}>Select a network or ICT system</h1>
-        <p>Choose at least one <strong>Managed Network</strong> or <strong>ICT System</strong> in the header, then select <strong>Update</strong> to load this view.</p>
+        <h1 id="workspace-scope-title" ref={heading} tabIndex={-1}>Select a workspace scope</h1>
+        <p>Choose a managed network, ICT system, mission service or business service in the header, then select <strong>Update</strong> to load this view.</p>
       </div>
       <div className="workspace-scope-actions">
         <button type="button" onClick={() => openScope("managed-network-options")}>
@@ -48,6 +48,14 @@ export function WorkspaceScopeNotice({ viewLabel }: { viewLabel: string }) {
         <button type="button" onClick={() => openScope("ict-system-options")}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2" /><rect x="3" y="14" width="18" height="7" rx="2" /><path d="M7 6.5h2m-2 11h2" /></svg>
           Select ICT systems
+        </button>
+        <button type="button" onClick={() => openScope("mission-services-options")}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg>
+          Select mission services
+        </button>
+        <button type="button" onClick={() => openScope("business-service-options")}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-10 0v2h2v-2" /></svg>
+          Select business services
         </button>
       </div>
       <p className="workspace-scope-note">Your selected date and security domains will be kept.</p>

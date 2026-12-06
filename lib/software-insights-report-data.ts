@@ -2,10 +2,12 @@ import { loadSnapshotMetadataForDate, loadInstalledSoftwareExplorerData } from "
 import { buildInstalledSoftwareInsights } from "@/lib/installed-software-insights";
 import { securityDomainSelection } from "@/lib/security-domain.mjs";
 import { scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { readWorkspaceServiceFilters } from "@/lib/workspace-request-scope";
 
 /** The visible briefing's scoped rows are authoritative; metadata is pinned to their resolved snapshot. */
 export async function loadSoftwareInsightsReport(searchParams: WorkspaceSearchParams) {
   const scope = { network: scopeIds(searchParams.network), system: scopeIds(searchParams.system),
+    ...readWorkspaceServiceFilters(key => scopeIds(searchParams[key])),
     securityDomain: searchParams.securityDomain, dataDate: searchParams.dataDate };
   const software = await loadInstalledSoftwareExplorerData(scope);
   const dataset = await loadSnapshotMetadataForDate(software.snapshotDate);

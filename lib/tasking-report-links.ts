@@ -1,5 +1,6 @@
 import { DATA_DATE_PARAM, normalizeDataDate } from "@/lib/data-date";
 import { Filters } from "@/lib/types";
+import { serviceScopeFromFilters } from "@/lib/workspace-navigation";
 
 export type TaskingReportKind = "kpi" | "kpi-trend" | "spi" | "spi-trend" | "spi-all";
 
@@ -35,6 +36,9 @@ export function buildTaskingReportHref({
   }
   if (filters.ictSystem) {
     params.set("system", filters.ictSystem);
+  }
+  for (const [key, value] of Object.entries(serviceScopeFromFilters(filters))) {
+    if (value) params.set(key, value);
   }
   if (filters.systemCriticality) {
     params.set("criticality", filters.systemCriticality);

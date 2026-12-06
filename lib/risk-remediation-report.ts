@@ -5,6 +5,7 @@ import { findingDurationDays } from "@/lib/findings-duration";
 import { parseSecurityDomainScope, securityDomainSelection } from "@/lib/security-domain.mjs";
 import { buildScopedDiscoveryToolCoverage } from "@/lib/scoped-discovery-tool-coverage";
 import { hasWorkspaceScope, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { readWorkspaceServiceFilters } from "@/lib/workspace-request-scope";
 import { loadRiskProfileData } from "@/lib/risk-profile-data";
 import type { RiskProfileKind, RiskProfileModel, RiskProfileRow } from "@/lib/risk-profile";
 
@@ -30,11 +31,11 @@ export async function riskRemediationReport(request: NextRequest, kind: RiskProf
       if (values.length > 10000 || values.some(value => value.length > 255)) throw Error("Invalid scope");
       return values;
     };
-    scope = { network: ids("network"), system: ids("system"), dataDate: dates[0],
+    scope = { network: ids("network"), system: ids("system"), ...readWorkspaceServiceFilters(ids), dataDate: dates[0],
       securityDomain: parseSecurityDomainScope(query.has("securityDomain") ? query.getAll("securityDomain") : undefined) };
     if (!hasWorkspaceScope(scope)) throw Error("Missing scope");
   } catch {
-    return Response.json({ error: "Select a valid network or ICT system, security domains and snapshot." },
+    return Response.json({ error: "Select a valid workspace scope, security domains and snapshot." },
       { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 

@@ -26,7 +26,9 @@ export async function getObservedMeasuresData(searchParams: WorkspaceSearchParam
     ? { ...snapshot, assets: [], ictSystems: [], managedNetworks: [], spiEvaluations: [], findings: [] }
     : await evaluateObservedMeasureSnapshot(snapshot, configuration);
   const analytics = buildAnalytics(dataset, dataset.ictSystems, filters, configuration.spiDefinitions);
-  const networks = filterNetworks(dataset.managedNetworks, filters, dataset.ictSystems);
+  const ciNetworkIds = filters.workspaceMissionService || filters.workspaceBusinessService
+    ? analytics.evaluations.map(evaluation => evaluation.networkId) : [];
+  const networks = filterNetworks(dataset.managedNetworks, filters, dataset.ictSystems, ciNetworkIds);
   const systems = filterSystems(dataset.ictSystems, filters);
   return { ...configuration, dataset, filters, analytics, evaluations: analytics.evaluations, networks, systems, normalizedAway };
 }

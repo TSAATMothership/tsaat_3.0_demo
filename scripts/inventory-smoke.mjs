@@ -25,7 +25,9 @@ const explorerViews = ['endpoints', 'installed-software', 'security-vulnerabilit
 const workspaceRoutes = [
   ...[...explorerViews, 'tools', 'compliance'].map(view => '/discovery-coverage?discoveryView=' + view),
   '/network-risk-profile',
-  '/ict-system-risk-profile',
+  '/network-risk-profile?system=sys-1',
+  '/network-risk-profile?riskView=scope',
+  '/network-risk-profile?system=sys-1&riskView=scope',
   '/findings',
   '/measures?measuresTab=measures-kpi',
   '/measures?measuresTab=measures-spi',
@@ -44,8 +46,7 @@ export async function checkWorkspaceLayout(page, { base, date }) {
     for (const route of [...workspaceRoutes, '/documents/generate']) {
       const isEndpointExplorer = route === workspaceRoutes[0];
       const url = new URL(route, base);
-      const isSystemProfile = route === '/ict-system-risk-profile';
-      url.searchParams.set(isSystemProfile ? 'system' : 'network', isSystemProfile ? 'sys-1' : 'net-1');
+      if (!url.searchParams.has('system')) url.searchParams.set('network', 'net-1');
       url.searchParams.set('dataDate', date);
       if (route === '/documents/generate') {
         url.searchParams.set('source', '/api/networks/remediation-report?' + url.searchParams.toString());

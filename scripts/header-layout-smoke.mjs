@@ -7,7 +7,9 @@ const dateInput = '.workspace-header [aria-label="Data date"]';
 const scopes = [
   ["Security Domain", "security-domain-options"],
   ["Managed Network", "managed-network-options"],
-  ["ICT System", "ict-system-options"]
+  ["ICT System", "ict-system-options"],
+  ["Mission Services", "mission-services-options"],
+  ["Business Service", "business-service-options"]
 ];
 const widths = [1600, 1366, 1024, 800, 781, 780, 760, 701, 390, 320];
 
@@ -22,12 +24,13 @@ export async function checkHeaderLayout(page, { date, historicalDate, artifacts 
     if (!personaResponse.ok || !scopeResponse.ok) throw new Error("Header fixture source is unavailable.");
     return { settings: (await personaResponse.json()).settings, options: await scopeResponse.json() };
   }, date);
-  assert(source.options.networks.length && source.options.systems.length, "Header smoke needs a network and ICT system.");
+  assert(source.options.networks.length && source.options.systems.length && source.options.missionServices.length && source.options.businessServices.length, "Header smoke needs each workspace scope type.");
   const longPersona = "Cyber operations, enterprise resilience and executive mission service oversight";
   assert(longPersona.length <= 80, "Long persona fixture respects the stored catalogue's label limit.");
   const fixturePersona = { ...(source.settings.personas[0] ?? { id: "header-layout-review", sections: [], pages: [], popups: [] }), label: longPersona };
   const settings = { ...source.settings, personas: [fixturePersona, ...source.settings.personas.slice(1)] };
   const options = {
+    ...source.options,
     networks: source.options.networks.map((option, index) => index ? option : { ...option, label: "Enterprise mission services and operational technology management network" }),
     systems: source.options.systems.map((option, index) => index ? option : { ...option, label: "Joint mission service coordination and enterprise information system" })
   };
@@ -47,7 +50,7 @@ export async function checkHeaderLayout(page, { date, historicalDate, artifacts 
   const ready = async () => {
     await page.waitForSelector(`${personaSelect}:not([disabled])`);
     await page.waitForSelector('dialog.loading-modal[open]', { hidden: true });
-    await page.waitForFunction(() => document.querySelectorAll('.workspace-scope-trigger').length === 3);
+    await page.waitForFunction(count => document.querySelectorAll('.workspace-scope-trigger').length === count, {}, scopes.length);
   };
   const capture = async name => {
     if (!artifacts) return;
@@ -75,7 +78,7 @@ export async function checkHeaderLayout(page, { date, historicalDate, artifacts 
     });
     const context = `${state} at ${width}px`;
     assert(result.overflow <= 2, `${context}: the page must not scroll horizontally (${result.overflow}px).`);
-    assert.deepEqual(result.frames.map(field => field.name), ["Persona", "Security Domain", "Managed Network", "ICT System", "Date"]);
+    assert.deepEqual(result.frames.map(field => field.name), ["Persona", ...scopes.map(([label]) => label), "Date"]);
     for (const field of result.frames) {
       assert(field.frame.height >= 44 && field.frame.width > 0, `${context}: ${field.name} remains usable.`);
       assert(field.frame.left >= -1 && field.frame.right <= width + 1, `${context}: ${field.name} fits the viewport.`);
@@ -83,7 +86,7 @@ export async function checkHeaderLayout(page, { date, historicalDate, artifacts 
       for (const [kind, box] of [["label", field.label], ["value", field.value]]) {
         assert(box.width > 0 && box.height > 0, `${context}: ${field.name} ${kind} is visible.`);
         assert(box.left >= field.frame.left - 1 && box.right <= field.frame.right + 1 && box.top >= field.frame.top - 1 && box.bottom <= field.frame.bottom + 1,
-          `${context}: ${field.name} ${kind} stays inside its field frame.`);
+          `${context}: ${field.name} ${kind} stays inside its field frame. ${JSON.stringify({ frame: field.frame, box })}`);
       }
     }
     // The original controls have different heights and wrap naturally. Controls
@@ -93,7 +96,7 @@ export async function checkHeaderLayout(page, { date, historicalDate, artifacts 
       const row = rows.find(items => items.some(item => Math.min(item.frame.bottom, field.frame.bottom) > Math.max(item.frame.top, field.frame.top)));
       if (row) row.push(field); else rows.push([field]);
     }
-    if (width >= 1024) assert.equal(rows.length, 1, `${context}: all controls retain the original single-row arrangement.`);
+    if (width >= 1024) assert.equal(rows.length, 1, `${context}: all scope and date controls fit in a single desktop row.`);
     for (const row of rows) {
       const centres = row.map(field => (field.frame.top + field.frame.bottom) / 2);
       assert(Math.max(...centres) - Math.min(...centres) <= 1, `${context}: controls are vertically centred (${centres.join(", ")}).`);
@@ -250,6 +253,21 @@ export async function checkHeaderLayout(page, { date, historicalDate, artifacts 
     await compactDropdowns(initialUrl);
     await delayedPersonaFailure(initialUrl);
 
+    // Select All uses the full options list, including choices hidden by search.
+    for (const [label, id] of scopes.slice(2)) {
+      await page.goto(initialUrl, { waitUntil: "networkidle0" }); await ready();
+      await page.focus(`.workspace-header [aria-label^="${label}:"]`); await page.keyboard.press("Enter");
+      const option = `#${id} input[type="checkbox"]`;
+      await page.waitForSelector(option);
+      const optionCount = (await page.$$(option)).length;
+      await page.type(`#${id} input[type="search"]`, "nonexistent workspace option");
+      assert.equal((await page.$$(option)).length, 0, `${label} search fixture hides all options.`);
+      await page.focus(`#${id} [title^="Select all"]`); await page.keyboard.press("Enter");
+      await page.focus(`#${id} input[type="search"]`); await page.keyboard.down("Control"); await page.keyboard.press("KeyA"); await page.keyboard.up("Control"); await page.keyboard.press("Backspace");
+      assert.equal((await page.$$(`${option}:checked`)).length, optionCount, `${label} Select All includes options hidden by search.`);
+      assert.equal(page.url(), initialUrl, `${label} Select All remains a draft until Update.`);
+    }
+    await page.goto(initialUrl, { waitUntil: "networkidle0" }); await ready();
     // A pending ICT-system selection retains the route until Update, then replaces network scope.
     await page.focus('.workspace-header [aria-label^="ICT System:"]'); await page.keyboard.press("Enter");
     const checkbox = '#ict-system-options .workspace-scope-options input[type="checkbox"]';
@@ -274,8 +292,70 @@ export async function checkHeaderLayout(page, { date, historicalDate, artifacts 
     }, historicalDate);
     await page.waitForFunction(selected => new URL(location.href).searchParams.get("dataDate") === selected, {}, historicalDate); await ready();
     for (const key of ["discoveryView", "securityDomain", "system"]) assert.equal(new URL(page.url()).searchParams.get(key), applied.searchParams.get(key), `Historical date selection preserves ${key}.`);
+    // Both service types use the same draft and apply interactions as a managed network.
+    await page.goto(initialUrl, { waitUntil: "networkidle0" }); await ready();
+    for (const [label, id, kind, available] of [
+      ["Mission Services", "mission-services-options", "missionService", options.missionServices],
+      ["Business Service", "business-service-options", "businessService", options.businessServices]
+    ]) {
+      const previousUrl = page.url(), trigger = `.workspace-header [aria-label^="${label}:"]`;
+      await page.focus(trigger); await page.keyboard.press("Enter");
+      const checkbox = `#${id} input[type="checkbox"]`;
+      await page.waitForSelector(checkbox);
+      const selectedLabel = await page.$eval(checkbox, node => node.closest("label").textContent.trim());
+      const selected = available.find(option => option.label === selectedLabel);
+      assert(selected, `${label} option comes from the selected snapshot.`);
+      await page.focus(checkbox); await page.keyboard.press("Space");
+      assert.equal(page.url(), previousUrl, `${label} stays in the draft until Update.`);
+      await page.focus(`[aria-label="Update ${label} filter"]`); await page.keyboard.press("Enter");
+      await page.waitForFunction((key, selectedId) => new URL(location.href).searchParams.get(key) === selectedId, {}, kind, selected.id);
+      await ready();
+      const appliedScope = new URL(page.url()).searchParams;
+      assert.equal(appliedScope.get("dataDate"), date, `${label} preserves the selected date.`);
+      assert.equal(appliedScope.get("network"), null, `${label} replaces the previous network scope.`);
+      assert.equal(appliedScope.get(kind === "missionService" ? "businessService" : "missionService"), null, `${label} keeps one entity scope type active.`);
+      assert.equal(await page.$eval('.workspace-header [aria-label^="ICT System:"]', node => node.getAttribute("aria-label")), "ICT System: none");
+      await page.focus(trigger); await page.keyboard.press("Enter");
+      await page.waitForSelector(`#${id} .workspace-scope-help[role="status"]`);
+      assert.match(await page.$eval(`#${id} .workspace-scope-help[role="status"]`, node => node.textContent), /networks, .* ICT systems and .* CIs/);
+      await page.keyboard.press("Escape");
+    }
+    const businessService = new URL(page.url()).searchParams.get("businessService");
+    await page.$eval(dateInput, (node, value) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(node, value);
+      node.dispatchEvent(new Event("input", { bubbles: true }));
+    }, historicalDate);
+    await page.waitForFunction(selected => new URL(location.href).searchParams.get("dataDate") === selected, {}, historicalDate); await ready();
+    assert.equal(new URL(page.url()).searchParams.get("businessService"), businessService, "The service selection survives historical date changes.");
+    const historicalServiceUrl = new URL(page.url());
+    const resolvedSystems = historicalServiceUrl.searchParams.get("system");
+    assert(resolvedSystems, "Historical service scope records its effective systems.");
+    for (const priorSystem of [null, "system-from-another-snapshot"]) {
+      const bookmark = new URL(historicalServiceUrl);
+      if (priorSystem === null) bookmark.searchParams.delete("system");
+      else bookmark.searchParams.set("system", priorSystem);
+      await page.goto(bookmark.href, { waitUntil: "networkidle0" });
+      await page.waitForFunction(systems => new URL(location.href).searchParams.get("system") === systems, {}, resolvedSystems);
+      await ready();
+      assert.equal(new URL(page.url()).searchParams.get("businessService"), businessService, "Reopening a service link restores its effective systems.");
+      assert.equal(new URL(page.url()).searchParams.get("dataDate"), historicalDate);
+    }
+    const unmatchedService = "unmodelled-browser-fixture-service";
+    const unmatchedBookmark = new URL(historicalServiceUrl);
+    unmatchedBookmark.searchParams.set("businessService", unmatchedService);
+    unmatchedBookmark.searchParams.set("system", system);
+    await page.goto(unmatchedBookmark.href, { waitUntil: "networkidle0" });
+    await page.waitForFunction(() => !new URL(location.href).searchParams.has("system"));
+    await ready();
+    await page.waitForSelector(".endpoint-explorer .endpoint-empty");
+    assert.match(await page.$eval(".endpoint-explorer .endpoint-empty", node => node.textContent), /No endpoints found/);
+    assert.equal(await page.$(".workspace-content .workspace-scope-notice"), null, "An unmatched service remains an applied scope.");
+    const unmatchedScope = new URL(page.url()).searchParams;
+    assert.equal(unmatchedScope.get("businessService"), unmatchedService, "An empty service scope preserves the bookmark selection.");
+    assert.equal(unmatchedScope.get("dataDate"), historicalDate, "An empty service scope preserves the snapshot.");
+    assert.equal(unmatchedScope.has("system"), false, "An empty service scope drops the stale system without exposing an internal ID.");
     assert.deepEqual(mutations, [], "Header interactions never write source definitions.");
-    console.log(`Header layout passed: ${widths.length} widths, vertically centred original controls, long source values, contained dropdowns, open-panel resizing, short-mobile scrolling/Update access, delayed persona error/retry reflow, Escape focus, keyboard scope/persona/date and historical-date retention.`);
+    console.log(`Header layout passed: ${widths.length} widths, vertically centred header controls, long source values, contained dropdowns, open-panel resizing, short-mobile scrolling/Update access, delayed persona error/retry reflow, Escape focus, keyboard scope/persona/date and historical-date retention.`);
   } finally {
     page.off("request", intercept); await page.setRequestInterception(false);
     await page.evaluate(value => { if (value === null) localStorage.removeItem("tsaat.active-persona"); else localStorage.setItem("tsaat.active-persona", value); }, previousPersona);

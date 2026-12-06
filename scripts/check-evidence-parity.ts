@@ -9,6 +9,8 @@ import { buildInstalledSoftwareInsights } from '../lib/installed-software-insigh
 import { buildTopologyExplorer } from '../lib/topology-explorer';
 import { buildCmdbAssetDetails } from '../lib/cmdb-drill-through';
 import { buildCmdbModelCiDetails } from '../lib/cmdb-model-ci';
+import { matchesSecurityDomain } from '../lib/security-domain.mjs';
+import { hasWorkspaceServiceScope, scopeIds, type WorkspaceSearchParams } from '../lib/workspace-navigation';
 
 /** Representation-only normalization: absent optional values, object/row order and UTC formatting. */
 export function parityValue(value: unknown): unknown {
@@ -64,7 +66,15 @@ export async function checkEvidenceParity() {
       compare(`${date} CMDB SQL ${asset.id}`, buildCmdbAssetDetails(a, asset.id), buildCmdbAssetDetails(left, asset.id));
       compare(`${date} CMDB JSON ${asset.id}`, buildCmdbAssetDetails(b, asset.id), buildCmdbAssetDetails(right, asset.id));
     }
-    for (const scope of [{ network: 'net-1' }, { system: 'sys-1' }, { network: 'net-1', securityDomain: 'UNKNOWN' }, { network: 'net-1', securityDomain: 'NONE' }]) {
+    const scopes: WorkspaceSearchParams[] = [{ network: 'net-1' }, { system: 'sys-1' }, { network: 'net-1', securityDomain: 'UNKNOWN' }, { network: 'net-1', securityDomain: 'NONE' }];
+    if (date === manifest.snapshots[0].date || date === manifest.snapshots.at(-1).date) {
+      scopes.push(
+        { missionService: 'cap-air-tasking-management', system: 'sys-1' },
+        { businessService: 'svc-command-portal', system: 'sys-1,sys-2', network: 'net-1', securityDomain: 'PROTECTED' },
+        { businessService: 'missing', network: 'net-1' }
+      );
+    }
+    for (const scope of scopes) {
       const params = { ...scope, dataDate: date };
       const [topologySql, topologyJson] = await Promise.all([sql.loadTopologyDatasetForDate(date, params), json.loadTopologyDatasetForDate(date, params)]);
       compare(`${date} Topology SQL ${JSON.stringify(scope)}`, buildTopologyExplorer(topologySql, params), buildTopologyExplorer(left, params));
@@ -83,6 +93,15 @@ export async function checkEvidenceParity() {
           throw new Error(`${date} ${JSON.stringify(scope)} ${operation}: ${error.message}`);
         });
         compare(`${date} ${JSON.stringify(scope)} ${operation}`, sqlRows, jsonRows);
+        if (operation === 'loadEndpointExplorerData' && hasWorkspaceServiceScope(params)) {
+          const systemIds = scopeIds(scope.system), networkIds = scopeIds(scope.network);
+          const environmentAssets = new Set(left.ictSystems.filter(system => systemIds.includes(system.id))
+            .flatMap(system => system.environments.flatMap(environment => environment.assetIds)));
+          const expectedIds = left.assets.filter(asset => (!networkIds.length || networkIds.includes(asset.networkId))
+            && matchesSecurityDomain(asset.securityDomain, scope.securityDomain)
+            && (systemIds.includes(asset.systemContext?.systemId ?? '') || environmentAssets.has(asset.id))).map(asset => asset.id);
+          compare(`${date} service endpoint membership ${JSON.stringify(scope)}`, sqlRows.rows.map(row => row.assetId), expectedIds);
+        }
         if (operation === 'loadInstalledSoftwareExplorerData') {
           const a = await sql.loadInstalledSoftwareExplorerData(params), b = await json.loadInstalledSoftwareExplorerData(params);
           compare(`${date} software insights`, buildInstalledSoftwareInsights(a.rows, a.snapshotDate), buildInstalledSoftwareInsights(b.rows, b.snapshotDate));

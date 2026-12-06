@@ -52,7 +52,7 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
     assert(actions.some(label => /non-compliance only report$/.test(label)), "A non-compliance-only report is available.");
     assert(actions.every(label => !/trend report/i.test(label)), "Measure rows offer no trend reports.");
   }
-  async function assertSpiScrollLayout(shortWorkspace = false) {
+  async function assertSpiScrollLayout(scrollTarget = "table") {
     const layout = await page.$eval(".spi-measures-page", spi => {
       const workspace = spi.closest(".workspace-content");
       const results = spi.querySelector(".measures-results");
@@ -70,13 +70,20 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
       results.scrollTop = 0;
       return { outerOverflow: workspace.scrollHeight - workspace.clientHeight,
         pageOverflow: spi.scrollHeight - spi.clientHeight,
+        horizontalOverflow: Math.max(workspace.scrollWidth - workspace.clientWidth,
+          results.scrollWidth - results.clientWidth, table.scrollWidth - table.clientWidth),
         tableScrolls, resultsScroll, paginationStaysVisible, bottomReachable };
     });
     assert(layout.outerOverflow <= 1 && layout.pageOverflow <= 1, "Expanded SPI details fit the workspace.");
-    if (shortWorkspace) {
-      assert(layout.resultsScroll && !layout.tableScrolls && layout.bottomReachable, "The short SPI results panel scrolls through pagination.");
+    assert(layout.horizontalOverflow <= 1, "Expanded SPI details fit the workspace width.");
+    const tableScroll = layout.tableScrolls && !layout.resultsScroll && layout.paginationStaysVisible;
+    const resultsScroll = layout.resultsScroll && !layout.tableScrolls && layout.bottomReachable;
+    if (scrollTarget === "table") {
+      assert(tableScroll, "The SPI table scrolls independently of pagination.");
+    } else if (scrollTarget === "results") {
+      assert(resultsScroll, "The short SPI results panel scrolls through pagination.");
     } else {
-      assert(layout.tableScrolls && !layout.resultsScroll && layout.paginationStaysVisible, "The SPI table scrolls independently of pagination.");
+      assert(tableScroll || resultsScroll, "Phone SPI pagination stays visible or can be reached by scrolling the results.");
     }
   }
   try {
@@ -165,9 +172,9 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
 
     await page.setViewport({ width: 390, height: 850 });
     await hideSidebarWhenOpen();
-    await assertSpiScrollLayout();
+    await assertSpiScrollLayout("phone");
     await page.setViewport({ width: 390, height: 640 });
-    await assertSpiScrollLayout(true);
+    await assertSpiScrollLayout("results");
     await page.setViewport({ width: 390, height: 850 });
     await navigate("measures-spi", { network: "net-1", securityDomain: "NONE" }, date);
     await hideSidebarWhenOpen();

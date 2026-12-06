@@ -5,6 +5,8 @@ import {
   UNASSIGNED_NETWORK_ID
 } from "@/lib/network-scope";
 
+import { hasWorkspaceServiceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+
 export { isUnassignedNetworkId, UNASSIGNED_NETWORK_ID };
 export const discoveryScopeExtras = ["environment", "assetType", "mission", "service"] as const;
 
@@ -76,8 +78,8 @@ export function filterDiscoveryNetworksByStatus<T extends { modellingStatus: boo
   });
 }
 
-export function filterDiscoveryAssets<T extends { networkId: string }>(assets: T[]): T[] {
-  return filterRealNetworkAssets(assets);
+export function filterDiscoveryAssets<T extends { networkId: string }>(assets: T[], scope: WorkspaceSearchParams = {}): T[] {
+  return hasWorkspaceServiceScope(scope) ? assets : filterRealNetworkAssets(assets);
 }
 
 export function removeUnassignedNetworkOption<T extends { networks: Array<{ id: string; label: string }> }>(

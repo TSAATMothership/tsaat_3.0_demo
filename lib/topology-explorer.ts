@@ -2,7 +2,7 @@ import { formatAssetTypeLabel } from "@/lib/asset-taxonomy";
 import { parseFilters, filterNetworks, filterSystems } from "@/lib/selectors";
 import { matchesSecurityDomain } from "@/lib/security-domain.mjs";
 import { isRealNetworkId } from "@/lib/network-scope";
-import { hasWorkspaceScope, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { hasWorkspaceScope, hasWorkspaceServiceScope, scopeIds, workspaceSystemIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 import { layoutTopologyGraph, type ImpactGraph, type ImpactLayout, type ImpactNodePosition } from "@/lib/topology-layout";
 import type { Dataset } from "@/lib/types";
 
@@ -36,14 +36,14 @@ const key = (kind: TopologyKind, id: string) => `${kind}:${id}`;
 const sorted = (values: string[]) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
 /** Recorded model relationships, independently scoped by each CI's security domain. */
-export function buildTopologyExplorer(dataset: Dataset, params: WorkspaceSearchParams): TopologyExplorerModel {
+export function buildTopologyExplorer(dataset: Dataset, params: WorkspaceSearchParams, options: { serviceDependencies?: boolean } = {}): TopologyExplorerModel {
   const model: TopologyExplorerModel = { snapshotDate: dataset.snapshotDate, nodes: [], edges: [] };
-  if (!hasWorkspaceScope(params)) return model;
-  const systemScope = scopeIds(params.system), networkScope = scopeIds(params.network);
+  if (!options.serviceDependencies && !hasWorkspaceScope(params)) return model;
+  const systemScope = workspaceSystemIds(params), networkScope = scopeIds(params.network);
+  const serviceScope = options.serviceDependencies || hasWorkspaceServiceScope(params);
   if (networkScope.length && !networkScope.some(isRealNetworkId)) return model;
-  const filters = parseFilters({ network: params.network, system: params.system, securityDomain: params.securityDomain });
-  const systems = filterSystems(dataset.ictSystems, filters).filter(system => isRealNetworkId(system.networkId));
-  const networks = filterNetworks(dataset.managedNetworks, filters, dataset.ictSystems);
+  const filters = parseFilters({ network: params.network, system: systemScope, securityDomain: params.securityDomain });
+  const systems = filterSystems(dataset.ictSystems, filters).filter(system => serviceScope || isRealNetworkId(system.networkId));
   // Environment membership can record multiple systems; retain every in-scope association.
   const memberships = new Map<string, Set<string>>();
   const environments = new Map<string, Set<string>>();
@@ -57,13 +57,19 @@ export function buildTopologyExplorer(dataset: Dataset, params: WorkspaceSearchP
   for (const system of dataset.ictSystems) for (const environment of system.environments) for (const assetId of environment.assetIds) addMembership(assetId, system.id, environment.type);
   for (const asset of dataset.assets) if (asset.systemContext) addMembership(asset.id, asset.systemContext.systemId, asset.systemContext.environmentType);
   const assets = dataset.assets.filter(asset => {
-    if (!isRealNetworkId(asset.networkId) || !matchesSecurityDomain(asset.securityDomain, filters.securityDomain)) return false;
+    if ((!serviceScope && !isRealNetworkId(asset.networkId)) || !matchesSecurityDomain(asset.securityDomain, filters.securityDomain)) return false;
     if (networkScope.length && !networkScope.includes(asset.networkId)) return false;
     const ids = memberships.get(asset.id) ?? new Set<string>();
+    if (!systemScope.length || systemScope.some(id => ids.has(id))) return true;
+    if (serviceScope) return false;
     const owner = asset.type === "ip-node" && asset.arpOwnerAssetId ? assetById.get(asset.arpOwnerAssetId) : undefined;
     const ownerIds = owner?.networkId === asset.networkId ? memberships.get(owner.id) : undefined;
-    return !systemScope.length || systemScope.some(id => ids.has(id) || ownerIds?.has(id));
+    return systemScope.some(id => ownerIds?.has(id));
   });
+  const networkFilters = serviceScope ? { ...filters, ictSystem: undefined } : filters;
+  const scopedNetworkIds = serviceScope ? new Set([...systems, ...assets].map(entity => entity.networkId)) : undefined;
+  const networks = filterNetworks(dataset.managedNetworks, networkFilters, dataset.ictSystems)
+    .filter(network => !scopedNetworkIds || scopedNetworkIds.has(network.id));
   const nodes = new Map<string, TopologyExplorerNode>();
   const add = (kind: TopologyKind, sourceId: string, name: string, domain = "") => {
     const id = key(kind, sourceId);
@@ -146,7 +152,7 @@ export function traceTopology(model: TopologyExplorerModel, rootId: string, mode
 export function traceTopologySelection(model: TopologyExplorerModel, selectedIds: readonly string[], mode: TopologyMode = "business-impact") {
   const nodesById = new Map(model.nodes.map(node => [node.id, node]));
   const rootIds = [...new Set(selectedIds)].filter(id => nodesById.has(id));
-  if (!rootIds.length) return { nodes: [], edges: [], rootIds, mode, memberCount: 0 };
+  if (!rootIds.length) return { nodes: [], edges: [], rootIds, descendantIds: [], mode, memberCount: 0 };
   // Dependencies includes only declared model links. ARP observation remains Business Impact context.
   const context = model.edges.filter(edge => mode === "business-impact" || edge.kind !== "observation");
   const descendants = walkTopology(rootIds,
@@ -154,7 +160,7 @@ export function traceTopologySelection(model: TopologyExplorerModel, selectedIds
   const memberCount = [...descendants].filter(id => nodesById.get(id)?.kind === "asset").length;
   // Add ancestors only after expansion; hosting networks/shared systems cannot seed sibling branches.
   const visited = walkTopology(descendants, context, true);
-  return { mode, rootIds, nodes: model.nodes.filter(node => visited.has(node.id)),
+  return { mode, rootIds, descendantIds: [...descendants], nodes: model.nodes.filter(node => visited.has(node.id)),
     edges: context.filter(edge => visited.has(edge.source) && visited.has(edge.target)), memberCount };
 }
 

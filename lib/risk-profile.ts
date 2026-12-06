@@ -2,13 +2,14 @@ import { ASSET_TYPES, formatAssetTypeLabel } from "@/lib/asset-taxonomy";
 import { discoveryAssessmentStatus } from "@/lib/discovery-coverage";
 import type { DiscoveryToolsSettings } from "@/lib/discovery-tools-settings";
 import { findingDurationDays, findingsByDuration } from "@/lib/findings-duration";
+import { modelledSystemMembership } from "@/lib/modelled-system-membership";
 import { isRealNetworkId } from "@/lib/network-scope";
 import { buildScopedDiscoveryToolCoverage } from "@/lib/scoped-discovery-tool-coverage";
 import { matchesSecurityDomain } from "@/lib/security-domain.mjs";
 import { applyAssetFilters, filterSystems } from "@/lib/selectors";
 import type { SeverityDefinition } from "@/lib/spi-definitions";
 import type { Asset, AssetSpiEvaluation, Dataset, Filters, Finding, ICTSystem, ManagedNetwork } from "@/lib/types";
-import { scopeIds } from "@/lib/workspace-navigation";
+import { hasWorkspaceServiceScope, scopeIds, serviceScopeFromFilters } from "@/lib/workspace-navigation";
 
 export type RiskProfileKind = "network" | "system";
 const DAY = 86_400_000;
@@ -49,6 +50,7 @@ function summarizeDiscovery(assets: Asset[], dataset: Dataset, settings: Discove
 export function riskProfileScope(dataset: Dataset, filters: Filters, kind: RiskProfileKind) {
   const networkIds = scopeIds(filters.managedNetwork);
   const systemIds = scopeIds(filters.ictSystem);
+  const serviceScope = hasWorkspaceServiceScope(serviceScopeFromFilters(filters));
   const assets = applyAssetFilters(dataset.assets, dataset.ictSystems, filters);
   const networks = dataset.managedNetworks.filter(network => isRealNetworkId(network.id)
     && matchesSecurityDomain(network.securityDomain, filters.securityDomain)
@@ -63,12 +65,14 @@ export function riskProfileScope(dataset: Dataset, filters: Filters, kind: RiskP
   const scopedSystems = candidateSystems.filter(system => !networkIds.length
     || networkIds.includes(system.networkId) || observedSystems.has(system.id));
   const allowedSystemIds = new Set(scopedSystems.map(system => system.id));
+  const environmentAssets = serviceScope ? modelledSystemMembership(scopedSystems, [...allowedSystemIds]) : undefined;
   const visibleAssets = assets.filter(asset => kind === "network"
     ? allowedNetworkIds.has(asset.networkId)
-    : asset.systemContext && allowedSystemIds.has(asset.systemContext.systemId));
+    : environmentAssets?.has(asset.id) || (asset.systemContext && allowedSystemIds.has(asset.systemContext.systemId)));
 
-  const relatedAssets = kind === "system" ? applyAssetFilters(dataset.assets, dataset.ictSystems, { ...filters, ictSystem: undefined }) : visibleAssets;
-  return { networks: scopedNetworks, systems: scopedSystems, relatedSystems: candidateSystems, relatedAssets, assets: visibleAssets };
+  const relatedAssets = kind === "system" && !serviceScope
+    ? applyAssetFilters(dataset.assets, dataset.ictSystems, { ...filters, ictSystem: undefined }) : visibleAssets;
+  return { networks: scopedNetworks, systems: scopedSystems, relatedSystems: candidateSystems, relatedAssets, assets: visibleAssets, serviceScope };
 }
 
 function relatedEntities(entities: Entity[], ids: Set<string>) {
@@ -83,7 +87,6 @@ export function buildRiskProfile({ dataset, scope, settings, kind, evaluations, 
 }) {
   const { networks, systems, relatedSystems, relatedAssets, assets } = scope;
   const summarize = summarizeDiscovery(assets, dataset, settings);
-  const assetsByEntity = groupBy(assets, asset => kind === "network" ? asset.networkId : asset.systemContext?.systemId ?? "");
   const assetIds = new Set(assets.map(asset => asset.id));
   const scopedFindings = findings.filter(finding => assetIds.has(finding.scope.assetId));
   const scopedEvaluations = evaluations.filter(evaluation => assetIds.has(evaluation.assetId));
@@ -112,20 +115,22 @@ export function buildRiskProfile({ dataset, scope, settings, kind, evaluations, 
     ({ systemId, networkId: network.id }))), item => item.systemId);
   const systemsByEnvironmentAsset = groupBy(relatedSystems.flatMap(system => system.environments.flatMap(environment =>
     environment.assetIds.map(assetId => ({ assetId, systemId: system.id })))), item => item.assetId);
+  const linkedSystems = (asset: Asset) => new Set([
+    ...(asset.systemContext ? [asset.systemContext.systemId] : []),
+    ...(systemsByEnvironmentAsset.get(asset.id) ?? []).map(item => item.systemId)
+  ]);
+  const assetsByEntity = kind === "system" && scope.serviceScope
+    ? new Map([...groupBy(assets.flatMap(asset => [...linkedSystems(asset)].map(systemId => ({ systemId, asset }))),
+      item => item.systemId)].map(([id, items]) => [id, items.map(item => item.asset)]))
+    : groupBy(assets, asset => kind === "network" ? asset.networkId : asset.systemContext?.systemId ?? "");
   const networksByAsset = new Map(relatedAssets.map(asset => [asset.id, asset.networkId]));
   const networkNameById = new Map(networks.map(network => [network.id, network.name]));
   const contributingNetworkIds = new Set(assets.map(asset => asset.networkId).filter(id => networkNameById.has(id)));
-  const contributingSystemIds = new Set(assets.flatMap(asset => [
-    ...(asset.systemContext ? [asset.systemContext.systemId] : []),
-    ...(systemsByEnvironmentAsset.get(asset.id) ?? []).map(item => item.systemId)
-  ]));
+  const contributingSystemIds = new Set(assets.flatMap(asset => [...linkedSystems(asset)]));
   const rows = (kind === "network" ? networks : systems).map(entity => {
     const isNetwork = "ictSystemIds" in entity;
     const items = assetsByEntity.get(entity.id) ?? [];
-    const systemIdsUsingAssets = items.flatMap(asset => [
-      ...(asset.systemContext ? [asset.systemContext.systemId] : []),
-      ...(systemsByEnvironmentAsset.get(asset.id) ?? []).map(item => item.systemId)
-    ]);
+    const systemIdsUsingAssets = items.flatMap(asset => [...linkedSystems(asset)]);
     const hostingNetworkIds = new Set(items.map(asset => asset.networkId));
     const linkedIds = isNetwork
       ? new Set([...entity.ictSystemIds, ...(systemsByNetwork.get(entity.id) ?? []).map(system => system.id), ...systemIdsUsingAssets])
@@ -225,6 +230,9 @@ export function riskProfileHref(path: string, filters: Filters, snapshotDate: st
   const params = new URLSearchParams();
   if (filters.managedNetwork) params.set("network", filters.managedNetwork);
   if (filters.ictSystem) params.set("system", filters.ictSystem);
+  if (!entityId) for (const [key, value] of Object.entries(serviceScopeFromFilters(filters))) {
+    if (value) params.set(key, value);
+  }
   if (filters.securityDomain) params.set("securityDomain", filters.securityDomain);
   if (snapshotDate) params.set("dataDate", snapshotDate);
   if (entityId) params.set(kind, entityId);
@@ -234,6 +242,5 @@ export function riskProfileHref(path: string, filters: Filters, snapshotDate: st
 
 export function riskDetailsHref(kind: RiskProfileKind, id: string, snapshotDate?: string, securityDomain?: string) {
   const param = kind === "system" ? "systemDetails" : "networkDetails";
-  const path = kind === "system" ? "/ict-system-risk-profile" : "/network-risk-profile";
-  return riskProfileHref(path, { securityDomain }, snapshotDate, kind, id, { [param]: id });
+  return riskProfileHref("/network-risk-profile", { securityDomain }, snapshotDate, kind, id, { riskView: "scope", [param]: id });
 }

@@ -20,9 +20,11 @@ it.each(WORKSPACE_GROUPS.flatMap(group => group.items))("guides an unscoped $lab
   const html = render(item.href);
   expect(html).toContain('class="workspace-scope-notice"');
   expect(html).toContain('data-route-ready-key=');
-  expect(html).toContain("Select a network or ICT system");
+  expect(html).toContain("Select a workspace scope");
   expect(html).toContain("Select managed networks");
   expect(html).toContain("Select ICT systems");
+  expect(html).toContain("Select mission services");
+  expect(html).toContain("Select business services");
   expect(html).toContain('role="status"');
   expect(html).toContain('aria-labelledby="workspace-scope-title"');
   expect(html).toContain('aria-hidden="true"');
@@ -33,6 +35,9 @@ it.each([
   ["/discovery-coverage?network=%20,%20&system=", true],
   ["/discovery-coverage?network=net-a&network=", false],
   ["/discovery-coverage?system=sys-a&system=%20", false],
+  ["/discovery-coverage?missionService=%20,%20&businessService=", true],
+  ["/discovery-coverage?missionService=mission-a", false],
+  ["/discovery-coverage?businessService=service-a", false],
   ["/discovery-coverage?network=unknown-id", false],
   ["/discovery-coverage?discoveryView=retired", false],
   ["/settings", false],

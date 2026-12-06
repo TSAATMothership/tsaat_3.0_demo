@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-06 - Workspace service scope
+
+- Add Mission Services and Business Service to the header and give ICT System the same searchable multi-select controls as Managed Network.
+- Resolve service selections to their ICT systems, networks and CIs through the selected snapshot's Impact Topology, and carry that scope through workspace navigation and downloads.
+
+## 2026-12-06 - Risk Profile
+
+- Combine the Network and ICT System Risk Profiles into one Risk Profile under Cyber Security, with legacy bookmarks redirected.
+- Add a Scope tab after Remediation Priorities with separate Networks and ICT Systems tables and row-level details actions.
+
+## 2026-12-06 - Discovery and Modelling hero illustrations
+
+- Give Discovery Compliance Insights and Modelling Insights animated hero artwork and move their data charts into the evidence chapters.
+
 ## 2026-12-06 - Modelling Insights
 
 - Add a Governance Insights briefing comparing recorded network and ICT system modelling links, with a CI gap inventory and scoped Topology drill-throughs.

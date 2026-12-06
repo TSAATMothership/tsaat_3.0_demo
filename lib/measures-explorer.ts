@@ -107,7 +107,9 @@ export function resolveMeasureIndicatorFilters(filters: MeasureFilters, rows: re
 }
 export function measuresScopeParams(filters: Filters, snapshotDate: string): URLSearchParams {
   const params = new URLSearchParams({ dataDate: snapshotDate });
-  const fields = { managedNetwork: "network", ictSystem: "system", systemCriticality: "criticality", securityDomain: "securityDomain", environment: "environment", assetType: "assetType", severity: "severity", missionCapability: "mission", businessService: "service" } as const;
+  const fields = { managedNetwork: "network", ictSystem: "system", workspaceMissionService: "missionService",
+    workspaceBusinessService: "businessService", systemCriticality: "criticality", securityDomain: "securityDomain",
+    environment: "environment", assetType: "assetType", severity: "severity", missionCapability: "mission", businessService: "service" } as const;
   for (const [field, key] of Object.entries(fields)) {
     const value = filters[field as keyof Filters];
     if (value) params.set(key, value);

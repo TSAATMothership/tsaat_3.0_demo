@@ -27,15 +27,17 @@ export async function checkInstalledSoftwareInsights(page, { date, historicalDat
     await page.focus('main a[href*="discoveryView=endpoints"]');
     await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.keyboard.press("Enter")]);
     assert.equal(new URL(page.url()).searchParams.get('discoveryView'), 'endpoints');
-    const navigation = await page.$$eval('.workspace-navigation a', nodes => nodes.map(node => ({ label: node.textContent.trim(), href: node.href })));
-    const index = navigation.findIndex(item => item.label === 'Installed Software Insights');
-    assert.equal(index, 0); assert.equal(navigation[index + 1].label, 'End Point Insights');
-    const governanceToggle = '.workspace-group-toggle[aria-controls="workspace-group-0"]';
+    const governanceGroup = await page.$$eval('.workspace-navigation .workspace-group-toggle', nodes =>
+      nodes.find(node => node.textContent.trim() === 'Governance Insights')?.getAttribute('aria-controls'));
+    assert(governanceGroup, 'Governance Insights appears in the sidebar');
+    const navigation = await page.$$eval(`#${governanceGroup} a`, nodes => nodes.map(node => node.textContent.trim()));
+    assert.deepEqual(navigation.slice(0, 2), ['Installed Software Insights', 'End Point Insights']);
+    const governanceToggle = `.workspace-group-toggle[aria-controls="${governanceGroup}"]`;
     assert.equal(await page.$eval(governanceToggle, node => node.getAttribute('aria-expanded')), 'true');
     await page.focus(governanceToggle); await page.keyboard.press('Enter');
-    await page.waitForSelector('#workspace-group-0', { hidden: true });
+    await page.waitForSelector(`#${governanceGroup}`, { hidden: true });
     await page.keyboard.press('Enter');
-    await page.waitForSelector('#workspace-group-0', { visible: true });
+    await page.waitForSelector(`#${governanceGroup}`, { visible: true });
     await page.focus('.workspace-navigation a[href^="/governance/installed-software-insights"]');
     await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.keyboard.press('Enter')]);
     await page.waitForSelector('.software-insights-briefing');

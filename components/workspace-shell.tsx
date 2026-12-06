@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { WORKSPACE_GROUPS, WORKSPACE_LINKS, activeWorkspaceItem, hasWorkspaceScope, isWorkspaceItemVisible, workspaceHref, type WorkspaceItem } from "@/lib/workspace-navigation";
+import { WORKSPACE_GROUPS, WORKSPACE_LINKS, activeWorkspaceItem, hasWorkspaceScope, readWorkspaceScope, workspaceHref, type WorkspaceItem } from "@/lib/workspace-navigation";
 import { locationKeyForHref, startRouteLoading } from "@/lib/route-loading";
 import { usePersona } from "@/components/persona-provider";
 import { PERSONA_PAGES, personaShowsPage, personaShowsSection } from "@/lib/personas";
@@ -19,7 +19,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const params = new URLSearchParams(useSearchParams()?.toString());
   const active = activeWorkspaceItem(pathname, params);
-  const hasScope = hasWorkspaceScope({ network: params.getAll("network"), system: params.getAll("system") });
+  const hasScope = hasWorkspaceScope(readWorkspaceScope(params));
   const renderLink = (item: WorkspaceItem) => (
     <Link key={item.href} href={workspaceHref(item.href, params)} prefetch={false}
       aria-current={active?.href === item.href ? "page" : undefined}
@@ -59,7 +59,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           {noSections && <p role="status" className="px-3 py-4 text-sm text-slate-300">No sections are enabled for this persona. Choose another Persona or All sections in the header.</p>}
           {WORKSPACE_GROUPS.map((group, index) => {
             if (!showSection(group.id)) return null;
-            const visibleItems = group.items.filter(item => (!settings || personaShowsPage(settings, activePersona, item.id)) && isWorkspaceItemVisible(item, params, active?.href));
+            const visibleItems = group.items.filter(item => item.sidebar !== false && (!settings || personaShowsPage(settings, activePersona, item.id)));
             if (!visibleItems.length) return null;
             const open = expanded.includes(group.id);
             return <div className="workspace-nav-group" key={group.id}>

@@ -6,23 +6,22 @@ Generated from routes, navigation, package metadata and SQL reference JSON. Do n
 
 | Item | Route | Scope restriction |
 | --- | --- | --- |
-| Network Risk Profile | `/network-risk-profile` | Both scope types |
-| ICT System Risk Profile | `/ict-system-risk-profile` | Both scope types |
-| End Point Explorer | `/discovery-coverage?discoveryView=endpoints` | Both scope types |
-| Installed Software Explorer | `/discovery-coverage?discoveryView=installed-software` | Both scope types |
-| Security Vulnerability Explorer | `/discovery-coverage?discoveryView=security-vulnerabilities` | Both scope types |
-| Discovery Compliance Explorer | `/discovery-coverage?discoveryView=compliance` | Both scope types |
-| Shadow IT Explorer | `/discovery-coverage?discoveryView=shadow-it` | Both scope types |
-| Topology Explorer | `/discovery-coverage?discoveryView=topology` | Both scope types |
-| Discovery Tool Coverage | `/discovery-coverage?discoveryView=tools` | Both scope types |
-| Findings Register | `/findings` | Both scope types |
-| Key Performance Indicators (KPIs) | `/measures?measuresTab=measures-kpi` | Both scope types |
-| Security Posture Indicators (SPIs) | `/measures?measuresTab=measures-spi` | Both scope types |
-| Installed Software Insights | `/governance/installed-software-insights` | Both scope types |
-| End Point Insights | `/governance/end-point-insights` | Both scope types |
-| Security Vulnerability Insights | `/governance/security-vulnerability-insights` | Both scope types |
-| Discovery Compliance Insights | `/governance/discovery-compliance-insights` | Both scope types |
-| Modelling Insights | `/governance/modelling-insights` | Both scope types |
+| Risk Profile | `/network-risk-profile` | All entity scope types |
+| End Point Explorer | `/discovery-coverage?discoveryView=endpoints` | All entity scope types |
+| Installed Software Explorer | `/discovery-coverage?discoveryView=installed-software` | All entity scope types |
+| Security Vulnerability Explorer | `/discovery-coverage?discoveryView=security-vulnerabilities` | All entity scope types |
+| Discovery Compliance Explorer | `/discovery-coverage?discoveryView=compliance` | All entity scope types |
+| Shadow IT Explorer | `/discovery-coverage?discoveryView=shadow-it` | All entity scope types |
+| Topology Explorer | `/discovery-coverage?discoveryView=topology` | All entity scope types |
+| Discovery Tool Coverage | `/discovery-coverage?discoveryView=tools` | All entity scope types |
+| Findings Register | `/findings` | All entity scope types |
+| Key Performance Indicators (KPIs) | `/measures?measuresTab=measures-kpi` | All entity scope types |
+| Security Posture Indicators (SPIs) | `/measures?measuresTab=measures-spi` | All entity scope types |
+| Installed Software Insights | `/governance/installed-software-insights` | All entity scope types |
+| End Point Insights | `/governance/end-point-insights` | All entity scope types |
+| Security Vulnerability Insights | `/governance/security-vulnerability-insights` | All entity scope types |
+| Discovery Compliance Insights | `/governance/discovery-compliance-insights` | All entity scope types |
+| Modelling Insights | `/governance/modelling-insights` | All entity scope types |
 
 ## Pages and APIs
 
@@ -80,6 +79,7 @@ Generated from routes, navigation, package metadata and SQL reference JSON. Do n
 | `/api/systems/remediation-report` | GET | [Source](../../app/api/systems/remediation-report/route.ts) |
 | `/api/tasking-report` | GET | [Source](../../app/api/tasking-report/route.ts) |
 | `/api/workspace-options` | GET | [Source](../../app/api/workspace-options/route.ts) |
+| `/api/workspace-service-scope` | GET | [Source](../../app/api/workspace-service-scope/route.ts) |
 | `/cyber-cop` | Page | [Source](../../app/cyber-cop/page.tsx) |
 | `/discovery-coverage` | Page | [Source](../../app/discovery-coverage/page.tsx) |
 | `/documents/generate` | Page | [Source](../../app/documents/generate/page.tsx) |

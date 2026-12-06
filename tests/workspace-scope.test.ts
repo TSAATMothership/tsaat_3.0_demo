@@ -1,6 +1,6 @@
 import { applyAssetFilters, filterNetworks, filterSystems, parseFilters } from "@/lib/selectors";
 import type { Asset, ICTSystem, ManagedNetwork } from "@/lib/types";
-import { activeWorkspaceItem, hasWorkspaceScope, isWorkspaceItemVisible, sameWorkspaceScope, scopeIds, updateWorkspaceScope, WORKSPACE_GROUPS, WORKSPACE_LINKS, workspaceHref, workspaceScopeUpdateHref } from "@/lib/workspace-navigation";
+import { activeWorkspaceItem, hasWorkspaceScope, legacyRiskProfileHref, sameWorkspaceScope, scopeIds, updateWorkspaceScope, WORKSPACE_GROUPS, WORKSPACE_LINKS, workspaceHref, workspaceScopeUpdateHref } from "@/lib/workspace-navigation";
 import { describe, expect, it } from "vitest";
 
 const systems = ["a", "b", "c"].map((id) => ({
@@ -50,24 +50,38 @@ describe("workspace scope", () => {
     expect(applied.get("network")).toBe("net-a");
     expect(sameWorkspaceScope(applied, switched)).toBe(false);
   });
-  it("preserves the current view or selects its matching risk profile when applying header filters", () => {
+  it("preserves the current view when applying header filters", () => {
     for (const item of [...WORKSPACE_GROUPS.flatMap((group) => group.items), ...WORKSPACE_LINKS]) {
       const current = new URL(workspaceHref(item.href, new URLSearchParams("network=net-a&dataDate=2026-10-31")), "http://localhost");
       current.searchParams.set("page", "3");
       const draft = updateWorkspaceScope(current.searchParams, "system", ["sys-a", "sys-b"]);
       const updated = new URL(workspaceScopeUpdateHref(current.pathname, draft), current.origin);
-      const expectedHref = item.id === "network-risk-profile" ? "/ict-system-risk-profile" : item.href;
+      const expectedHref = item.href;
       const selected = activeWorkspaceItem(updated.pathname, updated.searchParams)!;
       expect(selected.href).toBe(expectedHref);
       expect(updated.searchParams.get("dataDate")).toBe("2026-10-31");
       expect(updated.searchParams.get("system")).toBe("sys-a,sys-b");
       expect(updated.searchParams.has("network")).toBe(false);
       expect(updated.searchParams.has("page")).toBe(false);
-      expect(isWorkspaceItemVisible(selected, updated.searchParams, selected.href)).toBe(selected.sidebar !== false);
       const cleared = updateWorkspaceScope(draft, "system", []);
       expect(activeWorkspaceItem(updated.pathname, cleared)?.href).toBe(expectedHref);
       expect(hasWorkspaceScope(Object.fromEntries(cleared))).toBe(false);
     }
+  });
+  it("keeps Risk Profile in place across scope changes and drops stale detail selections", () => {
+    const current = new URLSearchParams("network=net-a&riskView=scope&networkDetails=net-a&dataDate=2026-10-31");
+    const updated = new URL(workspaceScopeUpdateHref("/network-risk-profile", updateWorkspaceScope(current, "system", ["sys-b"])), "http://localhost");
+    expect(updated.pathname).toBe("/network-risk-profile");
+    expect(Object.fromEntries(updated.searchParams)).toEqual({ system: "sys-b", dataDate: "2026-10-31", riskView: "scope" });
+    expect(activeWorkspaceItem(updated.pathname, updated.searchParams)?.label).toBe("Risk Profile");
+  });
+  it("resolves legacy ICT profile links to one destination while carrying tab and detail intent", () => {
+    const from = { system: ["sys-1", "sys-2"], securityDomain: "PROTECTED", dataDate: "2026-10-31",
+      riskView: "scope", systemDetails: "sys-2" };
+    const target = new URL(legacyRiskProfileHref(from), "http://localhost");
+    expect(target.pathname).toBe("/network-risk-profile");
+    expect(Object.fromEntries(target.searchParams)).toEqual({ ...from, system: "sys-1,sys-2" });
+    expect(activeWorkspaceItem("/ict-system-risk-profile", target.searchParams)?.href).toBe(target.pathname);
   });
   it("switches scope exclusively while preserving the date and selected view", () => {
     const params = new URLSearchParams("network=net-a,net-b&dataDate=2026-10-30&copView=impact&page=3");

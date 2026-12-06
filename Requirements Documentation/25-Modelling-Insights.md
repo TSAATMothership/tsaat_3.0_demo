@@ -4,6 +4,8 @@ Open **Modelling Insights** under Governance Insights at `/governance/modelling-
 
 ## Read the modelling evidence
 
+The hero illustrates connected and incomplete model relationships. The animation plays once and respects reduced-motion preferences. Recorded Modelled and Not modelled counts appear in the Networks and ICT systems chapter.
+
 - **CI membership.** The coverage graphic distinguishes CIs with recorded network and ICT system membership, network membership only, ICT system membership only and no visible membership. Each CI appears in one category. A network-only CI may be appropriate for its role. Review individual records before treating a missing link as a defect.
 - **Managed networks and ICT systems.** Compare the saved Modelled and Not modelled statuses for networks and ICT systems. Each entry also shows its direct member CIs and visible hosting, hierarchy or service relationships. The saved status and the visible links are separate evidence. An ICT system selected without a real hosting network can still show its saved status, with no Topology drill-through when a node is unavailable. A network or system with no visible member CIs may still have a recorded model relationship.
 - **CI gaps.** Use the gap inventory to identify CIs missing one or both membership types. Open an individual CI, network or system in Topology Explorer's Dependencies view to inspect its evidence. Links retain header scope, security domains and the resolved snapshot.

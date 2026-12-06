@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { normalizeDataDate } from "@/lib/data-date";
 import { parseSecurityDomainScope } from "@/lib/security-domain.mjs";
 import { hasWorkspaceScope, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { readWorkspaceServiceFilters } from "@/lib/workspace-request-scope";
 import { loadInventoryContext } from "@/lib/inventory-context-data";
 import { loadEndpointExplorerData, loadSecurityVulnerabilityExplorerData } from "@/lib/data-loader";
 import { documentResponse } from "@/lib/documents/server-response";
@@ -18,11 +19,11 @@ export async function inventoryInsightsReport(request: NextRequest, kind: Invent
       if (ids.length > 10000 || ids.some(id => id.length > 255)) throw Error("Invalid scope");
       return ids;
     };
-    scope = { network: readIds("network"), system: readIds("system"), dataDate: dates[0],
+    scope = { network: readIds("network"), system: readIds("system"), ...readWorkspaceServiceFilters(readIds), dataDate: dates[0],
       securityDomain: parseSecurityDomainScope(query.has("securityDomain") ? query.getAll("securityDomain") : undefined) };
     if (!hasWorkspaceScope(scope)) throw Error("Missing scope");
   } catch {
-    return NextResponse.json({ error: "Select a valid network or ICT system scope, security domains and snapshot date." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Select a valid workspace scope, security domains and snapshot date." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const report = INVENTORY_INSIGHT_REPORTS[kind];
   try {

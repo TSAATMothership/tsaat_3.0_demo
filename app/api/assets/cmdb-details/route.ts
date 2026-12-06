@@ -6,6 +6,7 @@ import { buildCmdbModelCiDetails } from "@/lib/cmdb-model-ci";
 import { loadCmdbAttributeDefinitions } from "@/lib/cmdb-attribute-loader";
 import { DATA_DATE_PARAM, normalizeDataDate } from "@/lib/data-date";
 import { loadCmdbDatasetForDate } from "@/lib/data-loader";
+import { readWorkspaceScope } from "@/lib/workspace-navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -26,12 +27,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const dataDate = normalizeDataDate(request.nextUrl.searchParams.get(DATA_DATE_PARAM));
   const dataset = await loadCmdbDatasetForDate(dataDate, isModelCiType(ciType) ? undefined : assetId);
   if (isModelCiType(ciType)) {
-    const params = request.nextUrl.searchParams;
-    const ci = buildCmdbModelCiDetails(dataset, ciType, assetId, {
-      network: params.has("network") ? params.getAll("network") : undefined,
-      system: params.has("system") ? params.getAll("system") : undefined,
-      securityDomain: params.has("securityDomain") ? params.getAll("securityDomain") : undefined
-    });
+    const ci = buildCmdbModelCiDetails(dataset, ciType, assetId, readWorkspaceScope(request.nextUrl.searchParams));
     if (!ci) return json({ error: "CI not found in the selected snapshot and scope." }, 404);
     try {
       return json({ snapshotDate: dataset.snapshotDate, asset: buildCmdbModelCiView(ci, await loadCmdbAttributeDefinitions(ciType)) });

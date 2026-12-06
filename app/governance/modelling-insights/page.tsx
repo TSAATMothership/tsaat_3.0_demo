@@ -9,8 +9,8 @@ const pathname = "/governance/modelling-insights";
 export default async function ModellingInsightsPage({ searchParams }: { searchParams: WorkspaceSearchParams }) {
   const ready = <RouteReadyMarker pathname={pathname} searchParams={searchParams} />;
   if (!hasWorkspaceScope(searchParams)) return ready;
-  const { network, system, securityDomain, dataDate } = searchParams;
-  const scope = { network, system, securityDomain, dataDate };
+  const { network, system, missionService, businessService, securityDomain, dataDate } = searchParams;
+  const scope = { network, system, missionService, businessService, securityDomain, dataDate };
   try {
     const data = await loadModellingInsights(scope);
     return <>{ready}<ModellingInsights data={data} /></>;

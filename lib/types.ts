@@ -342,6 +342,8 @@ export interface Finding {
 export interface Filters {
   managedNetwork?: string;
   ictSystem?: string;
+  workspaceMissionService?: string;
+  workspaceBusinessService?: string;
   systemCriticality?: SystemCriticality;
   /** Canonical comma-separated domains; undefined means all, NONE means empty. */
   securityDomain?: string;

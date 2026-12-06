@@ -21,7 +21,7 @@ const unique = (values: string[]) => [...new Set(values.filter(Boolean))].sort((
 
 /** Derive one logical CI from its recorded system associations at the selected snapshot/scope. */
 export function buildCmdbModelCiDetails(dataset: Dataset, ciType: ModelCiType, ciId: string, params: WorkspaceSearchParams): CmdbModelCiDetails | null {
-  const filters = parseFilters({ network: params.network, system: params.system, securityDomain: params.securityDomain });
+  const filters = parseFilters(params);
   const field = ciType === "business-service" ? "businessServices" : "missionCapabilities";
   const systems = filterSystems(dataset.ictSystems, filters).filter(system =>
     isRealNetworkId(system.networkId) && system[field].some(ci => ci.id === ciId));

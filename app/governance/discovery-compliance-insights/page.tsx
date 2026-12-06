@@ -9,8 +9,8 @@ const pathname = "/governance/discovery-compliance-insights";
 export default async function DiscoveryComplianceInsightsPage({ searchParams }: { searchParams: WorkspaceSearchParams }) {
   const ready = <RouteReadyMarker pathname={pathname} searchParams={searchParams} />;
   if (!hasWorkspaceScope(searchParams)) return ready;
-  const { network, system, securityDomain, dataDate } = searchParams;
-  const scope = { network, system, securityDomain, dataDate };
+  const { network, system, missionService, businessService, securityDomain, dataDate } = searchParams;
+  const scope = { network, system, missionService, businessService, securityDomain, dataDate };
   try {
     const data = await loadDiscoveryComplianceInsights(scope);
     return <>{ready}<DiscoveryComplianceInsights data={data} /></>;

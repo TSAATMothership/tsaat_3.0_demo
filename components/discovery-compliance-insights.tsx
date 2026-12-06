@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { CoverageDoughnut } from "@/components/coverage-doughnut";
+import { DiscoveryComplianceHeroArt } from "@/components/discovery-compliance-hero-art";
 import { InsightsMasthead } from "@/components/insights-masthead";
 import Link from "@/components/persona-link";
 import type { DiscoveryComplianceInsightsData } from "@/lib/discovery-compliance-insights-data";
@@ -35,13 +36,7 @@ export function DiscoveryComplianceInsights({ data }: { data: DiscoveryComplianc
         <p className="insight-lead">Find missing inventory details and see which required discovery tools lack evidence.</p>
         {total > 0 && <a className="insight-primary-link" href="#discovery-compliance-quality">Review data quality <span aria-hidden="true">↓</span></a>}
       </div>
-      <div className="insight-hero-graphic">
-        <CoverageDoughnut className="compliance-insight-checks" label="Required tool checks"
-          note="required CI–tool checks" emptyLabel="No required checks in this scope"
-          labels={{ compliant: "Detected", nonCompliant: "Missing detection" }}
-          counts={{ total: coverage.applicableChecks, percent: coverage.percent, compliant: coverage.coveredChecks,
-            nonCompliant: coverage.missingChecks, unknown: 0 }} />
-      </div>
+      <div className="insight-hero-graphic"><DiscoveryComplianceHeroArt /></div>
       <div className="insight-scope">
         <span>Applied scope</span>
         <p>{[...scopeLabels.networks, ...scopeLabels.systems].join(" · ")}</p>
@@ -105,6 +100,11 @@ export function DiscoveryComplianceInsights({ data }: { data: DiscoveryComplianc
           <h2 id="discovery-compliance-tools-title">Discovery tool coverage and gaps</h2>
           <p>Missing detections include CIs without an assessment. Per-tool links open confirmed gaps for that tool. One CI can require several tools.</p>
         </div></div>
+        <CoverageDoughnut className="compliance-insight-checks" label="Required tool checks"
+          note="required CI–tool checks" emptyLabel="No required checks in this scope"
+          labels={{ compliant: "Detected", nonCompliant: "Missing detection" }}
+          counts={{ total: coverage.applicableChecks, percent: coverage.percent, compliant: coverage.coveredChecks,
+            nonCompliant: coverage.missingChecks, unknown: 0 }} />
         {tools.length ? <ul className="insight-card compliance-insight-list compliance-insight-tools">
           {tools.map(tool => <li key={tool.id}>
             <div className="compliance-insight-line"><h3>{tool.label}</h3>

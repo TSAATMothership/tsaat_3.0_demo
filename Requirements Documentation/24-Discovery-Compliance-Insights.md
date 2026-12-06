@@ -4,6 +4,8 @@ Open **Discovery Compliance Insights** under Governance Insights at `/governance
 
 ## Reading the briefing
 
+The hero illustration shows discovery tools sending evidence to a CI record, including an incomplete check. The animation plays once and respects reduced-motion preferences. Actual detected and missing check counts appear in the Discovery tool gaps chapter.
+
 - **Missing inventory evidence.** Review gaps in discovery source and date, IP address, environment and ICT system assignment. These counts use the matching Discovery Compliance Explorer column filters. A CI can appear in several gaps, so each count describes one field.
 - **CI assessment.** The same status values as Discovery Compliance Explorer distinguish CIs meeting requirements, CIs with coverage gaps, CIs with unknown evidence, and CIs with no required tool mapping. Unknown means a tool applies and assessment evidence is unavailable. Not applicable means no tool is required for that CI.
 - **Discovery tool checks.** Read the detected and missing required checks together with the applicable total. A CI can contribute one check per required tool. Coverage is N/A with no applicable checks. The missing-check total includes required checks for which assessment evidence is missing. Each tool shows missing detections and has a separate link for confirmed gaps when matching assessed CIs exist.

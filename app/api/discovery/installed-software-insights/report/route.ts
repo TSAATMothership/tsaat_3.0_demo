@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseSecurityDomainScope } from "@/lib/security-domain.mjs";
 import { hasWorkspaceScope, scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { readWorkspaceServiceFilters } from "@/lib/workspace-request-scope";
 import { loadSoftwareInsightsReport } from "@/lib/software-insights-report-data";
 import { documentResponse } from "@/lib/documents/server-response";
 import type { InsightsDocumentJob } from "@/lib/documents/insights";
@@ -18,11 +19,11 @@ export async function GET(request: NextRequest) {
       if (values.length > 10000 || values.some(value => value.length > 255)) throw new Error("Invalid scope");
       return values;
     };
-    scope = { network: ids("network"), system: ids("system"), dataDate: dates[0],
+    scope = { network: ids("network"), system: ids("system"), ...readWorkspaceServiceFilters(ids), dataDate: dates[0],
       securityDomain: parseSecurityDomainScope(query.has("securityDomain") ? query.getAll("securityDomain") : undefined) };
     if (!hasWorkspaceScope(scope)) throw new Error("Missing scope");
   } catch {
-    return NextResponse.json({ error: "Select a valid network or ICT system, security domains and snapshot date." }, { status: 400 });
+    return NextResponse.json({ error: "Select a valid workspace scope, security domains and snapshot date." }, { status: 400 });
   }
   try {
     const data = await loadSoftwareInsightsReport(scope);

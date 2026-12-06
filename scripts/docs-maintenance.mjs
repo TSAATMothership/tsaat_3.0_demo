@@ -57,7 +57,7 @@ function applicationInventory(root) {
   let text = '# Generated application inventory\n\nGenerated from routes, navigation, package metadata and SQL reference JSON. Do not edit by hand. A route can exist for compatibility without appearing in navigation.\n\n## Visible navigation\n\n| Item | Route | Scope restriction |\n| --- | --- | --- |\n';
   const nav = read(path.join(root, 'lib/workspace-navigation.ts'));
   for (const match of nav.matchAll(/\{ (?:id: "[^"]+", )?label: "([^"]+)", href: "([^"]+)"(?:, scope: "([^"]+)")?(?:, sidebar: (true|false))? \}/g)) {
-    if (match[4] !== 'false') text += `| ${match[1]} | \`${match[2]}\` | ${match[3] ?? 'Both scope types'} |\n`;
+    if (match[4] !== 'false') text += `| ${match[1]} | \`${match[2]}\` | ${match[3] ?? 'All entity scope types'} |\n`;
   }
   text += '\n## Pages and APIs\n\n| Route | Kind / HTTP methods | Source |\n| --- | --- | --- |\n';
   for (const file of walk(root, 'app').filter(file => /\/(page\.tsx|route\.ts)$/.test(file))) {

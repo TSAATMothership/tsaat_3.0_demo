@@ -94,6 +94,19 @@ describe("endpoint export route", () => {
     expect(sheet).toContain("Device 2");
   });
 
+  it("preserves the applied business service when exporting assessed endpoints", async () => {
+    loadMeasures.mockResolvedValue({
+      dataset: {}, filters: {}, kpiDefinitions: [], spiDefinitions: [{ spiId: 2 }],
+      evaluations: [{ assetId: "a2", assetType: "server", evaluations: [{ spiId: 2, status: "Unknown" }] }]
+    });
+    const serviceScope = { ...scope, network: [], system: ["sys-1"], businessService: ["service-1"] };
+    const assessment = { assessment: "spi", indicatorId: "SPI-2", status: "unknown", assetGroup: "server" };
+    const response = await POST(request({ scope: serviceScope, filters: emptyEndpointFilters(), assessment }));
+    expect(response.status).toBe(200);
+    expect(load).toHaveBeenCalledWith(serviceScope);
+    expect(loadMeasures).toHaveBeenCalledWith(expect.objectContaining({ businessService: ["service-1"], system: ["sys-1"], dataDate: scope.dataDate }));
+  });
+
   it("maps KPI outcomes to scoped endpoints through system and environment membership", async () => {
     loadMeasures.mockResolvedValue({
       dataset: {

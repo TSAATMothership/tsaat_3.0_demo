@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FindingsDataTable } from "@/components/findings-data-table";
 import { InsightsMasthead } from "@/components/insights-masthead";
+import { ModellingHeroArt } from "@/components/modelling-hero-art";
 import Link from "@/components/persona-link";
 import type { ExplorerColumn } from "@/lib/explorer-table";
 import type { ModellingInsightsData } from "@/lib/modelling-insights-data";
@@ -86,18 +87,7 @@ export function ModellingInsights({ data }: { data: ModellingInsightsData }) {
         <p className="insight-lead">See which networks and ICT systems are marked modelled and where CI membership links are missing.</p>
         {hasEvidence && <a className="insight-primary-link" href="#modelling-ci-membership">Review CI gaps <span aria-hidden="true">↓</span></a>}
       </div>
-      <div className="insight-hero-graphic">
-        <section className="insight-card model-insight-hero-card" aria-labelledby="modelling-flags-title">
-          <h2 id="modelling-flags-title">Recorded modelling status</h2>
-          {groups.map(group => <section key={group.label}>
-            <h3>{group.label}</h3>
-            <CoverageBand segments={[
-              { label: "Modelled", count: group.modelled, tone: "mint" },
-              { label: "Not modelled", count: group.total - group.modelled, tone: "rose" }
-            ]} />
-          </section>)}
-        </section>
-      </div>
+      <div className="insight-hero-graphic"><ModellingHeroArt /></div>
       <div className="insight-scope">
         <span>Applied scope</span>
         <p>{[...scopeLabels.networks, ...scopeLabels.systems].join(" · ")}</p>
@@ -154,6 +144,18 @@ export function ModellingInsights({ data }: { data: ModellingInsightsData }) {
           <h2 id="modelling-entities-title">Networks and ICT systems</h2>
           <p>Compare the recorded modelling flag with linked CIs and model relationships visible in this scope. Where a Topology node is available, select its name to open the Dependencies view.</p>
         </div></div>
+        <section className="insight-card model-insight-flag-summary" aria-labelledby="modelling-flags-title">
+          <h2 id="modelling-flags-title">Recorded modelling status</h2>
+          <div className="model-insight-flag-grid">
+            {groups.map(group => <section key={group.label}>
+              <h3>{group.label}</h3>
+              <CoverageBand segments={[
+                { label: "Modelled", count: group.modelled, tone: "mint" },
+                { label: "Not modelled", count: group.total - group.modelled, tone: "rose" }
+              ]} />
+            </section>)}
+          </div>
+        </section>
         <div className="model-insight-register">
           <FindingsDataTable title="Network and ICT system models" rows={entityRows} columns={entityColumns} defaultPageSize={25}
             searchText={row => [row.sourceId, ...row.relatedModels.map(link => link.name)].join(" ")}

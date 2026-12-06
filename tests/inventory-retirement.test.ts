@@ -15,7 +15,7 @@ it('exposes the current workspace groups and their sidebar pages in order', () =
   expect(WORKSPACE_GROUPS.map(group => group.label)).toEqual(['Cyber Security', 'Discovery', 'Findings', 'Goverance Measures', 'Governance Insights']);
   expect(WORKSPACE_LINKS).toEqual([]);
   expect(WORKSPACE_GROUPS.flatMap(group => group.items).filter(item => item.sidebar !== false).map(item => item.label)).toEqual([
-    'Network Risk Profile', 'ICT System Risk Profile',
+    'Risk Profile',
     'End Point Explorer', 'Installed Software Explorer', 'Security Vulnerability Explorer', 'Discovery Compliance Explorer', 'Shadow IT Explorer', 'Topology Explorer', 'Discovery Tool Coverage',
     'Findings Register',
     'Key Performance Indicators (KPIs)', 'Security Posture Indicators (SPIs)',

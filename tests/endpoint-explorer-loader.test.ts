@@ -47,6 +47,20 @@ describe("endpoint CMDB query", () => {
     expect(sql.mock.calls[2][0]).toContain("OPENJSON(@systems)");
     expect(sql.mock.calls[3][0]).toContain("@endpointSnapshotId BIGINT = 2");
   });
+
+  it("uses recorded environment membership and a separate cache for service-scoped CIs", async () => {
+    const scope = { system: "sys-1", dataDate: "2026-10-31" };
+    await loadEndpointExplorerData(scope);
+    await loadEndpointExplorerData({ ...scope, missionService: "mission-1" });
+    expect(sql).toHaveBeenCalledTimes(3);
+    expect(sql.mock.calls[1][0]).toContain("a.[network_id] <> N'net-unassigned'");
+    const serviceQuery = sql.mock.calls[2][0];
+    expect(serviceQuery).toContain("[system_environment_asset]");
+    expect(serviceQuery).toContain("sea.[asset_id] = a.[asset_id]");
+    expect(serviceQuery).not.toContain("a.[network_id] <> N'net-unassigned'");
+    await loadEndpointExplorerData({ ...scope, businessService: "service-1" });
+    expect(sql).toHaveBeenCalledTimes(3);
+  });
 });
 
 it("separates domain caches and sends an explicit empty SQL domain list for none", async () => {

@@ -22,6 +22,7 @@ import { loadObservedMeasuresConfiguration as loadSqlConfiguration } from "@/lib
 import { loadSqlSnapshotObservedMeasureEvidence } from "@/lib/sql-observed-evidence";
 import { resolveAppDatabaseName } from "@/lib/sql-server";
 import * as sql from "@/lib/sql-data-loader";
+import type { WorkspaceSearchParams } from "@/lib/workspace-navigation";
 import { parityValue } from "../scripts/check-evidence-parity";
 import { auditSampleMeasureCoverage } from "../scripts/prepare-synthetic-measure-evidence";
 import { initializeJsonStore } from "../scripts/setup-json-store.mjs";
@@ -102,10 +103,16 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
     if (date === dates.at(-1)) expect(sqlCoverage.syntheticDays).toBeGreaterThanOrEqual(30);
     const sqlDataset = evaluateObservedMeasureEvidence(left, sqlConfiguration, sqlEvidence);
     const jsonDataset = evaluateObservedMeasureEvidence(right, jsonConfiguration, jsonEvidence);
-    for (const scope of [{ network: "net-1" }, { system: "sys-1" }, { network: "net-new-1" }, { system: "sys-demo-kpi-net-new-1" },
+    const scopes: WorkspaceSearchParams[] = [{ network: "net-1" }, { system: "sys-1" }, { network: "net-new-1" }, { system: "sys-demo-kpi-net-new-1" },
       { network: "net-1,net-2" }, { system: "sys-1,sys-2" },
       { network: "net-1", securityDomain: "PROTECTED" }, { network: "net-1", securityDomain: "SECRET" },
-      { network: "net-1", securityDomain: "NONE" }]) {
+      { network: "net-1", securityDomain: "NONE" }];
+    if (date === dates[0] || date === dates.at(-1)) {
+      scopes.push({ system: "sys-1", missionService: "cap-air-tasking-management" },
+        { system: "sys-1,sys-2", businessService: "svc-command-portal", securityDomain: "PROTECTED" },
+        { missionService: "missing" });
+    }
+    for (const scope of scopes) {
       const name = date + " " + JSON.stringify(scope);
       const filters = parseFilters(scope);
       const a = buildAnalytics(sqlDataset, sqlDataset.ictSystems, filters, sqlConfiguration.spiDefinitions);
@@ -238,8 +245,8 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
         expect(sqlEndpoints.rows.map(row => row.assetId).filter(id => sqlMatches.has(id)).sort(), name + " " + JSON.stringify(selection))
           .toEqual(jsonEndpoints.rows.map(row => row.assetId).filter(id => jsonMatches.has(id)).sort());
       }
-      const leftAssets = filterDiscoveryAssets(applyAssetFilters(left.assets, left.ictSystems, filters));
-      const rightAssets = filterDiscoveryAssets(applyAssetFilters(right.assets, right.ictSystems, filters));
+      const leftAssets = filterDiscoveryAssets(applyAssetFilters(left.assets, left.ictSystems, filters), scope);
+      const rightAssets = filterDiscoveryAssets(applyAssetFilters(right.assets, right.ictSystems, filters), scope);
       const leftCoverage = buildScopedDiscoveryToolCoverage(leftAssets, sqlTools, left.discoveryCoverageEvaluations);
       const rightCoverage = buildScopedDiscoveryToolCoverage(rightAssets, jsonTools, right.discoveryCoverageEvaluations);
       expect(parityValue(buildDiscoveryComplianceRows(leftAssets, leftCoverage, left)), name)

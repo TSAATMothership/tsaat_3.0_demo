@@ -6,7 +6,7 @@ import { documentResponse } from "@/lib/documents/server-response";
 import type { WorkbookDocumentJob } from "@/lib/documents/workbooks";
 import { prepareExplorerRows, queryExplorerRows, type ExplorerTableFilters } from "@/lib/explorer-table";
 import { parseSecurityDomainScope } from "@/lib/security-domain.mjs";
-import { hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { WORKSPACE_SERVICE_SCOPE_KEYS, hasWorkspaceScope, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
     const raw = input.scope as Record<string, unknown>;
     if (typeof raw.dataDate !== "string" || !normalizeDataDate(raw.dataDate)) throw new Error("Invalid date.");
     scope = { dataDate: raw.dataDate, securityDomain: parseSecurityDomainScope(raw.securityDomain) };
-    for (const key of ["network", "system", ...discoveryScopeExtras]) {
+    for (const key of ["network", "system", ...WORKSPACE_SERVICE_SCOPE_KEYS, ...discoveryScopeExtras]) {
       const value = raw[key];
       if (value === undefined) continue;
       const values = Array.isArray(value) ? value : [value];

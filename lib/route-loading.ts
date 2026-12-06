@@ -1,7 +1,7 @@
 "use client";
 
 import { buildLocationKey } from "@/lib/location-key";
-import { activeWorkspaceItem, hasWorkspaceScope } from "@/lib/workspace-navigation";
+import { activeWorkspaceItem, hasWorkspaceScope, readWorkspaceScope } from "@/lib/workspace-navigation";
 
 export const ROUTE_LOADING_START_EVENT = "tsaat:route-loading:start";
 export const ROUTE_LOADING_COMPLETE_EVENT = "tsaat:route-loading:complete";
@@ -33,7 +33,7 @@ export function shouldShowRouteLoading(href?: string, baseHref?: string): boolea
     if (target.origin !== new URL(base).origin) return true;
     if (target.pathname === "/") return false;
     if (!activeWorkspaceItem(target.pathname, target.searchParams)) return true;
-    return hasWorkspaceScope({ network: target.searchParams.getAll("network"), system: target.searchParams.getAll("system") });
+    return hasWorkspaceScope(readWorkspaceScope(target.searchParams));
   } catch {
     return true;
   }

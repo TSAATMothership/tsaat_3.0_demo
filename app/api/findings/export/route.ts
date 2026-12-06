@@ -5,8 +5,8 @@ import { csvCell } from "@/lib/findings-csv";
 import { findingDurationDays } from "@/lib/findings-duration";
 import type { FindingsExportContext } from "@/lib/findings-export";
 import type { WorkbookDocumentJob } from "@/lib/documents/workbooks";
-import { parseSecurityDomainScope } from "@/lib/security-domain.mjs";
-import { scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { hasWorkspaceScope, WORKSPACE_SCOPE_KEYS, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { parseExplorerExportScope } from "@/lib/workspace-request-scope";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -19,11 +19,11 @@ function validIds(value: unknown, limit: number): value is string[] {
 export async function GET(request: NextRequest) {
   const params: WorkspaceSearchParams = {};
   const query = request.nextUrl.searchParams;
-  for (const name of ["network", "system", "securityDomain", "dataDate", "asOf", "spi", "priority", "severity", "durationMin", "durationMax"]) {
+  for (const name of [...WORKSPACE_SCOPE_KEYS, "asOf", "spi", "priority", "severity", "durationMin", "durationMax"]) {
     if (query.has(name)) params[name] = query.getAll(name);
   }
-  if (scopeIds(params.network).length === 0 && scopeIds(params.system).length === 0) {
-    return NextResponse.json({ error: "Select a network or ICT system to export findings." }, { status: 400 });
+  if (!hasWorkspaceScope(params)) {
+    return NextResponse.json({ error: "Select a network, ICT system or service to export findings." }, { status: 400 });
   }
   params.findingsTab = query.get("findingsTab") ?? query.get("status") ?? "open";
   try {
@@ -57,11 +57,7 @@ export async function POST(request: NextRequest) {
         !isFindingsDate(input.scope?.dataDate) || !isFindingsDate(input.asOf) ||
         (input.status !== "open" && input.status !== "closed") ||
         !validIds(input.findingIds, 1048575) || !input.findingIds.length) throw new Error("Invalid selection.");
-    const network = scopeIds(input.scope.network);
-    const system = scopeIds(input.scope.system);
-    if (Boolean(network.length) === Boolean(system.length)) throw new Error("Invalid scope.");
-    context = { scope: { network, system, dataDate: input.scope.dataDate, securityDomain: parseSecurityDomainScope(input.scope.securityDomain) },
-      asOf: input.asOf, status: input.status };
+    context = { scope: parseExplorerExportScope(input.scope), asOf: input.asOf, status: input.status };
     findingIds = [...new Set<string>(input.findingIds)];
   } catch {
     return NextResponse.json({ error: "Invalid findings export selection or scope." }, { status: 400 });

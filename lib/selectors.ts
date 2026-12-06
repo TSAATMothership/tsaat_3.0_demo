@@ -1,6 +1,7 @@
 import { Asset, Filters, ICTSystem, ManagedNetwork } from "@/lib/types";
 import { filterRealNetworks, normalizeManagedNetworkFilter } from "@/lib/network-scope";
-import { scopeIds } from "@/lib/workspace-navigation";
+import { modelledSystemMembership } from "@/lib/modelled-system-membership";
+import { scopeIds, workspaceSystemIds } from "@/lib/workspace-navigation";
 import { matchesSecurityDomain, securityDomainFilter, SECURITY_DOMAINS } from "@/lib/security-domain.mjs";
 
 export function parseFilters(searchParams: Record<string, string | string[] | undefined>): Filters {
@@ -14,7 +15,9 @@ export function parseFilters(searchParams: Record<string, string | string[] | un
 
   return {
     managedNetwork: scopeIds(searchParams.network).filter((id) => normalizeManagedNetworkFilter(id)).join(",") || undefined,
-    ictSystem: scopeIds(searchParams.system).join(",") || undefined,
+    ictSystem: workspaceSystemIds(searchParams).join(",") || undefined,
+    workspaceMissionService: scopeIds(searchParams.missionService).join(",") || undefined,
+    workspaceBusinessService: scopeIds(searchParams.businessService).join(",") || undefined,
     systemCriticality: (getValue("criticality") as Filters["systemCriticality"]) || undefined,
     securityDomain: securityDomainFilter(searchParams.securityDomain),
     environment: (getValue("environment") as Filters["environment"]) || undefined,
@@ -32,6 +35,8 @@ export function applyAssetFilters(
   const systemById = new Map(systems.map((system) => [system.id, system]));
   const networkIds = scopeIds(filters.managedNetwork).filter((id) => normalizeManagedNetworkFilter(id));
   const systemIds = scopeIds(filters.ictSystem);
+  const modelledAssets = filters.workspaceMissionService || filters.workspaceBusinessService
+    ? modelledSystemMembership(systems, systemIds) : undefined;
 
   return assets.filter((asset) => {
     if (networkIds.length && !networkIds.includes(asset.networkId)) {
@@ -49,7 +54,7 @@ export function applyAssetFilters(
     const systemId = asset.systemContext?.systemId;
     const system = systemId ? systemById.get(systemId) : undefined;
 
-    if (systemIds.length && (!systemId || !systemIds.includes(systemId))) {
+    if (systemIds.length && !modelledAssets?.has(asset.id) && (!systemId || !systemIds.includes(systemId))) {
       return false;
     }
 
@@ -79,11 +84,11 @@ export function applyAssetFilters(
   });
 }
 
-export function filterNetworks(networks: ManagedNetwork[], filters: Filters, systems: ICTSystem[] = []): ManagedNetwork[] {
+export function filterNetworks(networks: ManagedNetwork[], filters: Filters, systems: ICTSystem[] = [], ciNetworkIds: string[] = []): ManagedNetwork[] {
   const realNetworks = filterRealNetworks(networks);
   const networkIds = scopeIds(filters.managedNetwork).filter((id) => normalizeManagedNetworkFilter(id));
   const systemIds = scopeIds(filters.ictSystem);
-  const systemNetworkIds = new Set(systems.filter((system) => systemIds.includes(system.id)).map((system) => system.networkId));
+  const systemNetworkIds = new Set([...systems.filter((system) => systemIds.includes(system.id)).map((system) => system.networkId), ...ciNetworkIds]);
   return realNetworks.filter((network) => matchesSecurityDomain(network.securityDomain, filters.securityDomain) && (!networkIds.length || networkIds.includes(network.id)) && (!systemIds.length || systemNetworkIds.has(network.id)));
 }
 

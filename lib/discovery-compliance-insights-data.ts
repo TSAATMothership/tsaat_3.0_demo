@@ -21,8 +21,8 @@ function scopeEntityLabels(ids: string[], entities: readonly { id: string; name:
   return ids.map(id => names.has(id) ? names.get(id) + " (" + id + ")" : id + " (not present in snapshot)");
 }
 
-export async function loadDiscoveryComplianceInsights({ network, system, securityDomain, dataDate }: WorkspaceSearchParams) {
-  const { assets, dataset, coverage, scope } = await loadScopedDiscoveryCoverage({ network, system, securityDomain, dataDate });
+export async function loadDiscoveryComplianceInsights({ network, system, missionService, businessService, securityDomain, dataDate }: WorkspaceSearchParams) {
+  const { assets, dataset, coverage, scope } = await loadScopedDiscoveryCoverage({ network, system, missionService, businessService, securityDomain, dataDate });
   const rows = buildDiscoveryComplianceRows(assets, coverage, dataset);
   const assessmentCounts: Record<DiscoveryAssessmentStatus, number> = { compliant: 0, nonCompliant: 0, unknown: 0, inapplicable: 0 };
   const confirmedByToolName = new Map<string, number>();

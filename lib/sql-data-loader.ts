@@ -27,7 +27,7 @@ import {
 	EnvironmentType,
 	StoredDiscoveryCoverageEvaluation
 } from "@/lib/types";
-import { scopeIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
+import { hasWorkspaceServiceScope, scopeIds, workspaceSystemIds, type WorkspaceSearchParams } from "@/lib/workspace-navigation";
 
 type SnapshotRow = {
   snapshotId: number;
@@ -52,21 +52,42 @@ export interface SecurityVulnerabilityExplorerData { snapshotDate: string; rows:
 export interface ShadowItExplorerData { snapshotDate: string; rows: ShadowItRecord[] }
 export interface SnapshotMetadata extends WorkspaceFilterOptions { snapshotDate: string; generatedAt: string }
 
-type DetailSelection = { assetId?: string; scope?: WorkspaceSearchParams; modelOnly?: boolean };
+type DetailSelection = { assetId?: string; scope?: WorkspaceSearchParams; modelOnly?: boolean; serviceScope?: boolean };
+
+function sqlSystemMembership(alias: string, systemIdsSql: string) {
+  return `(${alias}.[system_id] IN (${systemIdsSql}) OR EXISTS (
+    SELECT 1 FROM [${DATA_SCHEMA}].[system_environment_asset] sea WHERE sea.[snapshot_id] = ${alias}.[snapshot_id]
+      AND sea.[asset_id] = ${alias}.[asset_id] AND sea.[system_id] IN (${systemIdsSql})))`;
+}
+
+function explorerSystemPredicate(alias: "a" | "node", serviceScope: boolean) {
+  const systemIdsSql = "SELECT [value] FROM OPENJSON(@systems)";
+  if (serviceScope) return sqlSystemMembership(alias, systemIdsSql);
+  const owner = alias === "node" ? ` OR owner.[system_id] IN (${systemIdsSql})` : "";
+  return `(@systems IS NULL OR ${alias}.[system_id] IN (${systemIdsSql})${owner})`;
+}
+
+function explorerNetworkPredicate(alias: "a" | "node", serviceScope: boolean) {
+  const selection = `(@networks IS NULL OR ${alias}.[network_id] IN (SELECT [value] FROM OPENJSON(@networks)))`;
+  if (serviceScope) return selection;
+  return `${alias}.[network_id] <> N'net-unassigned' AND LTRIM(RTRIM(${alias}.[network_id])) <> N'' AND ${selection}`;
+}
 
 function detailAssetPredicate(selection: DetailSelection): string {
   if (selection.modelOnly) return "1 = 0";
   if (selection.assetId !== undefined) return `a.[asset_id] = ${toSqlUnicodeLiteral(selection.assetId)}`;
   const networks = scopeIds(selection.scope?.network), systems = scopeIds(selection.scope?.system);
-  if (!networks.length && !systems.length) return "1 = 0";
+  if (!systems.length && (selection.serviceScope || !networks.length)) return "1 = 0";
   const list = (ids: string[]) => ids.map(toSqlUnicodeLiteral).join(",");
-  const membership = (alias: string) => `(${alias}.[system_id] IN (${list(systems)}) OR EXISTS (
-    SELECT 1 FROM [tsaat].[system_environment_asset] sea WHERE sea.[snapshot_id] = @snapshotId
-      AND sea.[asset_id] = ${alias}.[asset_id] AND sea.[system_id] IN (${list(systems)})))`;
-  return [networks.length ? `a.[network_id] IN (${list(networks)})` : "1 = 1",
-    systems.length ? `(${membership("a")} OR (a.[asset_type] = N'ip-node' AND EXISTS (
-      SELECT 1 FROM [tsaat].[asset] owner WHERE owner.[snapshot_id] = @snapshotId
-        AND owner.[asset_id] = a.[arp_owner_asset_id] AND owner.[network_id] = a.[network_id] AND ${membership("owner")})))` : "1 = 1"].join(" AND ");
+  const networkPredicate = networks.length ? `a.[network_id] IN (${list(networks)})` : "1 = 1";
+  if (!systems.length) return networkPredicate;
+  const systemIdsSql = list(systems);
+  const membership = sqlSystemMembership("a", systemIdsSql);
+  if (selection.serviceScope) return `${networkPredicate} AND ${membership}`;
+  return `${networkPredicate} AND (${membership} OR (a.[asset_type] = N'ip-node' AND EXISTS (
+    SELECT 1 FROM [${DATA_SCHEMA}].[asset] owner WHERE owner.[snapshot_id] = @snapshotId
+      AND owner.[asset_id] = a.[arp_owner_asset_id] AND owner.[network_id] = a.[network_id]
+      AND ${sqlSystemMembership("owner", systemIdsSql)})))`;
 }
 
 type SettingsVersionRow = {
@@ -502,7 +523,7 @@ DECLARE @includeFullPayload BIT = ${includeFullPayload ? 1 : 0};
 DECLARE @includeDependencies BIT = ${includeFullPayload && !selection ? 1 : 0};
 ${selection ? `SELECT a.[asset_id] INTO #selectedAssets FROM [${DATA_SCHEMA}].[asset] a
 WHERE a.[snapshot_id] = @snapshotId AND (${detailAssetPredicate(selection)});
-${selection.scope ? `INSERT INTO #selectedAssets SELECT DISTINCT owner.[asset_id] FROM [${DATA_SCHEMA}].[asset] a
+${selection.scope && !selection.serviceScope ? `INSERT INTO #selectedAssets SELECT DISTINCT owner.[asset_id] FROM [${DATA_SCHEMA}].[asset] a
 JOIN [${DATA_SCHEMA}].[asset] owner ON owner.[snapshot_id] = a.[snapshot_id]
 AND owner.[asset_id] = a.[arp_owner_asset_id] AND owner.[network_id] = a.[network_id]
 WHERE a.[snapshot_id] = @snapshotId AND a.[asset_type] = N'ip-node'
@@ -1127,7 +1148,10 @@ export function loadCmdbDatasetForDate(date: string | undefined, assetId?: strin
 }
 
 export function loadTopologyDatasetForDate(date: string | undefined, scope: WorkspaceSearchParams): Promise<Dataset> {
-  return loadDetailDatasetForDate(date, { scope: { network: scopeIds(scope.network), system: scopeIds(scope.system) } });
+  return loadDetailDatasetForDate(date, {
+    scope: { network: scopeIds(scope.network), system: workspaceSystemIds(scope) },
+    serviceScope: hasWorkspaceServiceScope(scope)
+  });
 }
 
 /** Header choices and report labels need names only, never assets or evaluations. */
@@ -1173,12 +1197,13 @@ export async function loadWorkspaceFilterOptionsForDate(date?: string): Promise<
 export async function loadEndpointExplorerData(searchParams: WorkspaceSearchParams): Promise<EndpointExplorerData> {
   const date = Array.isArray(searchParams.dataDate) ? searchParams.dataDate[0] : searchParams.dataDate;
   const networks = scopeIds(searchParams.network);
-  const systems = scopeIds(searchParams.system);
+  const systems = workspaceSystemIds(searchParams);
+  const serviceScope = hasWorkspaceServiceScope(searchParams);
   const domains = securityDomainSelection(searchParams.securityDomain);
   if (!networks.length && !systems.length) return { snapshotDate: targetDateKey(date), rows: [] };
   const snapshot = selectSnapshotRowForDate(await loadSnapshotRows(), date);
   const snapshotId = ensureValidSnapshotId(snapshot.snapshotId);
-  const key = JSON.stringify([snapshotId, snapshot.generatedAt, networks, systems, domains]);
+  const key = JSON.stringify([snapshotId, snapshot.generatedAt, networks, systems, domains, serviceScope]);
   return endpointExplorerCache.getOrSet(key, async () => {
     const rows = await executeSqlJson<EndpointRecord[]>(`
 DECLARE @endpointSnapshotId BIGINT = ${snapshotId};
@@ -1196,9 +1221,8 @@ SELECT COALESCE((SELECT
 FROM [${DATA_SCHEMA}].[asset] a
 LEFT JOIN [${DATA_SCHEMA}].[managed_network] n ON n.[snapshot_id] = a.[snapshot_id] AND n.[network_id] = a.[network_id]
 WHERE a.[snapshot_id] = @endpointSnapshotId
-  AND a.[network_id] <> N'net-unassigned' AND LTRIM(RTRIM(a.[network_id])) <> N''
-  AND (@networks IS NULL OR a.[network_id] IN (SELECT [value] FROM OPENJSON(@networks)))
-  AND (@systems IS NULL OR a.[system_id] IN (SELECT [value] FROM OPENJSON(@systems)))
+  AND ${explorerNetworkPredicate("a", serviceScope)}
+  AND ${explorerSystemPredicate("a", serviceScope)}
   AND a.[security_domain] IN (SELECT [value] FROM OPENJSON(@domains))
 ORDER BY a.[name], a.[asset_id]
 FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]');
@@ -1211,12 +1235,13 @@ FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]');
 export async function loadInstalledSoftwareExplorerData(searchParams: WorkspaceSearchParams): Promise<InstalledSoftwareExplorerData> {
   const date = Array.isArray(searchParams.dataDate) ? searchParams.dataDate[0] : searchParams.dataDate;
   const networks = scopeIds(searchParams.network);
-  const systems = scopeIds(searchParams.system);
+  const systems = workspaceSystemIds(searchParams);
+  const serviceScope = hasWorkspaceServiceScope(searchParams);
   const domains = securityDomainSelection(searchParams.securityDomain);
   if (!networks.length && !systems.length) return { snapshotDate: targetDateKey(date), rows: [] };
   const snapshot = selectSnapshotRowForDate(await loadSnapshotRows(), date);
   const snapshotId = ensureValidSnapshotId(snapshot.snapshotId);
-  return installedSoftwareExplorerCache.getOrSet(JSON.stringify([snapshotId, snapshot.generatedAt, networks, systems, domains]), async () => {
+  return installedSoftwareExplorerCache.getOrSet(JSON.stringify([snapshotId, snapshot.generatedAt, networks, systems, domains, serviceScope]), async () => {
     const rows = await executeSqlJson<InstalledSoftwareRecord[]>(`
 DECLARE @softwareSnapshotId BIGINT = ${snapshotId};
 DECLARE @networks NVARCHAR(MAX) = ${networks.length ? toSqlUnicodeLiteral(JSON.stringify(networks)) : "NULL"};
@@ -1236,9 +1261,8 @@ JOIN [${DATA_SCHEMA}].[asset] a ON a.[snapshot_id] = sw.[snapshot_id] AND a.[ass
 LEFT JOIN [${DATA_SCHEMA}].[asset_operating_system] os ON os.[snapshot_id] = a.[snapshot_id] AND os.[asset_id] = a.[asset_id]
 LEFT JOIN [${DATA_SCHEMA}].[asset_network_os] nos ON nos.[snapshot_id] = a.[snapshot_id] AND nos.[asset_id] = a.[asset_id]
 WHERE sw.[snapshot_id] = @softwareSnapshotId
-  AND a.[network_id] <> N'net-unassigned' AND LTRIM(RTRIM(a.[network_id])) <> N''
-  AND (@networks IS NULL OR a.[network_id] IN (SELECT [value] FROM OPENJSON(@networks)))
-  AND (@systems IS NULL OR a.[system_id] IN (SELECT [value] FROM OPENJSON(@systems)))
+  AND ${explorerNetworkPredicate("a", serviceScope)}
+  AND ${explorerSystemPredicate("a", serviceScope)}
   AND a.[security_domain] IN (SELECT [value] FROM OPENJSON(@domains))
 ORDER BY sw.[name], sw.[version], a.[name], sw.[asset_id], sw.[software_ordinal]
 FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]');
@@ -1250,12 +1274,13 @@ FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]');
 /** Vulnerability observations join endpoint/OS data within the selected snapshot. */
 export async function loadSecurityVulnerabilityExplorerData(searchParams: WorkspaceSearchParams): Promise<SecurityVulnerabilityExplorerData> {
   const date = Array.isArray(searchParams.dataDate) ? searchParams.dataDate[0] : searchParams.dataDate;
-  const networks = scopeIds(searchParams.network), systems = scopeIds(searchParams.system);
+  const networks = scopeIds(searchParams.network), systems = workspaceSystemIds(searchParams);
+  const serviceScope = hasWorkspaceServiceScope(searchParams);
   const domains = securityDomainSelection(searchParams.securityDomain);
   if (!networks.length && !systems.length) return { snapshotDate: targetDateKey(date), rows: [] };
   const snapshot = selectSnapshotRowForDate(await loadSnapshotRows(), date);
   const snapshotId = ensureValidSnapshotId(snapshot.snapshotId);
-  return securityVulnerabilityExplorerCache.getOrSet(JSON.stringify([snapshotId, snapshot.generatedAt, networks, systems, domains]), async () => {
+  return securityVulnerabilityExplorerCache.getOrSet(JSON.stringify([snapshotId, snapshot.generatedAt, networks, systems, domains, serviceScope]), async () => {
     const rows = await executeSqlJson<SecurityVulnerabilityRecord[]>(`
 DECLARE @vulnerabilitySnapshotId BIGINT = ${snapshotId};
 DECLARE @networks NVARCHAR(MAX) = ${networks.length ? toSqlUnicodeLiteral(JSON.stringify(networks)) : "NULL"};
@@ -1277,9 +1302,8 @@ LEFT JOIN [${DATA_SCHEMA}].[asset_operating_system] os ON os.[snapshot_id] = a.[
 LEFT JOIN [${DATA_SCHEMA}].[asset_network_os] nos ON nos.[snapshot_id] = a.[snapshot_id] AND nos.[asset_id] = a.[asset_id]
 WHERE v.[snapshot_id] = @vulnerabilitySnapshotId AND v.[detected_date] <= ${toSqlUnicodeLiteral(snapshot.snapshotDate)}
   AND a.[asset_type] <> N'ip-node'
-  AND a.[network_id] <> N'net-unassigned' AND LTRIM(RTRIM(a.[network_id])) <> N''
-  AND (@networks IS NULL OR a.[network_id] IN (SELECT [value] FROM OPENJSON(@networks)))
-  AND (@systems IS NULL OR a.[system_id] IN (SELECT [value] FROM OPENJSON(@systems)))
+  AND ${explorerNetworkPredicate("a", serviceScope)}
+  AND ${explorerSystemPredicate("a", serviceScope)}
   AND a.[security_domain] IN (SELECT [value] FROM OPENJSON(@domains))
 ORDER BY v.[cve], a.[name], v.[asset_id], v.[vulnerability_id]
 FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]');
@@ -1292,12 +1316,13 @@ FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]');
 export async function loadShadowItExplorerData(searchParams: WorkspaceSearchParams): Promise<ShadowItExplorerData> {
   const date = Array.isArray(searchParams.dataDate) ? searchParams.dataDate[0] : searchParams.dataDate;
   const networks = scopeIds(searchParams.network);
-  const systems = scopeIds(searchParams.system);
+  const systems = workspaceSystemIds(searchParams);
+  const serviceScope = hasWorkspaceServiceScope(searchParams);
   const domains = securityDomainSelection(searchParams.securityDomain);
   if (!networks.length && !systems.length) return { snapshotDate: targetDateKey(date), rows: [] };
   const snapshot = selectSnapshotRowForDate(await loadSnapshotRows(), date);
   const snapshotId = ensureValidSnapshotId(snapshot.snapshotId);
-  return shadowItExplorerCache.getOrSet(JSON.stringify([snapshotId, snapshot.generatedAt, networks, systems, domains]), async () => {
+  return shadowItExplorerCache.getOrSet(JSON.stringify([snapshotId, snapshot.generatedAt, networks, systems, domains, serviceScope]), async () => {
     const rows = await executeSqlJson<ShadowItRecord[]>(`
 DECLARE @shadowSnapshotId BIGINT = ${snapshotId};
 DECLARE @networks NVARCHAR(MAX) = ${networks.length ? toSqlUnicodeLiteral(JSON.stringify(networks)) : "NULL"};
@@ -1316,9 +1341,8 @@ LEFT JOIN [${DATA_SCHEMA}].[asset] owner ON node.[discovery_approach] = N'ARP Ta
 LEFT JOIN [${DATA_SCHEMA}].[managed_network] network ON network.[snapshot_id] = owner.[snapshot_id] AND network.[network_id] = owner.[network_id]
 WHERE node.[snapshot_id] = @shadowSnapshotId AND node.[asset_type] = N'ip-node'
   AND node.[security_domain] IN (SELECT [value] FROM OPENJSON(@domains))
-  AND node.[network_id] <> N'net-unassigned' AND LTRIM(RTRIM(node.[network_id])) <> N''
-  AND (@networks IS NULL OR node.[network_id] IN (SELECT [value] FROM OPENJSON(@networks)))
-  AND (@systems IS NULL OR node.[system_id] IN (SELECT [value] FROM OPENJSON(@systems)) OR owner.[system_id] IN (SELECT [value] FROM OPENJSON(@systems)))
+  AND ${explorerNetworkPredicate("node", serviceScope)}
+  AND ${explorerSystemPredicate("node", serviceScope)}
 ORDER BY node.[ip_address], node.[asset_id]
 FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]');
 `);
