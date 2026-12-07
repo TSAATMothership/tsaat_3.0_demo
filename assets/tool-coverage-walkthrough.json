@@ -1,0 +1,85 @@
+{
+  "source": "guide/TSAAT-Practice-Lab.html",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
+    "width": 1440,
+    "height": 810
+  },
+  "secondsPerStep": 13,
+  "scenes": [
+    {
+      "captions": [
+        "Read detected and missing required checks.",
+        "Look at the applicable CIs by type alongside the totals."
+      ],
+      "title": "Read the required checks"
+    },
+    {
+      "captions": [
+        "Compare tool coverage in the radar.",
+        "Find the corresponding tool or missing count in the table."
+      ],
+      "title": "Compare the tools"
+    },
+    {
+      "captions": [
+        "Open a missing count to see the affected CIs.",
+        "Inspect a CI record or search the missing detection list."
+      ],
+      "title": "Inspect missing detections"
+    },
+    {
+      "captions": [
+        "Export the matching missing CIs from this panel.",
+        "Close the panel to return to the tools and their CSV export."
+      ],
+      "title": "Download the matching list"
+    }
+  ],
+  "topic": "tool-coverage",
+  "networkRequests": 0,
+  "pageErrors": 0,
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 1,
+      "date": "2026-12-05",
+      "rows": 7,
+      "example": "Tenable\ntenable\n\tCoverage gaps\t151\nBy CI type\n\t115\t36\t\n76.2%"
+    },
+    {
+      "chapter": 3,
+      "date": "2026-12-05",
+      "rows": 36,
+      "example": "netd-0033.dct.local\nnetd-0033\n\t10.77.0.33\tnetwork-device\tAegis Mesh North\t-\t-\t0\tNo"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Discovery Tool Coverage",
+  "preview": {
+    "text": "We'll compare required discovery checks across tools, open a missing detection count, then export the list of affected devices.",
+    "durationSeconds": 10
+  },
+  "durationSeconds": 66,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "6855058f6699e2c2e16bef7192ae6e173057514c83e2b00e22b5e5d14ea16695",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+}

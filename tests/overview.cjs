@@ -7,7 +7,7 @@ const url=pathToFileURL(path.join(guide,'TSAAT-User-Guide.html')).href;
 const content=JSON.parse(fs.readFileSync(path.join(root,'src/overview-content.json'),'utf8'));
 const films=JSON.parse(fs.readFileSync(path.join(root,'assets/overview-videos.json'),'utf8'));
 const output=path.join(root,'build/test-results');fs.mkdirSync(output,{recursive:true});
-const ids=['what','origins','terrain','investigate','reporting','benefits'];
+const ids=['what','origins','terrain','investigate','reporting','benefits' ];
 const filmIds=['what','origins','terrain','vulnerabilities','shadow','services','reporting','benefits'];
 (async()=>{
  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'chrome',headless:true});
@@ -22,7 +22,7 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
   const ready=()=>page.getByRole('heading',{level:1,name:'TSAAT v3.0 Phase 1 Overview',exact:true}).waitFor();
   await page.goto(url);await ready();
   assert.match(await page.title(),/^TSAAT v3\.0 Phase 1 Overview/);
-  assert.equal(await page.locator('#sidebar nav a').count(),5);
+  assert.equal(await page.locator('#sidebar nav a').count(),6);
   const sidebar=page.locator('#sidebar nav');
   const overviewNav=sidebar.getByRole('group',{name:'Overview',exact:true});
   const guideNav=sidebar.getByRole('group',{name:'User Guide',exact:true});
@@ -31,11 +31,25 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
   assert.deepEqual(await placeholders.allTextContents(),['TSAAT v3.0 Phase 2','TSAAT v3.0 Phase 3']);
   assert.equal(await overviewNav.locator('[aria-disabled="true"][href]').count(),0);
   assert.deepEqual(await guideNav.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),
-   ['#feature-guide','#roles','#practice','#reference']);
+   ['#features','#feature-guide','#roles','#practice','#reference']);
   assert.equal(await sidebar.locator('a[aria-current="page"]').innerText(),'TSAAT v3.0 Phase 1');
   assert.deepEqual(await page.locator('[data-ov-section]').evaluateAll(sections=>sections.map(section=>section.dataset.ovSection)),ids);
   assert.equal(await page.locator('#ov-understand,[data-ov-jump="understand"],[data-overview-video="understand"]').count(),0,'Removed chapter or video remains available');
   assert.equal(await page.locator('#ov-benefits .ov-kicker>span').innerText(),'06','Benefits must follow Reporting as chapter six');
+  await page.locator('#ov-what a[href="#features"]').click();
+  await page.getByRole('heading',{name:'TSAAT Features',exact:true}).waitFor();
+  const picker=page.getByLabel('Workspace',{exact:true});
+  const pageTopics=['risk-profile','explore-end','explore-soft','explore-vuln','compliance','shadow','topology','tool-coverage','findings','kpis','spis','govern-soft','govern-end','govern-vuln','govern-compliance','govern-modelling'];
+  assert.deepEqual(await picker.locator('option').evaluateAll(options=>options.map(o=>o.value)),pageTopics);
+  for(const topic of pageTopics){
+   await picker.selectOption(topic);
+   const visible=page.locator('[data-ov-workspace]:visible');
+   assert.equal(await visible.count(),1);
+   assert.equal(await visible.getAttribute('data-ov-workspace'),topic);
+   assert.equal(await visible.getByRole('link',{name:/walkthrough/}).getAttribute('href'),'#topic/'+topic);
+   if(topic==='risk-profile')assert.equal(await visible.getByRole('link',{name:'Read the Remediation Priorities guide',exact:true}).getAttribute('href'),'#topic/remediation-priorities');
+  }
+  await page.goto(url+'#overview');
   assert.deepEqual(Object.keys(films).sort(),[...filmIds].sort(),'Video manifest must contain only active chapters');
   assert.equal(await page.locator('video[src]').count(),0,'Films must not preload before a request');
   for(const id of filmIds){
@@ -117,7 +131,7 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
   await page.screenshot({path:path.join(output,'overview-desktop.png')});
   // The overview is a distinct default route; existing guide routes retain their destination.
   await page.locator('#sidebar a[href="#feature-guide"]').click();
-  await page.getByRole('heading',{level:1,name:'TSAAT Feature Guide',exact:true}).waitFor();
+  await page.getByRole('heading',{level:1,name:'TSAAT User Guide',exact:true}).waitFor();
   assert.equal(await page.locator('.overview-page').count(),0);
   await page.locator('#sidebar a[href="#overview"]').click();await ready();
   await page.goBack();await page.locator('.feature-guide').waitFor();
@@ -478,7 +492,7 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
   assert.equal(await art.evaluate(el=>getComputedStyle(el).transform),transform,'Paused diagram moved during hover');
   await page.locator('#ov-terrain .ov-kicker').hover();
   await motion.click();assert.equal(await page.locator('.overview-page').getAttribute('data-motion'),'active');
-  // Each companion film decodes offline, supplies captions and pauses when its popup closes.
+  // Each narrated scene starts with its explanation, with matching captions through the final frame.
   for(const id of filmIds){
    if(id==='what'||id==='origins')await page.locator(`[data-ov-intro-tab="${id}"]`).click();
    const trigger=page.locator(`[data-overview-video="${id}"]`).first();
@@ -486,7 +500,24 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
    await trigger.click();
    const dialog=page.locator('#overview-video-dialog'),video=page.locator('#overview-film');
    await dialog.waitFor();assert.equal(await dialog.evaluate(el=>el.open),true);
+   assert.equal(await dialog.locator('.ov-eyebrow').innerText().then(value=>value.toLowerCase()),'narrated overview');
    if(id==='what'){
+    const transcript=dialog.locator('.ov-film-transcript');
+    for(const size of [{width:1440,height:1000},{width:667,height:375},{width:320,height:568}]){
+     await page.setViewportSize(size);
+     const bounds=await dialog.boundingBox(),picture=await video.boundingBox(),summary=await transcript.locator('summary').boundingBox();
+     assert.ok(bounds.y>=0&&bounds.y+bounds.height<=size.height+1);
+     assert.ok(Math.abs(picture.width/picture.height-16/9)<.01,'The whole video should preserve its aspect ratio');
+     assert.ok(summary.y+summary.height<=bounds.y+bounds.height,'Transcript control is below the popup');
+     if(size.width===1440)assert.ok(picture.width>1280,'Desktop should use the enlarged player');
+     if(size.width===320)assert.ok(picture.width>=.95*size.width,'Mobile should use the available width');
+    }
+    await transcript.locator('summary').focus();await page.keyboard.press('Enter');
+    await dialog.locator('.ov-film-content').evaluate(el=>el.scrollTop=el.scrollHeight);
+    const close=await dialog.locator('[data-ov-close-video]').boundingBox();
+    assert.ok(close.y>=0&&close.y+close.height<=568,'Close should be visible while reading the transcript');
+    await transcript.locator('summary').focus();await page.keyboard.press('Enter');
+    await page.setViewportSize({width:1440,height:1000});
     await page.keyboard.press('/');
     assert.equal(await page.locator('#dialog').evaluate(el=>el.open),false,'Search shortcut opened a second modal');
     assert.equal(await dialog.evaluate(el=>el.open),true);
@@ -496,15 +527,19 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
    await video.evaluate(el=>el.load());
    await page.waitForFunction(()=>document.getElementById('overview-film')?.readyState>=1);
    const metadata=await video.evaluate(el=>({duration:el.duration,width:el.videoWidth,height:el.videoHeight,tracks:el.textTracks.length}));
-   assert.ok(metadata.duration>=12&&metadata.duration<=60,'Unexpected short film length: '+id);
+   const film=films[id];
+   assert.ok(Math.abs(metadata.duration-film.duration)<.1,'Duration differs from the narrated timeline: '+id);
+   assert.equal(film.scenes[0].start,0);assert.equal(film.scenes.at(-1).end,film.duration);
+   assert.deepEqual(film.narration,{voice:'Microsoft Matilda',locale:'en-AU',cueCount:film.scenes.length});
    assert.equal(metadata.width,1280);assert.equal(metadata.height,720);assert.equal(metadata.tracks,1);
    await video.evaluate(el=>{el.textTracks[0].mode='hidden';});
    await page.waitForFunction(()=>document.getElementById('overview-film')?.textTracks[0]?.cues?.length>1);
+   assert.deepEqual(await video.evaluate(el=>Array.from(el.textTracks[0].cues,c=>[c.startTime,c.endTime,c.text])),film.scenes.map(s=>[s.start,s.end,s.body]));
    await page.locator('.ov-film-transcript summary').click();
    const transcript=await page.locator('.ov-film-transcript').innerText();
    for(const scene of films[id].scenes){assert.ok(transcript.includes(scene.headline));assert.ok(transcript.includes(scene.body));}
    await page.locator('.ov-film-transcript summary').click();
-   await video.evaluate(el=>el.play());await page.waitForFunction(()=>document.getElementById('overview-film')?.currentTime>.15);
+   await video.evaluate(el=>el.play());await page.waitForFunction(()=>{const el=document.getElementById('overview-film');return el.currentTime>.15&&el.webkitAudioDecodedByteCount>0;});
    if(id==='terrain')await dialog.screenshot({path:path.join(output,'overview-film-popup.png')});
    const old=await video.elementHandle();await page.keyboard.press('Escape');
    assert.equal(await dialog.evaluate(el=>el.open),false);
@@ -652,6 +687,6 @@ const filmIds=['what','origins','terrain','vulnerabilities','shadow','services',
   }
   assert.deepEqual(requests,[],'Overview requested an external network resource');
   assert.deepEqual(errors,[],'Overview caused browser errors');
-  console.log('PASS: default Overview; five-item navigation/history; six chapters and three investigation subsections; connected investigation story with keyboard selection, path-following signals, playback and reduced motion; reporting scope/search/output semantics; supplied timeline and planned release; keyboard/mouse selections; scroll progress, named mobile chapters and previous/next controls; stable layer controls with the entire compact topology visible; diagrams fitted on opening and resizing; five selected-state diagram popups with zoom, mobile pan and focus restoration; pause and reduced motion; eight offline MP4s with captions, native controls and popup focus restoration; responsive layout; saved guide portability; missing-film recovery and transcripts; route/video cleanup.');
+  console.log('PASS: default Overview; six-item navigation/history; six chapters and a Features directory covering all 16 workspace pages and three investigation subsections; connected investigation story with keyboard selection, path-following signals, playback and reduced motion; reporting scope/search/output semantics; supplied timeline and planned release; keyboard/mouse selections; scroll progress, named mobile chapters and previous/next controls; stable layer controls with the entire compact topology visible; diagrams fitted on opening and resizing; five selected-state diagram popups with zoom, mobile pan and focus restoration; pause and reduced motion; eight offline MP4s with captions, native controls and popup focus restoration; responsive layout; saved guide portability; missing-film recovery and transcripts; route/video cleanup.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

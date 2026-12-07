@@ -93,7 +93,11 @@ def overview_content():
             raise ValueError(f"Missing overview film: {filename}")
         if hashlib.sha256(video.read_bytes()).hexdigest() != recording["sha256"]:
             raise ValueError(f"Overview film differs from its manifest: {filename}")
-        item = {key: recording[key] for key in ("file", "duration", "label", "scenes")}
+        scenes = recording['scenes']
+        narration = recording.get('narration', {})
+        if not scenes or narration.get('cueCount') != len(scenes):
+            raise ValueError(f'Rebuild the overview film with narration for every scene: {filename}')
+        item = {key: recording[key] for key in ("file", "duration", "label", "scenes", "narration")}
         for key, extension, mime in (("poster", "-poster.jpg", "image/jpeg"), ("captions", ".vtt", "text/vtt")):
             asset = ROOT / "assets" / f"overview-{section['id']}{extension}"
             item[key] = f"data:{mime};base64,{encode(asset.read_bytes())}"
@@ -114,19 +118,36 @@ def build():
         mime = "image/png" if asset.suffix == ".png" else "image/svg+xml"
         media[asset.stem] = f"data:{mime};base64,{encode(asset.read_bytes())}"
     media['walkthroughs'] = {}
+    presenter_digest = hashlib.sha256((ROOT / 'assets' / 'walkthrough-presenter.png').read_bytes()).hexdigest()
+    previews = json.loads(read(SRC / 'walkthrough-previews.json'))
     for topic, details in json.loads(read(SRC / 'structure.json'))['topics'].items():
         metadata = ROOT / 'assets' / f'{topic}-walkthrough.json'
         if not metadata.exists():
             raise ValueError(f'Missing feature walkthrough: {topic}')
         capture = json.loads(read(metadata))
+        if capture.get('presenterPortraitSha256') != presenter_digest:
+            raise ValueError(f'Rebuild the walkthrough with the current presenter portrait: {topic}')
         if len(capture['scenes']) != details['n']:
             raise ValueError(f'Walkthrough chapter count does not match the guide: {topic}')
-        item = {'duration': capture['durationSeconds'],
-                'chapters': [i*capture['secondsPerStep'] for i in range(len(capture['scenes']))]}
+        intro = capture.get('introSeconds', 0)
+        preview = capture.get('preview')
+        if (not preview or not preview.get('text') or preview['text'] != previews.get(topic)
+                or preview.get('durationSeconds', 0) <= 0):
+            raise ValueError(f'Rebuild the walkthrough with its current narrated preview: {topic}')
+        scenario_start = intro + preview['durationSeconds']
+        if capture['durationSeconds'] != scenario_start + details['n'] * capture['secondsPerStep']:
+            raise ValueError(f'Walkthrough duration differs from its chapter timings: {topic}')
+        item = {'duration': capture['durationSeconds'], 'introSeconds': intro,
+                'preview': {'start': intro, 'text': preview['text']},
+                'transcript': [' '.join(scene['captions']) for scene in capture['scenes']],
+                'chapters': [scenario_start + i*capture['secondsPerStep'] for i in range(details['n'])]}
         video = GUIDE / f'{topic}-walkthrough.mp4'
         if not video.is_file():
             raise ValueError(f'Missing companion video: {video.name}')
+        if hashlib.sha256(video.read_bytes()).hexdigest() != capture['videoSha256']:
+            raise ValueError(f'Feature film differs from its capture manifest: {video.name}')
         item['video'] = video.name
+        item['startingScope'] = capture['startingScope']
         for key, extension, mime in (('poster', 'png', 'image/png'), ('captions', 'vtt', 'text/vtt')):
             data = (ROOT / 'assets' / f'{topic}-walkthrough.{extension}').read_bytes()
             item[key] = f'data:{mime};base64,{encode(data)}'

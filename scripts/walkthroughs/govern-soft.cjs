@@ -6,7 +6,7 @@ exports.scenes=[
   {captions:['Read Evidence priorities to choose a collection or verification task.','These gaps overlap. Follow a review link to inspect the affected records.']},
   {captions:['Export the filtered evidence to Excel for follow-up with the software owner.','Return to the briefing and Generate PDF to share the scoped summary.']},
 ];
-exports.run=async({app,ready,open,record,caption,point,click,download,assert})=>{
+exports.run=async({requireRows,app,ready,open,record,caption,point,click,download,assert})=>{
   const briefing=()=>open('Installed Software Insights','Governance');
   await record(0,async at=>{
     await at(.5,briefing);
@@ -26,6 +26,7 @@ exports.run=async({app,ready,open,record,caption,point,click,download,assert})=>
     await at(3,()=>point(product));
     await at(6.5,()=>caption(2,1));
     await at(7,()=>click(product));await ready('Installed Software Explorer');
+    await requireRows();
     await at(9,()=>point(app.getByRole('button',{name:'Filter Software Version',exact:true})));
     assert.match(app.url(),/Node.js/);
   });
@@ -33,8 +34,9 @@ exports.run=async({app,ready,open,record,caption,point,click,download,assert})=>
     await at(.5,briefing);
     await at(3,()=>click(app.getByRole('link',{name:'04Evidence priorities',exact:true})));
     await at(6.5,()=>caption(3,1));
-    await at(8,()=>click(app.getByRole('link',{name:'Review 154 records',exact:true})));
+    await at(8,()=>click(app.getByRole('link',{name:/^Review [1-9][\d,]* records$/}).first()));
     await ready('Installed Software Explorer');
+    await requireRows();
     await at(10,()=>point(app.getByRole('button',{name:'Export Excel',exact:true})));
   });
   await record(4,async at=>{

@@ -1,25 +1,31 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:06.500
-Step 1. Expand Governance to see its three briefing pages.
+00:00:00.000 --> 00:00:04.000
+[Intro music]
 
-00:00:06.500 --> 00:00:13.000
-Step 1. Expand Discovery and open End Point Explorer.
+00:00:04.000 --> 00:00:14.000
+You'll see how a persona changes the sidebar, how to restore missing pages, and how network selections carry across workspaces.
 
-00:00:13.000 --> 00:00:19.500
-Step 2. Check Persona when pages or actions seem to be missing.
+00:00:14.000 --> 00:00:20.500
+Step 1. Select Governance Insights to collapse or expand its five briefing links.
 
-00:00:19.500 --> 00:00:26.000
-Step 2. Business Reporting shows the pages available to that persona.
+00:00:20.500 --> 00:00:27.000
+Step 1. Open End Point Explorer under Discovery to inspect the selected network.
 
-00:00:26.000 --> 00:00:32.500
+00:00:27.000 --> 00:00:33.500
+Step 2. Choose Business Reporting in the Persona selector.
+
+00:00:33.500 --> 00:00:40.000
+Step 2. Its sidebar shows only the five Governance Insights pages.
+
+00:00:40.000 --> 00:00:46.500
 Step 3. Choose All sections (no persona) to restore the full navigation.
 
-00:00:32.500 --> 00:00:39.000
-Step 3. If personas fail to load, use Retry loading personas when it appears.
+00:00:46.500 --> 00:00:53.000
+Step 3. Return to End Point Explorer and check the records for Aegis Mesh North.
 
-00:00:39.000 --> 00:00:45.500
-Step 4. Apply a header selection with Update before leaving the page.
+00:00:53.000 --> 00:00:59.500
+Step 4. Add a second managed network, choose Update, and check the expanded inventory.
 
-00:00:45.500 --> 00:00:52.000
+00:00:59.500 --> 00:01:06.000
 Step 4. Open another explorer: the applied network, domains and date carry across.

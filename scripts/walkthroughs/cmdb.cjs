@@ -2,7 +2,7 @@
 exports.scenes=[
   {captions:['Select a linked CI name in the inventory table.','Check the record name, Asset ID and snapshot before interpreting the details.']},
   {captions:['Read the Field and Value pairs; search within the detail table if needed.','Available fields vary by CI type. Missing values need follow-up with the owner.']},
-  {captions:['Choose Explore Topology to use this CI as the starting point.','The topology uses the panel snapshot; inventory table filters do not carry across.']},
+  {captions:['Choose Explore Impact Topology to use this CI as the starting point.','The topology uses the panel snapshot; inventory table filters do not carry across.']},
   {captions:['Return to the explorer and open the record again.','Press Escape or Close to return to the control that opened the panel.']},
 ];
 exports.run=async({app,ready,open,record,caption,point,click,assert})=>{
@@ -21,11 +21,12 @@ exports.run=async({app,ready,open,record,caption,point,click,assert})=>{
     await at(8,async()=>{await click(search);await search.fill('');});
   });
   await record(2,async at=>{
-    await at(1,()=>point(app.getByRole('button',{name:'Explore Topology',exact:true})));
-    await at(3,()=>click(app.getByRole('button',{name:'Explore Topology',exact:true})));
+    await at(1,()=>point(app.getByRole('button',{name:'Explore Impact Topology',exact:true})));
+    await at(3,()=>click(app.getByRole('button',{name:'Explore Impact Topology',exact:true})));
     await ready('Topology Explorer');
     await at(6.5,()=>caption(2,1));
     await at(8,()=>point(app.locator('.topology-canvas')));
+    await app.locator('.topology-canvas [data-topology-edge-kind]').first().waitFor({state:'attached'});
     assert.match(app.url(),/srv-0005/);
   });
   await record(3,async at=>{

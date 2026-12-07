@@ -6,6 +6,7 @@
  <radialGradient id="tp-ambient"><stop stop-color="#237ba3" stop-opacity=".34"/><stop offset="1" stop-color="#184b66" stop-opacity="0"/></radialGradient>
  </defs>
 <ellipse cx="300" cy="225" rx="272" ry="92" fill="url(#tp-ambient)"/>
+<g class="terrain-grid">
 <path d="M300,126.8 50,220" stroke="#347091" stroke-width="0.8" opacity="0.28" stroke-dasharray="2 4"/>
 <path d="M300,126.8 550,220" stroke="#347091" stroke-width="0.8" opacity="0.28" stroke-dasharray="2 4"/>
 <path d="M325,136.1 75,229.3" stroke="#347091" stroke-width="0.8" opacity="0.28" stroke-dasharray="2 4"/>
@@ -28,6 +29,7 @@
 <path d="M75,210.7 325,303.9" stroke="#347091" stroke-width="0.8" opacity="0.28" stroke-dasharray="2 4"/>
 <path d="M550,220 300,313.2" stroke="#347091" stroke-width="0.8" opacity="0.28" stroke-dasharray="2 4"/>
 <path d="M50,220 300,313.2" stroke="#347091" stroke-width="0.8" opacity="0.28" stroke-dasharray="2 4"/>
+</g>
 <path d="M71,177 79,177" stroke="#5387a1" stroke-width="0.75" opacity="0.65" />
 <path d="M75,173 75,181" stroke="#5387a1" stroke-width="0.75" opacity="0.65" />
 <path d="M500,129 508,129" stroke="#5387a1" stroke-width="0.75" opacity="0.65" />
@@ -297,6 +299,8 @@
 <circle cx="174" cy="134.1" r="2.8" fill="#fdbd73" stroke="#5b432e" stroke-width="1.1" opacity="1"/>
 <circle cx="268.5" cy="146.5" r="2.8" fill="#fdbd73" stroke="#5b432e" stroke-width="1.1" opacity="1"/>
 <circle cx="314.4" cy="110.3" r="2.8" fill="#fdbd73" stroke="#5b432e" stroke-width="1.1" opacity="1"/>
+</g>
+<g class="terrain-summit">
 <circle cx="317.1" cy="47.6" r="3.7" fill="#fdbd73" stroke="#5b432e" stroke-width="1.1" opacity="1"/>
 <circle cx="317.1" cy="47.6" r="11" fill="none" stroke="#ffc27a" stroke-width="0.8" opacity="0.2"/>
 <circle cx="317.1" cy="47.6" r="7" fill="none" stroke="#ffc27a" stroke-width="0.8" opacity="0.55"/>

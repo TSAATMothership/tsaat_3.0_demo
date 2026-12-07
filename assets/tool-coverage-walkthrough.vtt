@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+[Intro music]
+
+00:00:04.000 --> 00:00:14.000
+We'll compare required discovery checks across tools, open a missing detection count, then export the list of affected devices.
+
+00:00:14.000 --> 00:00:20.500
+Step 1. Read detected and missing required checks.
+
+00:00:20.500 --> 00:00:27.000
+Step 1. Look at the applicable CIs by type alongside the totals.
+
+00:00:27.000 --> 00:00:33.500
+Step 2. Compare tool coverage in the radar.
+
+00:00:33.500 --> 00:00:40.000
+Step 2. Find the corresponding tool or missing count in the table.
+
+00:00:40.000 --> 00:00:46.500
+Step 3. Open a missing count to see the affected CIs.
+
+00:00:46.500 --> 00:00:53.000
+Step 3. Inspect a CI record or search the missing detection list.
+
+00:00:53.000 --> 00:00:59.500
+Step 4. Export the matching missing CIs from this panel.
+
+00:00:59.500 --> 00:01:06.000
+Step 4. Close the panel to return to the tools and their CSV export.

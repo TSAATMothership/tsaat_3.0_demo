@@ -1,7 +1,11 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
   "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
     "width": 1440,
     "height": 810
   },
@@ -53,7 +57,37 @@
   "topic": "topology",
   "networkRequests": 0,
   "pageErrors": 0,
-  "durationSeconds": 78,
-  "videoSha256": "5cdc974f59c9e0bbad514f360d89bdad0e77e705284f3833e9bfafdcbdd392cc",
-  "captureMethod": "Playwright screencast of the guide-launched practice lab; caption, pointer and focus overlays only."
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 4,
+      "date": "2026-12-05",
+      "rows": 25,
+      "example": "Identity and Access Service \u00b7 svc-identity-and-access-service\tdepends on\tMission System 16 \u00b7 sys-16\tNot applicable"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Topology Explorer",
+  "preview": {
+    "text": "We'll choose a starting item, compare its business impact and dependencies, then capture the graph and its evidence in a report.",
+    "durationSeconds": 9
+  },
+  "durationSeconds": 91,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 13
+  },
+  "videoSha256": "83c6f1dad2e349dba4785f97f21632c57f6d42cff477956ae1e6083a5415cc42",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

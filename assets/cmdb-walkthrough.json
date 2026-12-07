@@ -1,7 +1,11 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
   "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
     "width": 1440,
     "height": 810
   },
@@ -23,7 +27,7 @@
     },
     {
       "captions": [
-        "Choose Explore Topology to use this CI as the starting point.",
+        "Choose Explore Impact Topology to use this CI as the starting point.",
         "The topology uses the panel snapshot; inventory table filters do not carry across."
       ],
       "title": "Look at the item's relationships"
@@ -39,7 +43,31 @@
   "topic": "cmdb",
   "networkRequests": 0,
   "pageErrors": 0,
-  "durationSeconds": 52,
-  "videoSha256": "68639d7c0b6a9f6325f6801ac263954a08da4e45aa5b3c5c815c13ac7ecfec97",
-  "captureMethod": "Playwright screencast of the guide-launched practice lab; caption, pointer and focus overlays only."
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Read a CMDB record",
+  "preview": {
+    "text": "We'll open a device record, check its identity and snapshot, then follow its relationships into Topology Explorer.",
+    "durationSeconds": 9
+  },
+  "durationSeconds": 65,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "a33e0af79e4cbd1564da8c6d23c30d2a4a0095090bb03c7cc3f029b544cee8ed",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

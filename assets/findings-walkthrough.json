@@ -1,0 +1,91 @@
+{
+  "source": "guide/TSAAT-Practice-Lab.html",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
+    "width": 1440,
+    "height": 810
+  },
+  "secondsPerStep": 13,
+  "scenes": [
+    {
+      "captions": [
+        "Switch to Closed to see findings closed by this date.",
+        "Return to Open to investigate outstanding findings."
+      ],
+      "title": "Choose Open or Closed"
+    },
+    {
+      "captions": [
+        "Read the distributions by severity, priority and days open.",
+        "Choose a populated severity bar to filter the table."
+      ],
+      "title": "Narrow the register"
+    },
+    {
+      "captions": [
+        "Select an SPI code to open Affected CIs.",
+        "Check the names, addresses and discovery evidence for those devices."
+      ],
+      "title": "Check the affected CIs"
+    },
+    {
+      "captions": [
+        "Close the list and select SPI Name to read the measure.",
+        "Return to the filtered register and export the matching evidence."
+      ],
+      "title": "Read the measure and export"
+    }
+  ],
+  "topic": "findings",
+  "networkRequests": 0,
+  "pageErrors": 0,
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 1,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "SPI 1\tOperating System Support\tP3\tMajor\t13/10/2026 18:27:09 UTC\t15/10/2026 20:53:41 UTC\t2\tClosed\tassetName: Server 478 | assetType: server"
+    },
+    {
+      "chapter": 1,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "SPI 1\tOperating System Support\tP3\tMajor\t02/11/2026 06:49:46 UTC\t\t33\tOpen\tassetName: Server 217 | assetType: server"
+    },
+    {
+      "chapter": 3,
+      "date": "2026-12-05",
+      "rows": 1,
+      "example": "Device Name\nServer 645\nDevice IP\n10.77.2.237\nDevice Model\nPowerEdge R750\nLast Discovered Date\n07-11-2026\nDiscovered By\nDemo: Endpoint Agent\n"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Findings Register",
+  "preview": {
+    "text": "We'll compare open and closed findings, narrow the register by severity, then follow a finding to its affected devices and measure.",
+    "durationSeconds": 10
+  },
+  "durationSeconds": 66,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "eda1c239d11a8016d8a33c9674b032a4f540b76a62ee75090d375852121d1984",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+}

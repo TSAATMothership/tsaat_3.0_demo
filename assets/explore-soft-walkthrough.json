@@ -1,7 +1,11 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
   "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
     "width": 1440,
     "height": 810
   },
@@ -39,7 +43,37 @@
   "topic": "explore-soft",
   "networkRequests": 0,
   "pageErrors": 0,
-  "durationSeconds": 52,
-  "videoSha256": "348b63bb0509aff4a5531cbfb3cd7e33491bf8372198b8200a66e4e6a6622e13",
-  "captureMethod": "Playwright screencast of the guide-launched practice lab; caption, pointer and focus overlays only."
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 1,
+      "date": "2026-12-05",
+      "rows": 33,
+      "example": "Node.js Runtime\t20\t/opt/node.js-runtime/20/bin/node.js-runtime\t2026-11-01\tDemo: Endpoint Agent\tServer 5\nsrv-0005\n\tProLiant DL380 Gen10\tUbunt"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Installed Software Explorer",
+  "preview": {
+    "text": "We'll filter installations by product and version, compare file paths and host devices, then export the affected installations.",
+    "durationSeconds": 10
+  },
+  "durationSeconds": 66,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "9370eed3af56090c9940dd5f2211fd7fd81707669afccdd83351b2f4f4632ac0",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

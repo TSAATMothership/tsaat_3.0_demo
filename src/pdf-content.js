@@ -2,7 +2,8 @@
 function handbookContent(get, model) {
   const preferredOrder = [
     'scope', 'navigate', 'tables', 'govern-end', 'explore-end', 'cmdb', 'shadow',
-    'govern-soft', 'explore-soft', 'govern-vuln', 'explore-vuln', 'topology', 'exports'
+    'govern-soft', 'explore-soft', 'govern-vuln', 'explore-vuln', 'govern-modelling', 'topology',
+    'govern-compliance', 'tool-coverage', 'compliance', 'risk-profile', 'remediation-priorities', 'findings', 'kpis', 'spis', 'exports'
   ];
   const topicOrder = preferredOrder.filter(id => model.topics[id]);
   for (const id of Object.keys(model.topics)) {
@@ -20,15 +21,15 @@ function handbookContent(get, model) {
       steps: [
         {
           title: 'Choose the boundary',
-          body: 'Decide which networks or ICT systems you need to review. Check the security domains and the snapshot TSAAT actually loaded. These choices give every result its context.'
+          body: 'Apply a network, ICT system, mission service or business service. Record the security domains and the snapshot TSAAT loaded.'
         },
         {
           title: 'Read the overview',
-          body: 'Use Governance to find the main patterns and gaps. Keep device counts, software installations and vulnerability observations separate: they describe different things.'
+          body: 'Start with Risk Profile for priorities or Governance Insights for an inventory, discovery or modelling briefing.'
         },
         {
           title: 'Follow the records',
-          body: 'Use Discovery to find the rows behind a result. Check the item, source and dates. Open its recorded details or relationships when they help answer your question.'
+          body: 'Use Discovery for inventory and coverage, Findings for workflow, or the KPI and SPI pages for the checks behind a result.'
         },
         {
           title: 'Share a clear next step',
@@ -38,10 +39,19 @@ function handbookContent(get, model) {
       tip: 'The guide explains what the records show. A missing field or an empty result is a reason to investigate; it is not proof that a device, vulnerability or relationship does not exist.'
     },
     topicExtras: {
+      'risk-profile': { question: 'Which priorities need a closer look?', tip: 'Use Scope to confirm which networks or ICT systems contribute to the profile before you brief a priority.' },
+      'remediation-priorities': { question: 'Which open findings should the team take first?' },
+      findings: { question: 'Which CIs and measure explain this finding?', tip: 'Use the SPI code for affected CIs and the SPI name for the rule and remediation contacts.' },
+      kpis: { question: 'Which systems meet the recorded governance check?', tip: 'KPI outcomes count systems. A linked endpoint list can have a different total.' },
+      spis: { question: 'What was assessed on each applicable CI?', tip: 'Read the configured success measure and inspect the Unknown count when evidence is incomplete.' },
+      compliance: { question: 'Which required tool checks are missing on this CI?', diagram: 'coverage' },
+      'tool-coverage': { question: 'Which tool is missing detections across the scope?', diagram: 'coverage' },
+      'govern-compliance': { question: 'Is the gap in a required tool check or in the evidence used to assess the CI?', diagram: 'coverage' },
+      'govern-modelling': { question: 'Which memberships can the model substantiate?', diagram: 'network' },
       scope: {
         eyebrow: 'Start with context',
         question: 'Which part of the cyber terrain does this result describe?',
-        tip: 'Before comparing two reports, line up their network or system selection, security domains and snapshot dates. Different boundaries can explain different totals.',
+        tip: 'Before comparing two reports, line up their selected entities, security domains and snapshot dates. Different boundaries can explain different totals.',
         tryIt: 'When sharing a finding, put its selection and snapshot beside the count so the reader can understand it without reopening TSAAT.',
         diagram: 'scope'
       },
@@ -76,7 +86,7 @@ function handbookContent(get, model) {
       cmdb: {
         eyebrow: 'Look behind the name',
         question: 'Are you reading the right item at the right snapshot?',
-        tip: 'In the practice lab, Open CMDB record is disabled. The recorded details remain available inside TSAAT, and Explore Topology can still open the item\'s relationships when that action is available.',
+        tip: 'Read the recorded fields in TSAAT. External CMDB record links are disabled in the practice lab. Explore Impact Topology follows the relationships bundled with the sample.',
         tryIt: 'Describe the exact field or link that needs checking. An empty field tells you what is missing from the record, but does not explain why it is missing.',
         diagram: 'records'
       },
@@ -132,23 +142,23 @@ function handbookContent(get, model) {
     },
     practice: {
       title: get('lab.title'),
-      intro: 'The practice lab lets you use the TSAAT screens with included sample data. It runs in a separate browser window and does not connect to an operational installation. Use it alongside the walkthroughs in this handbook.',
+      intro: 'The practice lab opens the TSAAT workspace in a separate browser tab or window. The included sample data lets you follow the walkthroughs offline.',
       steps: [
         {
           title: 'Open the lab from the guide',
-          body: 'Open the interactive user guide, select Practice lab and choose ' + get('lab.open') + '. The app opens immediately; there is no name or email form.'
+          body: 'Open the interactive user guide, select Practice lab and choose ' + get('lab.open') + '. The new session opens with the header, sidebar and an empty workspace.'
         },
         {
-          title: 'Read the starting context',
-          body: 'Check the selected network, security domains and Snapshot before using any counts. The lab includes eight weekly sample snapshots, so its dates describe sample history.'
+          title: 'Choose a workspace and scope',
+          body: 'Select End Point Explorer under Discovery. In the header, choose Managed Network, select Aegis Mesh North and apply the selection. Check the resolved snapshot. The 13 sample dates run from 19 September to 5 December 2026.'
         },
         {
           title: 'Use the normal screens',
-          body: 'Follow the relevant walkthrough to read summaries, filter records, open CMDB details or trace relationships. You can download Excel files and PDF reports from the supported app controls.'
+          body: 'Open Risk Profile and follow a priority into Findings Register. Inspect the affected CIs and their SPI definition, then export the matching rows. For discovery gaps, follow the tool or CI links into Discovery.'
         },
         {
-          title: 'Reset or finish',
-          body: 'Reset practice clears selections and returns to the starting view. Close the practice window when finished. Each window has its own practice state; downloaded files stay wherever you saved them.'
+          title: 'Start another exercise',
+          body: 'Use the header to change scope or date. Choose Reset lab at the bottom of the sidebar to restore the default settings and return to the empty workspace. Close the lab when finished. Downloads stay where you saved them.'
         }
       ],
       notes: [
@@ -157,12 +167,12 @@ function handbookContent(get, model) {
           body: 'The sample views and reports work offline. You do not need to install software, start a server or connect a database. The sample evidence is read-only.'
         },
         {
-          title: 'Start every new window with the button',
+          title: 'Open a separate lab session',
           body: 'Opening the separate app HTML file or copying an opened app address into a fresh tab does not start a session. If a popup is blocked, allow popups for the guide and use its launch button again.'
         },
         {
-          title: 'External CMDB records stay closed',
-          body: 'Open CMDB record is disabled in the practice lab. You can still read the included CMDB details and use the available Explore Topology action. General instructions about external CMDB records apply outside the practice edition.'
+          title: 'Follow a link from a record',
+          body: 'TSAAT can open another workspace in a separate tab with the scope carried in the link. External CMDB record addresses are shown as disabled. The included CMDB details and topology work offline.'
         }
       ]
     },
@@ -176,8 +186,8 @@ function handbookContent(get, model) {
         body: 'Return to Practice lab in the interactive guide and use the launch button. Each opened app address belongs to its particular window and cannot start a new session in another tab.'
       },
       {
-        title: 'Open CMDB record is disabled',
-        body: 'This is expected in the practice edition. Read the included Field and Value entries, or choose Explore Topology when available. You do not need an external CMDB connection to continue using the lab.'
+        title: 'An external CMDB record does not open',
+        body: 'The practice lab disables external CMDB record links. For the evidence captured in the sample, read the Field and Value entries inside TSAAT or choose Explore Impact Topology when available.'
       },
       {
         title: 'A public CVE page will not open offline',

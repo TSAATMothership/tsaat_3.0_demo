@@ -8,13 +8,24 @@
 .map-block.shared header{background:linear-gradient(115deg,#322d29,#132532)}
 .map-block.shared .mini-topic{background:none;border-color:transparent}
 .map-block.shared .mini-topic:hover{background:#272a2b;border-color:#79624a}
-.terrain-layer-bottom,.terrain-layer-middle,.terrain-route{transition:filter .25s ease-out}
+:is(.terrain-layer-bottom,.terrain-layer-middle,.terrain-layer-top,.terrain-route,.terrain-summit,.terrain-grid){transition:filter .25s ease-out}
 .feature-guide:has(.map-block.gov:hover) .terrain-layer-bottom,
 .feature-guide:not(:has(.map-block:hover)):has(.map-block.gov:focus-within) .terrain-layer-bottom{filter:drop-shadow(0 0 3px #79e2d2) drop-shadow(0 0 9px #4ee3cf99) brightness(1.35)}
 .feature-guide:has(.map-block.dis:hover) .terrain-layer-middle,
 .feature-guide:not(:has(.map-block:hover)):has(.map-block.dis:focus-within) .terrain-layer-middle{filter:drop-shadow(0 0 3px #99d4ff) drop-shadow(0 0 9px #6dbbff99) brightness(1.4)}
 .feature-guide:has(.map-block.shared:hover) .terrain-route,
 .feature-guide:not(:has(.map-block:hover)):has(.map-block.shared:focus-within) .terrain-route{filter:drop-shadow(0 0 3px #ffd18b) drop-shadow(0 0 8px #ffad43) brightness(1.5)}
+.feature-guide:is(:has(.map-block.cyber:hover),:not(:has(.map-block:hover)):has(.map-block.cyber:focus-within)) .terrain-layer-top { filter: drop-shadow(0 0 4px #d3afff) brightness(1.4); }
+.feature-guide:is(:has(.map-block.find:hover),:not(:has(.map-block:hover)):has(.map-block.find:focus-within)) .terrain-summit { filter: drop-shadow(0 0 4px #ffa6ac) brightness(1.4); }
+@media screen { .feature-guide:is(:has(.map-block.find:hover),:not(:has(.map-block:hover)):has(.map-block.find:focus-within)) .terrain-summit > * { stroke: #ffa6ac; opacity: 1; stroke-width: 1.8; } }
+.feature-guide:is(:has(.map-block.meas:hover),:not(:has(.map-block:hover)):has(.map-block.meas:focus-within)) .terrain-grid { filter: drop-shadow(0 0 4px #b7df91) brightness(1.4); }
+@media screen { .feature-guide:is(:has(.map-block.meas:hover),:not(:has(.map-block:hover)):has(.map-block.meas:focus-within)) .terrain-grid > * { stroke: #b7df91; opacity: 1; stroke-width: 1.8; } }
 @media(max-width:680px){.plot .terrain-art{height:174px;top:-4px;left:0}}
-@media(prefers-reduced-motion:reduce){.hero .plot :is(img,.terrain-art),.topic-banner .topic-art{animation:none!important;transform:none!important;transition:none!important}.terrain-layer-bottom,.terrain-layer-middle,.terrain-route{transition:none!important}}
-@media print{.hero .plot :is(img,.terrain-art),.topic-banner .topic-art,.terrain-layer-bottom,.terrain-layer-middle,.terrain-route{animation:none!important;transform:none!important;filter:none!important}}
+@media(prefers-reduced-motion:reduce){.hero .plot :is(img,.terrain-art),.topic-banner .topic-art{animation:none!important;transform:none!important;transition:none!important}:is(.terrain-layer-bottom,.terrain-layer-middle,.terrain-layer-top,.terrain-route,.terrain-summit,.terrain-grid){transition:none!important}}
+@media print{.hero .plot :is(img,.terrain-art),.topic-banner .topic-art,:is(.terrain-layer-bottom,.terrain-layer-middle,.terrain-layer-top,.terrain-route,.terrain-summit,.terrain-grid){animation:none!important;transform:none!important;filter:none!important}}
+
+.map-block.cyber { --accent: #d3afff; --tone: #352945; }
+.map-block.find { --accent: #ffa6ac; --tone: #422b35; }
+.map-block.meas { --accent: #b7df91; --tone: #293c31; }
+.map-block:is(.cyber,.find,.meas) header { background: linear-gradient(115deg,var(--tone),#132532); }
+.map-block:is(.cyber,.find,.meas) .mini-topic:is(:hover,:focus-visible) { background: var(--tone); border-color: var(--accent); }

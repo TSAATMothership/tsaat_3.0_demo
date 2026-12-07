@@ -1,7 +1,11 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
   "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
     "width": 1440,
     "height": 810
   },
@@ -46,7 +50,43 @@
   "topic": "govern-soft",
   "networkRequests": 0,
   "pageErrors": 0,
-  "durationSeconds": 65,
-  "videoSha256": "6af33aa6b55dc55e5ae1ff1d0051a7f343102f09aa1b360a7259cd3aa1835ae4",
-  "captureMethod": "Playwright screencast of the guide-launched practice lab; caption, pointer and focus overlays only."
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 3,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Node.js Runtime\t20\t/opt/node.js-runtime/20/bin/node.js-runtime\t2026-11-01\tDemo: Endpoint Agent\tServer 5\nsrv-0005\n\tProLiant DL380 Gen10\tUbunt"
+    },
+    {
+      "chapter": 4,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "GitLab Runner\t17.0\t/opt/gitlab-runner/17.0/bin/gitlab-runner\t2026-11-01\tDemo: Package Inventory\tServer 5\nsrv-0005\n\tProLiant DL380 Gen10\tUbun"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Installed Software Insights",
+  "preview": {
+    "text": "We'll compare the most common software products, investigate version differences on individual devices, and prepare a briefing on the evidence.",
+    "durationSeconds": 10
+  },
+  "durationSeconds": 79,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 11
+  },
+  "videoSha256": "6487e4a26c4003238e60058f2907041b86b099b5ec0503388f75ec02e34f73d5",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

@@ -8,7 +8,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../guide/TSAAT-User-Guide.html')
   const page=await browser.newPage({offline:true,reducedMotion:'reduce'}),errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(url);await page.locator('[data-ov-frame]').first().waitFor();
   const frames=page.locator('[data-ov-frame]');
-  assert.equal(await frames.count(),8,'Each visible topic needs its own section frame');
+  assert.equal(await frames.count(),8,'Each overview topic needs its own section frame');
   const assertFrames=async width=>{
    for(const frame of await frames.evaluateAll(nodes=>nodes.map(node=>({id:node.dataset.ovFrame,height:node.getBoundingClientRect().height,width:node.clientWidth,scrollWidth:node.scrollWidth})))){
     assert.equal(frame.height,870,frame.id+' height at '+width);
@@ -55,6 +55,9 @@ const url=pathToFileURL(path.resolve(__dirname,'../guide/TSAAT-User-Guide.html')
   await page.emulateMedia({media:'print'});
   assert.equal(await page.locator('#ov-what').isVisible(),true);assert.equal(await page.locator('#ov-origins').isVisible(),true);
   assert.ok(await frames.evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).overflowY==='visible')),'Printed content must flow without clipping');
+  await page.goto(url+'#features');
+  await page.getByRole('heading',{name:'TSAAT Features',level:1}).waitFor();
+  assert.equal(await page.locator('[data-ov-workspace]:visible').count(),16,'The printed TSAAT Features directory includes every workspace');
   assert.deepEqual(errors,[]);
   console.log('PASS: exactly 870 pixels per section at seven viewport widths; desktop content fits; diagrams fit; all selection states retain height; keyboard scrolling reaches narrow-screen content; navigation resets inner scrolling; print remains complete.');
  }finally{await browser.close();}

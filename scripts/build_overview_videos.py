@@ -1,10 +1,9 @@
-"""Render the active, caption-led TSAAT Overview motion-graphics videos.
+"""Render the narrated TSAAT Overview motion-graphics videos.
 
 Usage: python scripts/build_overview_videos.py [SECTION ...] [--ffmpeg PATH]
-Requires Pillow and an H.264 FFmpeg encoder; uses build/video-tools as fallback.
-All graphics are authored here. No stock media, remote services or runtime fonts
-are required. Captions repeat the visible narrative; films intentionally have no
-soundtrack. Existing guide builds consume the committed MP4s/posters/captions.
+Requires Pillow, FFmpeg and the walkthroughs' Microsoft Matilda voice on Windows.
+Each film starts with its first scene. Captions and narration use the displayed
+explanation. Normal guide builds use the published MP4s, posters and captions.
 """
 import argparse
 import hashlib
@@ -103,7 +102,7 @@ FILMS = {
    ['See what\nyou have.', 'Visibility', 'Bring recorded inventory, relationships and observations into a view people can explore.'],
    ['Find the\nquestions.', 'Investigation', 'Spot missing details and follow the evidence behind summaries and findings.'],
    ['Share the\nunderstanding.', 'Communication', 'Use consistent views, reports and exports to discuss the same evidence.'],
-   ['Know the terrain.\nTake the next step.', 'Explore the TSAAT Feature Guide', 'Choose a feature, learn how it works and practise using the guide.']
+   ['Know the terrain.\nTake the next step.', 'Explore the TSAAT User Guide', 'Choose a feature, learn how it works and practise using the guide.']
   ]}
 }
 
@@ -688,9 +687,11 @@ def background():
 BACKGROUND=background()
 
 
-def render(section,frame):
-    film=FILMS[section];seconds=film['seconds'];t=frame/FPS
-    scene=min(int(t/seconds),len(film['scenes'])-1);local=t-scene*seconds
+def render(section,scene,local,seconds):
+    film=FILMS[section]
+    # The diagrams use the original animation timeline. Scale it to this
+    # spoken scene so transitions finish before the next explanation begins.
+    t=(scene+local/seconds)*film['seconds']
     headline,subhead,body=film['scenes'][scene]
     im=BACKGROUND.copy();d=ImageDraw.Draw(im)
     col=AMBER if section in ('origins','shadow','vulnerabilities') else TEAL
@@ -749,37 +750,57 @@ def encoder_path(requested=None):
 
 
 def render_film(section,encoder,preview=False):
-    film=FILMS[section];duration=film['seconds']*len(film['scenes'])
+    film=FILMS[section]
     destination=ROOT/'guide'/f'overview-{section}.mp4'
     poster=ROOT/'assets'/f'overview-{section}-poster.jpg'
     vtt=ROOT/'assets'/f'overview-{section}.vtt'
     staging=ROOT/'build/overview-films';staging.mkdir(parents=True,exist_ok=True)
-    poster_image=render(section,round(2*FPS));poster_image.save(poster,quality=91,optimize=True)
     # Storyboard sheets are retained as local QA artifacts, not distribution files.
     sheet=Image.new('RGB',(640*2,360*math.ceil(len(film['scenes'])/2)),NAVY)
     for i in range(len(film['scenes'])):
-        still=render(section,round((i*film['seconds']+2)*FPS))
+        still=render(section,i,2,film['seconds'])
+        if i==0:still.save(staging/poster.name,quality=91,optimize=True)
         sheet.paste(still.resize((640,360),Image.Resampling.LANCZOS),((i%2)*640,(i//2)*360))
     sheet.save(staging/f'{section}-storyboard.jpg',quality=93)
+    if preview:
+        (staging/poster.name).replace(poster)
+        return
+
+    from narrate_overview import overview_narration
+    audio,durations=overview_narration(section,[scene[2] for scene in film['scenes']],film['seconds'],FPS,encoder)
     captions=['WEBVTT','']
-    for i,(headline,subhead,body) in enumerate(film['scenes']):
-        captions += [f'{timestamp(i*film["seconds"])} --> {timestamp((i+1)*film["seconds"])}',body,'']
-    vtt.write_text('\n'.join(captions),encoding='utf-8')
-    if preview:return
+    scenes=[]
+    start=0
+    for (headline,subhead,body),seconds in zip(film['scenes'],durations,strict=True):
+        end=start+seconds
+        scenes.append({'start':start,'end':end,'headline':headline.replace('\n',' '),'subtitle':subhead,'body':body})
+        captions += [f'{timestamp(start)} --> {timestamp(end)}',body,'']
+        start=end
+    (staging/vtt.name).write_text('\n'.join(captions),encoding='utf-8')
     pending=staging/f'overview-{section}.mp4'
-    command=[encoder,'-y','-loglevel','error','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{WIDTH}x{HEIGHT}','-framerate',str(FPS),'-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','21','-threads','2','-pix_fmt','yuv420p','-movflags','+faststart',str(pending)]
-    process=subprocess.Popen(command,stdin=subprocess.PIPE)
-    try:
-        for frame in range(round(duration*FPS)):
-            process.stdin.write(render(section,frame).tobytes())
-    finally:
-        process.stdin.close()
-    if process.wait()!=0:raise RuntimeError('FFmpeg encoding failed: '+section)
-    # Decode the whole result to detect corruption before replacing a shipped film.
-    subprocess.run([encoder,'-v','error','-i',str(pending),'-f','null','-'],check=True,stdout=subprocess.DEVNULL)
-    shutil.copyfile(pending,destination)
-    result={'file':destination.name,'poster':str(poster.relative_to(ROOT)).replace('\\','/'),'captions':str(vtt.relative_to(ROOT)).replace('\\','/'),'duration':duration,'label':film['label'],'width':WIDTH,'height':HEIGHT,'fps':FPS,'codec':'h264','rendererSha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'audio':'none; caption-led motion graphics','sha256':hashlib.sha256(destination.read_bytes()).hexdigest(),'bytes':destination.stat().st_size,'scenes':[{'start':i*film['seconds'],'end':(i+1)*film['seconds'],'headline':s[0].replace('\n',' '),'subtitle':s[1],'body':s[2]} for i,s in enumerate(film['scenes'])]}
-    print(f'{section}: {duration}s, {destination.stat().st_size:,} bytes, complete decode passed',flush=True)
+    command=[encoder,'-y','-loglevel','error','-f','rawvideo','-pixel_format','rgb24',
+             '-video_size',f'{WIDTH}x{HEIGHT}','-framerate',str(FPS),'-i','pipe:0','-i',str(audio),
+             '-map','0:v:0','-map','1:a:0','-c:v','libx264','-preset','fast','-crf','21',
+             '-threads:v','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-ar','48000','-ac','1',
+             '-metadata:s:a:0','language=eng','-movflags','+faststart',str(pending)]
+    with subprocess.Popen(command,stdin=subprocess.PIPE) as process:
+        with process.stdin as pipe:
+            for index,seconds in enumerate(durations):
+                for frame in range(round(seconds*FPS)):
+                    pipe.write(render(section,index,frame/FPS,seconds).tobytes())
+        if process.wait()!=0:raise RuntimeError('FFmpeg encoding failed: '+section)
+    # Require both streams and decode every frame before publishing the new film.
+    subprocess.run([encoder,'-v','error','-xerror','-i',str(pending),'-map','0:v:0','-map','0:a:0',
+                    '-f','null','-'],check=True,stdout=subprocess.DEVNULL)
+    pending.replace(destination)
+    (staging/vtt.name).replace(vtt)
+    (staging/poster.name).replace(poster)
+    result={'file':destination.name,'poster':poster.relative_to(ROOT).as_posix(),'captions':vtt.relative_to(ROOT).as_posix(),
+            'duration':sum(durations),'label':film['label'],'width':WIDTH,'height':HEIGHT,'fps':FPS,'codec':'h264',
+            'rendererSha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'audio':'AAC mono 48 kHz',
+            'narration':{'voice':'Microsoft Matilda','locale':'en-AU','cueCount':len(scenes)},
+            'sha256':hashlib.sha256(destination.read_bytes()).hexdigest(),'bytes':destination.stat().st_size,'scenes':scenes}
+    print(f'{section}: {result["duration"]}s, {destination.stat().st_size:,} bytes, audio and video decode passed',flush=True)
     return result
 
 

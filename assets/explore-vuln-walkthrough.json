@@ -1,7 +1,11 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
   "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
     "width": 1440,
     "height": 810
   },
@@ -39,7 +43,37 @@
   "topic": "explore-vuln",
   "networkRequests": 0,
   "pageErrors": 0,
-  "durationSeconds": 52,
-  "videoSha256": "15449939f59f27afa0579f0e2fe7dfd54097ea33d9b39427bb3771dce68a8f43",
-  "captureMethod": "Playwright screencast of the guide-launched practice lab; caption, pointer and focus overlays only."
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 1,
+      "date": "2026-12-05",
+      "rows": 11,
+      "example": "CVE-2021-23017\tNGINX DNS resolver memory overwrite\tNGINX\t1.16.1\tA forged DNS response can cause a one-byte memory overwrite in the resolver."
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Security Vulnerability Explorer",
+  "preview": {
+    "text": "We'll find a vulnerability by severity and CVE code, distinguish its detection date from its reservation date, and inspect the affected device.",
+    "durationSeconds": 11
+  },
+  "durationSeconds": 67,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "ebb619152bae4f39959dfb8c7f7ced571cf4f7c771c078b1e95f0ba21403d5da",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

@@ -1,7 +1,11 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
   "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
     "width": 1440,
     "height": 810
   },
@@ -39,7 +43,37 @@
   "topic": "shadow",
   "networkRequests": 0,
   "pageErrors": 0,
-  "durationSeconds": 52,
-  "videoSha256": "1a5ba5828c880b6350e6c9f0215e6ea7ce4b01a704024002e2e4e14bd0f683d7",
-  "captureMethod": "Playwright screencast of the guide-launched practice lab; caption, pointer and focus overlays only."
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 3,
+      "date": "2026-12-05",
+      "rows": 15,
+      "example": "10.88.0.28\tARP Table\t2026-07-20\tDemo: Switch ARP Poll\tEdge Device 22\nnetd-0022\n\tNetwork Device\t10.77.0.22\t02:77:00:00:00:16\tAruba CX 6300\t20"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Shadow IT Explorer",
+  "preview": {
+    "text": "We'll trace an unidentified address to the device that observed it and export the evidence for an ownership check.",
+    "durationSeconds": 8
+  },
+  "durationSeconds": 64,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "8d5065773512de86b3124114ec68c6f58607dc688b14299a0b1688ea293caca9",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

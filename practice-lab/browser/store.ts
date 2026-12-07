@@ -16,7 +16,7 @@ export async function readJson<T>(relative: string): Promise<T> {
   if (!archive) archive = (window as any).JSZip.loadAsync(document.getElementById('practice-data')!.textContent!.trim(), { base64: true });
   if (!parsed.has(path)) parsed.set(path, archive.then(async zip => {
     const file = zip.file(path);
-    if (!file) throw Error('Missing bundled sample data: ' + path);
+    if (!file) throw Object.assign(new Error('Missing bundled sample data: ' + path), { code: 'ENOENT' });
     return JSON.parse(await file.async('string'));
   }));
   return parsed.get(path)! as Promise<T>;
@@ -24,7 +24,7 @@ export async function readJson<T>(relative: string): Promise<T> {
 export async function fileVersion(path: string) { return String(versions.get(path) ?? 0); }
 export async function loadStoreManifest() {
   const manifest = await readJson<any>('store.json');
-  if (manifest.format !== 'tsaat-json-store' || manifest.schemaVersion !== 2 || manifest.snapshots.length !== 8) throw Error('Invalid practice data bundle.');
+  if (manifest.format !== 'tsaat-json-store' || manifest.schemaVersion !== 2 || !manifest.snapshots?.length) throw Error('Invalid practice data bundle.');
   return { ...manifest, snapshots: [...manifest.snapshots].sort((a, b) => a.date.localeCompare(b.date)) };
 }
 export async function atomicWriteJson(path: string, value: unknown) {
@@ -34,4 +34,11 @@ export async function atomicWriteJson(path: string, value: unknown) {
 }
 export async function withStoreWriteLock<T>(task: () => Promise<T>): Promise<T> {
   const next = writer.then(task); writer = next.then(() => {}, () => {}); return next;
+}
+
+export function resetPracticeSettings() {
+  return withStoreWriteLock(async () => {
+    edited.clear();
+    versions.clear();
+  });
 }

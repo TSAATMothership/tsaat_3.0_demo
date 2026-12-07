@@ -1,7 +1,11 @@
 function refPage(group,id){
   const known={gloss:'terms',fix:'issues',keys:'shortcuts'};group=known[group]?group:'gloss';
   const tabs=Object.entries(known).map(([g,k])=>link('reference/'+g,ui(k),'seg'+(g===group?' on':''),g===group?'aria-current="page"':'')).join('');
-  const records=model[group].map(item=>{const k=group+'.'+item+'.';return `<details class="reference-item" id="ref-${item}" ${id===item?'open':''}><summary><span>${tx(k+'title')}</span>${icon('down',16)}</summary><p>${tx(k+'body')}</p></details>`;}).join('');
+  const records=model[group].map(item=>{
+    const k=group+'.'+item+'.';
+    const paragraphs=msg(k+'body').split(/\r?\n/).filter(Boolean).map(line=>`<p>${safe(line)}</p>`).join('');
+    return `<details class="reference-item" id="ref-${item}" ${id===item?'open':''}><summary><span>${tx(k+'title')}</span>${icon('down',16)}</summary>${paragraphs}</details>`;
+  }).join('');
   return crumb(ui('reference'))+heading(ui('guide'),ui('reference'),ui('referenceIntro'))+`<nav class="segments" aria-label="${ui('reference')}">${tabs}</nav><section class="ref-list">${records}</section>`;
 }
 function practice(){
@@ -19,9 +23,12 @@ function routeView(focus=false){
   else if(name==='roles')page=rolesPage();
   else if(name==='reference')page=refPage(id,item);
   else if(name==='practice')page=practice(id);
+  else if(name==='features')page=crumb('TSAAT Features')+ovWorkspaces();
   else if(name==='feature-guide'||name==='map'){page=featureGuidePage();nav='feature-guide';}
   else{page=overviewPage();nav='overview';}
   byId('main').innerHTML=page;
+  const picker=byId('ov-workspace-picker');
+  if(picker)picker.onchange=()=>{for(const panel of byId('ov-workspace-pages').children)panel.hidden=panel.dataset.ovWorkspace!==picker.value;};
   setupScopeVideo();
   setupOverview();
   linkGlossaryTerms(byId('main'));
@@ -34,12 +41,17 @@ function routeView(focus=false){
 }
 function setupSearch(){
   searchItems=[{title:overviewContent.title,category:u('guide'),icon:'overview',route:'overview',parts:[overviewContent.intro,...overviewContent.sections.flatMap(section=>[section.title,section.lead,...section.body]),...overviewContent.timeline.flatMap(item=>[item.date,item.title,item.body])]}];
-  function enter(pre,route,category,iconId){
+  const workspacePages=overviewContent.workspaces.groups?.flatMap(group=>group.pages)||[];
+  searchItems.push({title:'TSAAT Features',category:u('guide'),icon:'layers',route:'features',parts:['Phase 1 workspaces',...workspacePages.map(page=>page.label)]});
+  function enter(pre,route,category,iconId,extra=[]){
     const parts=[...copy].filter(([k])=>k.startsWith(pre+'.')&&k!==pre+'.title').map(([,v])=>v.text);
     const title=msg(pre+'.title');
-    searchItems.push({title,category,icon:iconId,route,parts});
+    searchItems.push({title,category,icon:iconId,route,parts:[...parts,...extra]});
   }
-  for(const [id,t] of Object.entries(model.topics))enter('t.'+id,'topic/'+id,u(t.group),t.icon);
+  for(const [id,t] of Object.entries(model.topics)){
+    const page=workspacePages.find(entry=>entry.topic===id);
+    enter('t.'+id,'topic/'+id,u(t.group),t.icon,page?[page.label,page.question,page.evidence,page.action,page.output].filter(value=>typeof value==='string'):[]);
+  }
   for(const [id,r] of Object.entries(model.roles))enter('r.'+id,'role/'+id,u('roleGroup'),r.icon);
   searchItems.push({title:u('practice'),category:u('guide'),icon:'lab',route:'practice',parts:[msg('lab.catch')]});
   for(const [g,label] of [['gloss','terms'],['fix','issues'],['keys','shortcuts']])for(const id of model[g])enter(g+'.'+id,'reference/'+g+'/'+id,u(label),'book');
@@ -80,7 +92,6 @@ document.addEventListener('click',e=>{
   if(el.dataset.example!==undefined){exampleChoice=Number(el.dataset.example);el.closest('.example-panel').outerHTML=workedExample(path()[1]);linkGlossaryTerms(byId('main'));document.querySelector('[data-example="'+exampleChoice+'"]').focus({preventScroll:true});return;}
   switch(el.dataset.action){
     case 'menu':setMenu(!document.body.classList.contains('menu-open'));break;
-    case 'search':searchDialog();break;
     case 'close':closeDialog();break;
   }
 });
@@ -113,7 +124,7 @@ async function start(){
       if(searchOpen)closeDialog();
       applyContent(parsed);
       if(searchOpen){
-        document.querySelector('.search-trigger').focus();
+        byId('main').focus({preventScroll:true});
         searchDialog();byId('query').value=query;results(query);
       }
     }catch{/* Keep the embedded guide if the separate workbook is unavailable. */}

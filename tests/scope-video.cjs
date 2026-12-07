@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
+const checkPreview=require('./walkthrough-preview.cjs');
 const {createHash}=require('node:crypto');
 const root=path.resolve(__dirname,'..'),url=pathToFileURL(path.join(root,'guide/TSAAT-User-Guide.html')).href;
 const out=path.join(root,'build/test-results');fs.mkdirSync(out,{recursive:true});
@@ -18,34 +19,43 @@ const out=path.join(root,'build/test-results');fs.mkdirSync(out,{recursive:true}
     const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.goto(url+'#topic/scope');
     const video=page.locator('#scope-video-player');await video.waitFor();
+    assert.ok((await page.locator('.scope-video-heading').innerText()).includes(capture.startingScope.managedNetwork));
     assert.equal(await video.getAttribute('src'),'scope-walkthrough.mp4');
     assert.equal(await video.evaluate(v=>v.paused&&!v.autoplay&&v.preload==='none'),true);
     assert.equal(await page.locator('[data-video-step]').count(),5);
+    const intro=page.locator('[data-video-start="0"]');
+    assert.equal(capture.introSeconds,4);
+    assert.equal(await intro.getAttribute('aria-current'),'step');
+    assert.match(await intro.innerText(),/Introduction/);
+    const scenarioStart=capture.introSeconds+capture.preview.durationSeconds;
+    const fourthStep=scenarioStart+3*capture.secondsPerStep;
     // Seeking works even before the first play request has loaded metadata.
     await page.locator('[data-video-step="3"]').click();
-    await page.waitForFunction(()=>Math.abs(document.querySelector('video').currentTime-39)<0.1);
-    assert.equal(await video.evaluate(v=>Math.round(v.duration)),65);
+    await page.waitForFunction(t=>Math.abs(document.querySelector('video').currentTime-t)<0.1,fourthStep);
+    assert.equal(await video.evaluate(v=>Math.round(v.duration)),capture.durationSeconds);
     assert.equal(await video.evaluate(v=>v.videoWidth),1440);
     assert.equal(await video.evaluate(v=>v.paused),true);
     await video.evaluate(v=>v.play());
-    await page.waitForFunction(()=>document.querySelector('video').currentTime>39.2);
+    await page.waitForFunction(t=>document.querySelector('video').currentTime>t+.2,fourthStep);
     await video.evaluate(v=>v.pause());
-    // Caption cues load locally; all five chapters have instruction text.
-    await video.evaluate(v=>{v.textTracks[0].mode='hidden';});
-    await page.waitForFunction(()=>document.querySelector('video').textTracks[0].cues?.length===10);
+    await checkPreview(page,video,capture);
     for(let i=0;i<5;i++){
       await page.locator(`[data-video-step="${i}"]`).click();
-      await page.waitForFunction(time=>Math.abs(document.querySelector('video').currentTime-time)<0.1,i*13);
+      await page.waitForFunction(time=>Math.abs(document.querySelector('video').currentTime-time)<0.1,scenarioStart+i*capture.secondsPerStep);
       assert.equal(await page.locator(`[data-video-step="${i}"]`).getAttribute('aria-current'),'step');
     }
     await page.locator('.scope-video-transcript summary').click();
-    assert.match(await page.locator('.scope-video-transcript').innerText(),/earliest one/);
+    assert.deepEqual(await page.locator('.scope-video-transcript li p').allTextContents(),capture.scenes.map(scene=>scene.captions.join(' ')));
+    assert.match(await page.locator('.interactive-steps').innerText(),/earliest one/);
     await page.locator('.scope-video-transcript summary').click();
-    await page.locator('[data-video-step="0"]').focus();await page.keyboard.press('Enter');
+    await intro.focus();await page.keyboard.press('Enter');
     await page.waitForFunction(()=>document.querySelector('video').currentTime<0.1);
+    assert.equal(await intro.getAttribute('aria-current'),'step');
+    await page.locator('[data-video-step="0"]').focus();await page.keyboard.press('Enter');
+    await page.waitForFunction(t=>Math.abs(document.querySelector('video').currentTime-t)<0.1,scenarioStart);
     await page.locator('.scope-video').screenshot({path:path.join(out,'scope-video-desktop.png')});
     const old=await video.elementHandle();
-    await page.locator('.breadcrumb').getByRole('link',{name:'TSAAT Feature Guide',exact:true}).click();
+    await page.locator('.breadcrumb').getByRole('link',{name:'TSAAT User Guide',exact:true}).click();
     await page.locator('.hero').waitFor();
     assert.equal(await old.evaluate(v=>v.paused&&!v.hasAttribute('src')),true);
     assert.equal(await page.locator('video').count(),0);
@@ -61,14 +71,17 @@ const out=path.join(root,'build/test-results');fs.mkdirSync(out,{recursive:true}
     await page.reload();await video.waitFor();
     assert.equal(await video.getAttribute('src'),'scope-walkthrough.mp4');
     await page.locator('[data-video-step="4"]').click();
-    await page.waitForFunction(()=>document.querySelector('video').currentTime===52);
-    await video.evaluate(v=>v.play());await page.waitForFunction(()=>document.querySelector('video').currentTime>52.2);await video.evaluate(v=>v.pause());
+    const fifthStep=scenarioStart+4*capture.secondsPerStep;
+    await page.waitForFunction(t=>Math.abs(document.querySelector('video').currentTime-t)<.05,fifthStep);
+    await video.evaluate(v=>v.play());await page.waitForFunction(t=>document.querySelector('video').currentTime>t+.2,fifthStep);await video.evaluate(v=>v.pause());
     // Relative paths also work for another topic after moving the guide and videos.
     await page.evaluate(()=>{location.hash='#topic/topology';});
     await page.locator('[data-video-step="5"]').click();
-    await page.waitForFunction(()=>document.querySelector('video').currentTime===65);
-    assert.equal(await video.evaluate(v=>Math.round(v.duration)),78);
-    await video.evaluate(v=>v.play());await page.waitForFunction(()=>document.querySelector('video').currentTime>65.2);await video.evaluate(v=>v.pause());
+    const topology=require('../assets/topology-walkthrough.json');
+    const sixthStep=topology.introSeconds+topology.preview.durationSeconds+5*topology.secondsPerStep;
+    await page.waitForFunction(t=>Math.abs(document.querySelector('video').currentTime-t)<.05,sixthStep);
+    assert.equal(await video.evaluate(v=>Math.round(v.duration)),topology.durationSeconds);
+    await video.evaluate(v=>v.play());await page.waitForFunction(t=>document.querySelector('video').currentTime>t+.2,sixthStep);await video.evaluate(v=>v.pause());
     await page.emulateMedia({reducedMotion:'reduce'});
     for(const width of [390,320]){
       await page.setViewportSize({width,height:844});

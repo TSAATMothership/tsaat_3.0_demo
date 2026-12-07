@@ -1,7 +1,11 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
   "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
     "width": 1440,
     "height": 810
   },
@@ -46,7 +50,49 @@
   "topic": "govern-vuln",
   "networkRequests": 0,
   "pageErrors": 0,
-  "durationSeconds": 65,
-  "videoSha256": "3e60105db30f192d5b856866ad0dce60e4cbc479fecf962ee109819a8ad2a877",
-  "captureMethod": "Playwright screencast of the guide-launched practice lab; caption, pointer and focus overlays only."
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 1,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "CVE-2024-38475\tApache HTTP Server mod_rewrite filesystem mapping weakness\tApache HTTP Server\t2.4.58\tSome server-context rewrite substitution"
+    },
+    {
+      "chapter": 3,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "SAMPLE-CVE-2024-18055\tSample scenario: UI-level validation bypass can produce incorrect audit metadata values.\tElasticsearch\t8.13\tUI-level v"
+    },
+    {
+      "chapter": 5,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "CVE-2024-34750\tTomcat HTTP/2 header handling denial of service\tTomcat\t10.1.19\tExcessive HTTP/2 headers can disrupt stream accounting and lea"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Security Vulnerability Insights",
+  "preview": {
+    "text": "We'll follow a severity count to its observations, check what's missing, and use the evidence to prepare a vulnerability briefing.",
+    "durationSeconds": 10
+  },
+  "durationSeconds": 79,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 11
+  },
+  "videoSha256": "b746507637075c756e49ff20275ad69b25f0b707afa48721d167068f7dc8cfc9",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

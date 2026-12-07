@@ -48,8 +48,8 @@ async function createGuidePdf(get, report=()=>{}){
   function tag(page,label,x,y,fill=teal){text(page,clean(label).toUpperCase(),x,y,CW,8.4,bold,fill,11);}
   function bookmark(key,page,top=42){destinations.set(key,{page,top});}
   function clickable(page,x,top,width,height,key){links.push({page,x,top,width,height,key});}
-  function addPage(section,dark=false){
-    const page=doc.addPage([W,H]);pages.push({page,section,dark});rect(page,0,0,W,H,dark?navy:paper);
+  function addPage(section,dark=false,at=pages.length){
+    const page=doc.insertPage(at,[W,H]);pages.splice(at,0,{page,section,dark});rect(page,0,0,W,H,dark?navy:paper);
     if(!dark){rect(page,0,0,7,H,teal);tag(page,'TSAAT / '+section,M,22,muted);rule(page,M,38,CW);}
     return page;
   }
@@ -105,7 +105,7 @@ async function createGuidePdf(get, report=()=>{}){
         rect(page,x+pad,top,w,23,i===1?teal:color('1E3D50'));text(page,label,x+pad+10,top+5,w-20,9,bold,white,11);
       }
     }else if(type==='scope'){
-      [['Network / system',w],['Security domain',w-18],['Snapshot',w-36]].forEach(([label,bw],i)=>{const left=x+(width-bw)/2,top=y+35+i*29;rect(page,left,top,bw,24,i===2?teal:color('1E3D50'));text(page,label,left+8,top+6,bw-16,8.7,bold,white,11);});
+      [['Network / system / service',w],['Security domain',w-18],['Snapshot',w-36]].forEach(([label,bw],i)=>{const left=x+(width-bw)/2,top=y+35+i*29;rect(page,left,top,bw,24,i===2?teal:color('1E3D50'));text(page,label,left+8,top+6,bw-16,8.7,bold,white,11);});
     }else if(type==='risk'){
       ['Records','Different CVEs','Affected endpoints'].forEach((label,i)=>{circle(page,x+22,y+45+i*31,6,i===0?mint:i===1?amber:white);text(page,label,x+36,y+39+i*31,width-48,9,bold,white,12);});
     }else{
@@ -128,7 +128,8 @@ async function createGuidePdf(get, report=()=>{}){
   // The evidence infographic is generated from the guide's editable worked examples.
   const numbers=addPage('Read the evidence');bookmark('numbers',numbers);index.push({key:'numbers',title:'Read the same evidence three ways'});
   let ny=pageHeading(numbers,'THE BIG IDEA','Count the right thing','A row, a product and a device are different things. These made-up examples show why the labels matter.');
-  for(const id of model.examples){
+  const countingExamples=['govern-soft','govern-end','govern-vuln'];
+  for(const id of countingExamples){
     const prefix='ex.'+id+'.';const title=get(prefix+'title'),desc=get(prefix+'desc').replace(/Select a measure[^.]*\.?/gi,'');
     ny=text(numbers,title,M,ny,CW,16,bold,ink,20)+6;ny=text(numbers,desc,M,ny,CW,10,regular,muted,14)+12;
     const cw=(CW-20)/3,counts=[0,1,2].map(i=>({value:get(prefix+'n'+i),label:get(prefix+'a'+i)}));
@@ -137,7 +138,7 @@ async function createGuidePdf(get, report=()=>{}){
     ny+=bh+22;
   }
   if(ny+48<BOTTOM)card(numbers,'A useful habit','Before quoting a total, say what is being counted, what was selected and which snapshot was used.',M,ny,CW,warm);
-  const topicOrder=content.topicOrder||['scope','navigate','tables','govern-end','explore-end','cmdb','shadow','govern-soft','explore-soft','govern-vuln','explore-vuln','topology','exports'];
+  const topicOrder=content.topicOrder;
   for(let ti=0;ti<topicOrder.length;ti++){
     const id=topicOrder[ti],topic=model.topics[id],pre='t.'+id+'.',extra=content.topicExtras[id]||{};
     report('Building walkthrough '+(ti+1)+' of '+topicOrder.length+'...');
@@ -165,10 +166,36 @@ async function createGuidePdf(get, report=()=>{}){
     ];
     if(extra.tip)sideBlocks.push({text:'GOOD TO KNOW',font:bold,size:8.5,fill:teal,gap:6},{text:extra.tip,size:9.7,leading:13.8,gap:18});
     side=flowing(section,title+' / Notes',sideBlocks.map(b=>({...b,x:sideX,width:sideW,keep:true})),side);
-    if(side.y+153<BOTTOM&&id!=='topology'){infographic(side.page,id==='shadow'?'records':extra.diagram||'flow',sideX,side.y,sideW);side.y+=153;}
-    const wordTop=Math.max(main.page===page?main.y:0,side.page===page?side.y:0)+8;
-    if(main.page===page&&side.page===page&&wordTop+45<BOTTOM){
-      rule(page,M,wordTop,CW);text(page,'Word help',M,wordTop+12,65,9,bold,teal);text(page,'New term? Jump to the glossary.',M+69,wordTop+12,CW-69,9,regular,muted);clickable(page,M,wordTop+9,CW,23,'glossary');
+    const hasTopicExample=model.examples.includes(id)&&!countingExamples.includes(id);
+    if(!hasTopicExample&&side.y+153<BOTTOM&&id!=='topology'){infographic(side.page,id==='shadow'?'records':extra.diagram||'flow',sideX,side.y,sideW);side.y+=153;}
+    let end=main.page===page&&side.page===page?{page,y:Math.max(main.y,side.y)}:null;
+    if(hasTopicExample){
+      const ex='ex.'+id+'.',exampleTitle=get(ex+'title'),description=get(ex+'desc');
+      const cases=[0,1,2].map(i=>({label:get(ex+'n'+i)+' | '+get(ex+'a'+i),body:get(ex+'b'+i)}));
+      const columnGap=14,columnWidth=(CW-2*columnGap)/3;
+      const exampleHeight=textHeight(exampleTitle,CW,12,bold,15)+4+textHeight(description,CW,9.7,regular,13)+10+
+        Math.max(...cases.map(c=>textHeight(c.label,columnWidth,10,bold,13)+4+textHeight(c.body,columnWidth,9.7,regular,13)));
+      if(!end||end.y+exampleHeight>BOTTOM)end=continuePage(section,title);
+      if(end.y+exampleHeight<=BOTTOM){
+        const examplePage=end.page;
+        let top=text(examplePage,exampleTitle,M,end.y,CW,12,bold,teal,15)+4;
+        top=text(examplePage,description,M,top,CW,9.7,regular,muted,13)+10;
+        cases.forEach((c,i)=>{
+          const x=M+i*(columnWidth+columnGap);
+          const bodyTop=text(examplePage,c.label,x,top,columnWidth,10,bold,ink,13)+4;
+          text(examplePage,c.body,x,bodyTop,columnWidth,9.7,regular,ink,13);
+        });
+        end.y+=exampleHeight;
+      }else{
+        // A long imported example can span pages with normal full-width paragraphs.
+        const blocks=[{text:exampleTitle,font:bold,size:12,fill:teal,gap:5,keep:true},{text:description}];
+        for(const c of cases)blocks.push({text:c.label,font:bold,gap:4,keep:true},{text:c.body});
+        end=flowing(section,title,blocks,end);
+      }
+    }
+    if(end&&end.y+53<BOTTOM){
+      const wordTop=end.y+8;
+      rule(end.page,M,wordTop,CW);text(end.page,'Word help',M,wordTop+12,65,9,bold,teal);text(end.page,'New term? Jump to the glossary.',M+69,wordTop+12,CW-69,9,regular,muted);clickable(end.page,M,wordTop+9,CW,23,'glossary');
     }
     if(laterSteps.length){
       const spread=addPage(section);let sy=pageHeading(spread,'TOPOLOGY / FOLLOW AND CAPTURE',title,'Read the links, inspect the detail, then capture a path someone else can check.',25);
@@ -192,7 +219,7 @@ async function createGuidePdf(get, report=()=>{}){
     if(y+cardHeight('Start with a question',question,CW)<BOTTOM)y=card(page,'Start with a question',question,M,y,CW,warm)+22;
     else {const state=flowing('Guides by role',title,[{text:'Start with a question',font:bold,size:12,keep:true},{text:question,size:11,leading:15}],{page,y});y=state.y;rolePage=state.page;}
     const blocks=[];
-    for(let i=1;i<=4;i++)blocks.push({text:String(i).padStart(2,'0')+'  '+get(pre+'s'+i),font:bold,size:13,fill:teal,gap:6,keep:true},{text:get(pre+'b'+i),size:11,leading:15.5,gap:18});
+    for(let i=1;i<=model.roles[id].links.length;i++)blocks.push({text:String(i).padStart(2,'0')+'  '+get(pre+'s'+i),font:bold,size:13,fill:teal,gap:6,keep:true},{text:get(pre+'b'+i),size:11,leading:15.5,gap:18});
     blocks.push({text:'YOUR HANDOFF',font:bold,size:9,fill:teal,gap:6,keep:true},{text:get(pre+'out'),size:11,leading:15.5,gap:16});
     const end=flowing('Guides by role',title,blocks,{page:rolePage,y});
     const personaTip="A role pathway suggests a useful order of tasks. The app's Persona setting controls which pages and actions you can see.";
@@ -247,14 +274,32 @@ async function createGuidePdf(get, report=()=>{}){
   }
   iy+=roadmapHeight+22;iy=text(contentsPage,'Jump to a page',M,iy,CW,18,bold,ink,24)+12;
   const colW=(CW-25)/2,half=Math.ceil(index.length/2);
+  const contentsSheets=[contentsPage],entries=[];
+  // Reserve continuation sheets before drawing any page numbers. Adding one
+  // shifts the destination folios of every topic that follows the contents.
   for(let column=0;column<2;column++){
-    let y=iy;const x=M+column*(colW+25);
+    let sheetIndex=0,y=iy;
+    const x=M+column*(colW+25);
     for(const entry of index.slice(column*half,(column+1)*half)){
-      const target=destinations.get(entry.key),number=pages.findIndex(p=>p.page===target.page)+1;
-      const h=Math.max(25,textHeight(entry.title,colW-28,9.6,regular,13)+10);
-      if(y+h>BOTTOM)throw Error('The contents text is too long. Shorten the guide titles and try again.');
-      text(contentsPage,entry.title,x,y,colW-28,9.6,regular,ink,13);text(contentsPage,String(number),x+colW-22,y,22,9.6,bold,teal,13);rule(contentsPage,x,y+h-5,colW);clickable(contentsPage,x,y-2,colW,h,entry.key);y+=h;
+      const h=textHeight(entry.title,colW-28,9.6,regular,13)+9;
+      if(y+h>BOTTOM){
+        sheetIndex++;
+        if(!contentsSheets[sheetIndex]){
+          const position=pages.findIndex(item=>item.page===contentsPage)+sheetIndex;
+          const page=addPage('Your route',false,position);
+          pageHeading(page,'Contents / continued','Jump to a page');
+          contentsSheets.push(page);
+        }
+        y=150;
+        if(y+h>BOTTOM)throw Error('A guide title is too long to fit on the contents page.');
+      }
+      entries.push({entry,page:contentsSheets[sheetIndex],x,y,h});y+=h;
     }
+  }
+  for(const {entry,page,x,y,h} of entries){
+    const target=destinations.get(entry.key),number=pages.findIndex(p=>p.page===target.page)+1;
+    text(page,entry.title,x,y,colW-28,9.6,regular,ink,13);text(page,String(number),x+colW-22,y,22,9.6,bold,teal,13);
+    rule(page,x,y+h-5,colW);clickable(page,x,y-2,colW,h,entry.key);
   }
   // Running folios and a return link on every inside page.
   for(const [i,entry] of pages.entries()){

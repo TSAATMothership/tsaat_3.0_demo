@@ -1,5 +1,7 @@
 * text=auto
 *.html text eol=lf
+# The recorded walkthroughs identify the generated lab by its exact bytes.
+guide/TSAAT-Practice-Lab.html binary
 *.js text eol=lf
 *.cjs text eol=lf
 *.json text eol=lf

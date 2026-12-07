@@ -6,7 +6,7 @@ exports.scenes=[
   {captions:['Read Coverage context and its required tool-check denominator.','One CI can require several checks; CIs without required mappings are outside the percentage.']},
   {captions:['Investigate unidentified nodes in Shadow IT Explorer.','Return to the briefing and Generate PDF to share the evidence and next steps.']},
 ];
-exports.run=async({app,ready,open,record,caption,point,click,download})=>{
+exports.run=async({requireRows,app,ready,open,record,caption,point,click,download})=>{
   const briefing=()=>open('End Point Insights','Governance');
   await record(0,async at=>{
     await at(.5,briefing);
@@ -20,29 +20,32 @@ exports.run=async({app,ready,open,record,caption,point,click,download})=>{
     await at(6.5,()=>caption(1,1));
     await at(7,()=>click(app.getByRole('link',{name:'Inspect missing mac address',exact:true})));
     await ready();
+    await requireRows();
     await at(9,()=>point(app.getByRole('button',{name:'Clear MAC Address filter',exact:true})));
   });
   await record(2,async at=>{
     await at(.5,briefing);
     await at(3,()=>click(app.getByRole('link',{name:'03Discovery evidence',exact:true})));
     await at(6.5,()=>caption(2,1));
-    await at(8,()=>click(app.getByRole('link',{name:'Review 37 older discoveries',exact:true})));
+    await at(8,()=>click(app.getByRole('link',{name:/^Review [\d,]+ older discoveries$/})));
     await ready();
+    await requireRows();
     await at(10,()=>point(app.getByRole('button',{name:'Export Excel',exact:true})));
   });
   await record(3,async at=>{
     await at(.5,briefing);
     await at(3,()=>click(app.getByRole('link',{name:'04Coverage context',exact:true})));
-    await at(5,()=>point(app.getByRole('img',{name:'91.6% required CI tool coverage',exact:true})));
+    await at(5,()=>point(app.getByRole('img',{name:/% required CI tool coverage$/})));
     await at(6.5,()=>caption(3,1));
-    await at(8,()=>point(app.getByRole('heading',{name:'962 of 1,050 required checks covered',exact:true})));
+    await at(8,()=>point(app.getByRole('heading',{name:/required checks covered$/})));
   });
   await record(4,async at=>{
     await at(1,()=>click(app.getByRole('link',{name:'Investigate unidentified nodes',exact:true})));
     await ready('Shadow IT Explorer');
+    await requireRows();
     await at(4,()=>point(app.locator('.endpoint-total')));
+    await at(5,briefing);
     await at(6.5,()=>caption(4,1));
-    await at(7,briefing);
-    await at(9,()=>download(app.getByRole('button',{name:'Generate End Point Insights PDF',exact:true})));
+    await at(6.5,()=>download(app.getByRole('button',{name:'Generate End Point Insights PDF',exact:true})));
   });
 };

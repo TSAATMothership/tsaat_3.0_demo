@@ -7,7 +7,7 @@ exports.scenes=[
   {captions:['Select a graph node to read its details and connections.','Explore from this CI changes the starting point. Choose a layout and use Fit graph.']},
   {captions:['Generate Impact Report for the current mode and starting CI or group.','The report includes the full graph and evidence. Keep its scope, snapshot and starting point together.']},
 ];
-exports.run=async({app,open,record,caption,point,click,download,assert})=>{
+exports.run=async({app,open,record,caption,point,click,download,assert,requireRows})=>{
   const graph=app.locator('.topology-canvas');
   const evidence=app.locator('summary').filter({hasText:'Relationship evidence'});
   await record(0,async at=>{
@@ -38,7 +38,7 @@ exports.run=async({app,open,record,caption,point,click,download,assert})=>{
     await at(4,()=>point(graph));
     await at(6.5,()=>caption(3,1));
     await at(8,()=>click(evidence));
-    await at(10,()=>point(app.getByRole('button',{name:'Filter Source CI',exact:true})));
+    await at(10,async()=>{await requireRows(evidence.locator('..').locator('table').first());await point(app.getByRole('button',{name:'Filter Source CI',exact:true}));});
   });
   await record(4,async at=>{
     await at(.3,()=>click(evidence));

@@ -1,7 +1,11 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
   "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
     "width": 1440,
     "height": 810
   },
@@ -9,28 +13,28 @@
   "scenes": [
     {
       "captions": [
-        "Expand Governance to see its three briefing pages.",
-        "Expand Discovery and open End Point Explorer."
+        "Select Governance Insights to collapse or expand its five briefing links.",
+        "Open End Point Explorer under Discovery to inspect the selected network."
       ],
       "title": "Open a sidebar group"
     },
     {
       "captions": [
-        "Check Persona when pages or actions seem to be missing.",
-        "Business Reporting shows the pages available to that persona."
+        "Choose Business Reporting in the Persona selector.",
+        "Its sidebar shows only the five Governance Insights pages."
       ],
       "title": "Check Persona"
     },
     {
       "captions": [
         "Choose All sections (no persona) to restore the full navigation.",
-        "If personas fail to load, use Retry loading personas when it appears."
+        "Return to End Point Explorer and check the records for Aegis Mesh North."
       ],
       "title": "Restore a missing page"
     },
     {
       "captions": [
-        "Apply a header selection with Update before leaving the page.",
+        "Add a second managed network, choose Update, and check the expanded inventory.",
         "Open another explorer: the applied network, domains and date carry across."
       ],
       "title": "Apply changes before moving on"
@@ -39,7 +43,55 @@
   "topic": "navigate",
   "networkRequests": 0,
   "pageErrors": 0,
-  "durationSeconds": 52,
-  "videoSha256": "ff9c86a80ed57b5584b6d509f309c775b26dd70bb85b5b12ee7ea6f753cfcccf",
-  "captureMethod": "Playwright screencast of the guide-launched practice lab; caption, pointer and focus overlays only."
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 1,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 3,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 4,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 4,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "GitLab Runner\t17.0\t/opt/gitlab-runner/17.0/bin/gitlab-runner\t2026-11-01\tDemo: Package Inventory\tServer 5\nsrv-0005\n\tProLiant DL380 Gen10\tUbun"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Find your way around TSAAT",
+  "preview": {
+    "text": "You'll see how a persona changes the sidebar, how to restore missing pages, and how network selections carry across workspaces.",
+    "durationSeconds": 10
+  },
+  "durationSeconds": 66,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "dab29db2e3ebd4e915c03df73308d70db9d4a93da213a2d02312d8fa7d4f15b5",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 3,
+  "updatedAt": "2026-12-07T00:00:00.000Z",
+  "personas": [
+    {
+      "id": "analyst",
+      "label": "Analyst",
+      "sections": ["cyber-security", "discovery", "findings", "observed-measures"],
+      "pages": [
+        "network-risk-profile",
+        "discovery-endpoints", "discovery-software", "discovery-vulnerabilities",
+        "discovery-compliance", "discovery-shadow-it", "discovery-topology", "discovery-tools",
+        "findings-register", "measures-kpi", "measures-spi"
+      ],
+      "popups": ["cmdb-details"]
+    },
+    {
+      "id": "life-cycle-management",
+      "label": "Life Cycle Management",
+      "sections": ["discovery", "governance"],
+      "pages": [
+        "discovery-endpoints", "discovery-software",
+        "governance-software-insights", "governance-endpoint-insights"
+      ],
+      "popups": ["cmdb-details"]
+    },
+    {
+      "id": "configuration-management",
+      "label": "Configuration Manager",
+      "sections": ["discovery", "governance", "observed-measures"],
+      "pages": [
+        "discovery-endpoints", "discovery-software", "discovery-compliance",
+        "discovery-shadow-it", "discovery-topology", "discovery-tools",
+        "governance-software-insights", "governance-endpoint-insights",
+        "governance-discovery-compliance-insights", "governance-modelling-insights"
+      ],
+      "popups": ["cmdb-details"]
+    },
+    {
+      "id": "dsoc-analyst",
+      "label": "DSOC Analyst",
+      "sections": ["cyber-security", "discovery", "findings", "observed-measures"],
+      "pages": [
+        "network-risk-profile",
+        "discovery-endpoints", "discovery-software", "discovery-vulnerabilities",
+        "discovery-compliance", "discovery-shadow-it", "discovery-topology", "discovery-tools",
+        "findings-register", "measures-kpi", "measures-spi"
+      ],
+      "popups": ["cmdb-details"]
+    },
+    {
+      "id": "business-reporting",
+      "label": "Business Reporting",
+      "sections": ["governance"],
+      "pages": [
+        "governance-software-insights", "governance-endpoint-insights", "governance-vulnerability-insights",
+        "governance-discovery-compliance-insights", "governance-modelling-insights"
+      ],
+      "popups": ["cmdb-details"]
+    }
+  ]
+}

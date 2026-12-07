@@ -1,60 +1,110 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
   "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
     "width": 1440,
     "height": 810
   },
   "secondsPerStep": 13,
   "scenes": [
     {
-      "title": "Open a page first",
       "captions": [
-        "Expand Discovery and choose End Point Explorer.",
-        "Choose Select managed networks to open the selection control."
-      ]
+        "Start in End Point Explorer with Aegis Mesh North on 5 December. Check the matching endpoint records.",
+        "Open Business Service in the header to see the available services."
+      ],
+      "title": "Open a page first"
     },
     {
-      "title": "Choose networks or ICT systems",
       "captions": [
-        "Search by name or ID, then tick the networks you need.",
-        "Choose Update. An ICT system selection would replace these networks."
-      ]
+        "Find Secure Email Gateway and tick its checkbox.",
+        "Choose Update. This service selects the ICT systems associated with it."
+      ],
+      "title": "Choose the terrain to include"
     },
     {
-      "title": "Set Security Domain",
       "captions": [
-        "Open Security Domain. Keep PROTECTED; untick SECRET and UNKNOWN.",
-        "Choose Update. Keep at least one domain and a network or ICT system."
-      ]
+        "Open Security Domain to review the included classifications.",
+        "Clear SECRET and choose Update to apply the remaining domains."
+      ],
+      "title": "Set Security Domain"
     },
     {
-      "title": "Check which snapshot was loaded",
       "captions": [
-        "Set Date to 4 November 2026, then check Snapshot on the page.",
-        "Snapshot is 31 October: the most recent saved data on or before the chosen date."
-      ]
+        "Set Date to 31 October 2026, a recorded weekly snapshot.",
+        "Check that the snapshot shows 31 October, then read the endpoint total for this service."
+      ],
+      "title": "Check which snapshot was loaded"
     },
     {
-      "title": "Keep the same selection as you work",
       "captions": [
-        "Open Installed Software Explorer. Your selections carry across.",
-        "Before sharing a result, check networks or systems, domains and the loaded snapshot."
-      ]
+        "Open Installed Software Explorer with the same applied filters.",
+        "Check that the service, domains and selected date carry across."
+      ],
+      "title": "Keep the same selection as you work"
     }
   ],
-  "selection": {
-    "networks": [
-      "Aegis Mesh North",
-      "Citadel Fusion Central"
-    ],
-    "securityDomain": "PROTECTED",
-    "requestedDate": "2026-11-04",
-    "loadedSnapshot": "2026-10-31"
-  },
+  "topic": "scope",
   "networkRequests": 0,
   "pageErrors": 0,
-  "durationSeconds": 65,
-  "videoSha256": "5d7654d9a696546603aad6a6a9cfa0105f9fbdad6ddd2019b4079673798cb1c6",
-  "captureMethod": "Playwright screencast of the guide-launched practice lab; caption, pointer and focus overlays only."
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 1,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 2,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 1\nsrv-0001\n\tServer\tSECRET\t10.77.0.101\t02:77:00:00:00:65\tProLiant DL380 Gen10\t2026-10-11\tDemo: Endpoint Agent\tVanguard Grid West"
+    },
+    {
+      "chapter": 3,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 20\nsrv-0020\n\tServer\tUNKNOWN\t10.77.0.120\t02:77:00:00:00:78\tThinkSystem SR650\t2026-11-06\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 4,
+      "date": "2026-10-31",
+      "rows": 50,
+      "example": "Server 20\nsrv-0020\n\tServer\tUNKNOWN\t10.77.0.120\t02:77:00:00:00:78\tThinkSystem SR650\t2026-10-30\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 5,
+      "date": "2026-10-31",
+      "rows": 50,
+      "example": "Docker Engine\t26.0\t/opt/docker-engine/26.0/bin/docker-engine\t2026-10-30\tDemo: Package Inventory\tServer 20\nsrv-0020\n\tThinkSystem SR650\tRHEL\t9"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Choose what to include",
+  "preview": {
+    "text": "We'll select the Secure Email Gateway, change the security domains and snapshot, then follow that scope into the software inventory.",
+    "durationSeconds": 10
+  },
+  "durationSeconds": 79,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 11
+  },
+  "videoSha256": "55f58469d06212030059ba9dda4073b6936c3ed63275e8b9f44aa13a858c4c56",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

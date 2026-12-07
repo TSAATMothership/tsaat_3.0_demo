@@ -212,7 +212,7 @@ function ovShadowWorkbench() {
  const scenarios=ovSection('shadow').options;
  return `<div class="ov-shadow-workbench"><div class="ov-explore-panel"><p class="ov-explore-prompt">Explore how the unknown is found</p><div class="ov-shadow-scenarios" role="group" aria-label="Choose a Shadow IT scenario">${scenarios.map((scenario,index)=>`<button type="button" data-ov-shadow-scenario="${index}" aria-pressed="${index===0}" aria-controls="ov-shadow-graphic ov-shadow-detail"><small>${String(index+1).padStart(2,'0')}</small><span>${ovEscape(scenario.label)}</span></button>`).join('')}</div><button type="button" class="ov-reveal-button" data-ov-shadow aria-pressed="false" aria-controls="ov-shadow-graphic ov-shadow-detail">${icon('scan',18)}<span>${scenarios[0].revealLabel}</span></button><div id="ov-shadow-detail" class="ov-live-detail ov-shadow-detail-grid" aria-live="polite" aria-atomic="true">${ovShadowReading()}</div></div><div class="ov-visual ov-shadow-visual ov-topology-visual" data-shadow="hidden" data-shadow-scenario="0">${ovExpandButton('shadow')}<div id="ov-shadow-graphic" class="ov-topology-scroll">${ovShadowArt()}</div><p class="ov-topology-note">Illustrative records and example IP addresses. An unmatched or unclassified address is a lead to investigate, not proof of malicious activity.</p></div></div>`;
 }
-function ovFilmButton(section) {if(!section.video)return '';return `<button type="button" class="ov-film-button" data-overview-video="${ovEscape(section.id)}" aria-label="Watch Video: ${ovEscape(section.title)}, ${Number(section.video?.duration || 24)} seconds" aria-haspopup="dialog" aria-controls="overview-video-dialog"><span class="ov-play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m7 4 9 6-9 6Z" fill="currentColor"/></svg></span><span>Watch Video<small>${Number(section.video?.duration || 24)} sec</small></span></button>`;}
+function ovFilmButton(section) {if(!section.video)return '';return `<button type="button" class="ov-film-button" data-overview-video="${ovEscape(section.id)}" aria-label="Watch Video: ${ovEscape(section.title)}, ${Math.ceil(section.video.duration)} seconds" aria-haspopup="dialog" aria-controls="overview-video-dialog"><span class="ov-play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m7 4 9 6-9 6Z" fill="currentColor"/></svg></span><span>Watch Video<small>${Math.ceil(section.video.duration)} sec</small></span></button>`;}
 function ovHeading(section) {const heading=section.parent?'h3':'h2';return `<div class="ov-heading-row"><${heading} id="ov-title-${ovEscape(section.id)}" tabindex="-1">${ovEscape(section.title)}</${heading}></div>`;}
 function ovKicker(section) {
  const kicker=`<p class="ov-kicker"><span>${ovEscape(section.number)}</span>${ovEscape(section.kicker)}</p>`;
@@ -255,6 +255,39 @@ function ovOriginsTimeline(timeline) {
   </div>
  </div>`;
 }
+function ovWorkspaces() {
+ const section=overviewContent.workspaces;
+ const groups=section.groups;
+ const options=groups.map(group=>`<optgroup label="${ovEscape(group.label)}">${group.pages.map(page=>`<option value="${ovEscape(page.topic)}">${ovEscape(page.label)}</option>`).join('')}</optgroup>`).join('');
+ const panels=groups.flatMap((group,groupIndex)=>group.pages.map((page,pageIndex)=>`
+   <article class="ov-workspace-detail" data-ov-workspace="${ovEscape(page.topic)}" aria-labelledby="ov-page-${ovEscape(page.topic)}" ${groupIndex||pageIndex?'hidden':''}>
+    <p class="ov-eyebrow">${ovEscape(group.label)}</p>
+    <h3 id="ov-page-${ovEscape(page.topic)}">${ovEscape(page.label)}</h3>
+    <p class="ov-workspace-question">${ovEscape(page.question)}</p>
+    <p>${ovEscape(page.evidence)}</p><p>${ovEscape(page.action)}</p>
+    <p class="ov-workspace-output">${ovEscape(page.output)}</p>
+    <div class="ov-workspace-links">
+     ${link('topic/'+page.topic,'Open the '+ovEscape(page.label)+' walkthrough '+icon('arrow',16),'inline-link')}
+     ${page.relatedTopic?link('topic/'+page.relatedTopic,'Read the '+tx('t.'+page.relatedTopic+'.title')+' guide '+icon('arrow',16),'inline-link'):''}
+    </div>
+   </article>`)).join('');
+ return `<section class="ov-workspaces" aria-label="Phase 1 workspaces">
+  ${heading(section.title,"TSAAT Features",section.body.join(" "))}
+  <div class="ov-workspace-reference">
+   <div class="ov-workspace-scope">
+    <label for="ov-workspace-picker">Workspace</label>
+    <select id="ov-workspace-picker" aria-controls="ov-workspace-pages">${options}</select>
+    <h3>Set the scope</h3>
+    <p>The app opens without a sign-in. Choose <strong>All sections (no persona)</strong> to see every workspace. A named persona controls which pages and drill-throughs you can open. ${link('reference/gloss/persona','See workspace access by persona','inline-link')}</p>
+    <p>Select a sidebar page, then choose one or more entries under <strong>Managed Network</strong>, <strong>ICT System</strong>, <strong>Mission Services</strong> or <strong>Business Service</strong>. Select <strong>Update</strong> to apply your choice. Selecting a different kind of scope replaces the previous selection.</p>
+    <p>A service follows recorded system and CI relationships. Check the resolved counts after changing Date or Security Domain. PROTECTED, SECRET and UNKNOWN are initially selected. A network, system and device can each have a different domain.</p>
+    <p>The lab includes 13 snapshots from 19 September to 5 December 2026. Date loads the most recent capture on or before the chosen day, or the earliest capture if you choose an earlier day. Read the snapshot date on the page.</p>
+    ${link('topic/scope','Scope and snapshots '+icon('arrow',14),'inline-link')}
+   </div>
+   <div id="ov-workspace-pages">${panels}</div>
+  </div>
+ </section>`;
+}
 function overviewPage() {
  const sections=overviewContent.sections.filter(section=>!section.parent),layers=ovOptions(overviewContent.layers),risk=ovOptions(ovSection('vulnerabilities').options),service=ovOptions(ovSection('services').options),benefits=ovOptions(overviewContent.benefits),timeline=overviewContent.timeline;
  const what=ovSection('what'),origins=ovSection('origins'),terrain=ovSection('terrain'),investigate=ovSection('investigate'),vulnerabilities=ovSection('vulnerabilities'),shadow=ovSection('shadow'),services=ovSection('services'),reporting=ovSection('reporting'),benefit=ovSection('benefits');
@@ -263,7 +296,7 @@ function overviewPage() {
  <div class="ov-introduction" data-ov-frame="introduction">
  <div class="ov-intro-tabs" role="tablist" aria-label="TSAAT introduction"><button type="button" role="tab" id="ov-intro-tab-what" data-ov-intro-tab="what" aria-selected="true" aria-controls="ov-what" tabindex="0">TSAAT v3.0 Phase 1 Overview</button><button type="button" role="tab" id="ov-intro-tab-origins" data-ov-intro-tab="origins" aria-selected="false" aria-controls="ov-origins" tabindex="-1">Where did it come from?</button></div>
  <section class="ov-section ov-intro" id="ov-what" data-ov-section="what" role="tabpanel" tabindex="0" aria-labelledby="ov-intro-tab-what">
- <div class="ov-intro-copy">${ovKicker(what)}<h1 tabindex="-1">${ovEscape(overviewContent.title)}</h1><div class="ov-kinetic" aria-hidden="true"><span>See the terrain.</span><span>Connect the story.</span></div>${ovHeading(what)}<p class="ov-lead">${ovEscape(what.lead)}</p><div class="ov-body">${ovParagraphs(what.body)}</div><div class="ov-intro-actions">${link('feature-guide','Open the Feature Guide '+icon('arrow',16),'button secondary')}<button type="button" class="ov-scroll-cue" data-ov-jump="origins">Explore the history</button></div></div>
+ <div class="ov-intro-copy">${ovKicker(what)}<h1 tabindex="-1">${ovEscape(overviewContent.title)}</h1><div class="ov-kinetic" aria-hidden="true"><span>See the terrain.</span><span>Connect the story.</span></div>${ovHeading(what)}<p class="ov-lead">${ovEscape(what.lead)}</p><div class="ov-body">${ovParagraphs(what.body)}</div><div class="ov-intro-actions">${link('feature-guide','Open the User Guide '+icon('arrow',16),'button secondary')}${link('features','Explore the Phase 1 workspaces','ov-scroll-cue')}</div></div>
  <div class="ov-visual ov-hero-visual">${ovHeroArt()}<div class="ov-visual-caption">A connected view of the cyber terrain.</div></div><div class="ov-process"><h3 id="ov-process-title">TSAAT Process</h3><ol aria-labelledby="ov-process-title"><li class="ov-process-step"><span>Understand the Cyber Terrain</span><small>Devices, networks and systems</small></li><li class="ov-process-step"><span>Investigate an issue or finding</span><small>Findings, unknowns and service impacts</small></li><li class="ov-process-step"><span>Turn insights into a report</span><small>Scope, filters and the right output</small></li></ol></div></section>
  <section class="ov-section ov-origins" id="ov-origins" data-ov-section="origins" role="tabpanel" tabindex="0" aria-labelledby="ov-intro-tab-origins" hidden>
  <div class="ov-section-top">${ovCopy(origins)}<div class="ov-era" aria-hidden="true"><span>2019</span><svg viewBox="0 0 200 30"><path d="M0 15h190m-15-12 15 12-15 12" fill="none" stroke="currentColor"/></svg><span>2027</span><small>A journey in visibility</small></div></div>
@@ -283,10 +316,11 @@ function overviewPage() {
  <section class="ov-section ov-reporting" id="ov-reporting" data-ov-frame="reporting" tabindex="0" data-ov-section="reporting" aria-labelledby="ov-title-reporting">
  <div class="ov-section-top">${ovCopy(reporting)}</div>${ovReportingWorkbench()}</section>
  <section class="ov-section ov-benefits" id="ov-benefits" data-ov-frame="benefits" tabindex="0" data-ov-section="benefits" aria-labelledby="ov-title-benefits">
- <div class="ov-section-top">${ovCopy(benefit)}</div><div class="ov-benefit-grid" role="group" aria-label="Explore TSAAT benefits">${benefits.map((item,index)=>`<button type="button" data-ov-benefit="${index}" aria-pressed="${index===0}" aria-controls="ov-benefit-detail"><span class="ov-benefit-number">${String(index+1).padStart(2,'0')}</span><strong>${ovEscape(item.label)}</strong><span class="ov-benefit-arrow" aria-hidden="true">↗</span></button>`).join('')}</div><div id="ov-benefit-detail" class="ov-live-detail ov-benefit-detail" aria-live="polite" aria-atomic="true">${ovDetail(benefits[0])}</div>${ovTakeaway(benefit)}<div class="ov-next"><div><p class="ov-eyebrow">MAKE IT PRACTICAL</p><h3>Now explore the tool.</h3><p>Turn the overview into a first step.</p></div><div>${link('feature-guide','Open the Feature Guide '+icon('arrow',18),'button primary')}${link('practice','Try the practice lab '+icon('ne',16),'button secondary')}</div></div></section>
+ <div class="ov-section-top">${ovCopy(benefit)}</div><div class="ov-benefit-grid" role="group" aria-label="Explore TSAAT benefits">${benefits.map((item,index)=>`<button type="button" data-ov-benefit="${index}" aria-pressed="${index===0}" aria-controls="ov-benefit-detail"><span class="ov-benefit-number">${String(index+1).padStart(2,'0')}</span><strong>${ovEscape(item.label)}</strong><span class="ov-benefit-arrow" aria-hidden="true">↗</span></button>`).join('')}</div><div id="ov-benefit-detail" class="ov-live-detail ov-benefit-detail" aria-live="polite" aria-atomic="true">${ovDetail(benefits[0])}</div>${ovTakeaway(benefit)}<div class="ov-next"><div><p class="ov-eyebrow">MAKE IT PRACTICAL</p><h3>Now explore the tool.</h3><p>Turn the overview into a first step.</p></div><div>${link('feature-guide','Open the User Guide '+icon('arrow',18),'button primary')}${link('practice','Try the practice lab '+icon('ne',16),'button secondary')}</div></div></section>
+
  <div class="ov-ending"><span>TSAAT</span><p>${ovEscape(overviewContent.sourceNote)}</p><button type="button" data-ov-jump="what">Back to the beginning ↑</button></div>
  <dialog id="overview-diagram-dialog" class="ov-diagram-dialog" aria-labelledby="ov-diagram-title"><div class="ov-diagram-heading"><div><p class="ov-eyebrow">EXPLORE THE DETAIL</p><h2 id="ov-diagram-title"></h2></div><button type="button" data-ov-close-diagram aria-label="Close diagram">${icon('close',22)}</button></div><div class="ov-diagram-zoom" role="group" aria-label="Diagram zoom"><button type="button" data-ov-zoom="out" aria-label="Zoom out">&minus;</button><output id="ov-diagram-scale" aria-live="polite">100%</output><button type="button" data-ov-zoom="in" aria-label="Zoom in">+</button><button type="button" data-ov-zoom="fit">Fit to view</button><span>Zoom in to inspect detail.</span></div><div id="ov-diagram-canvas" class="ov-diagram-canvas" tabindex="0" role="region" aria-label="Diagram fitted to view; zoom in to inspect and scroll"></div><p class="ov-diagram-caption">This is your selected view. Close the diagram to change its controls.</p></dialog>
- <dialog id="overview-video-dialog" class="ov-video-dialog" aria-labelledby="overview-film-title"><div class="ov-video-heading"><div><p class="ov-eyebrow">OVERVIEW VIDEOS</p><h2 id="overview-film-title"></h2></div><button type="button" class="ov-close-video" data-ov-close-video aria-label="Close video">${icon('close',24)}</button></div><div class="ov-film-frame"><video id="overview-film" controls playsinline preload="none"></video></div><p class="ov-film-status" role="status"></p><details class="ov-film-transcript"><summary>Read the video transcript</summary><div></div></details></dialog>
+ <dialog id="overview-video-dialog" class="ov-video-dialog" aria-labelledby="overview-film-title"><div class="ov-video-heading"><div><p class="ov-eyebrow">Narrated overview</p><h2 id="overview-film-title"></h2></div><button type="button" class="ov-close-video" data-ov-close-video aria-label="Close video">${icon('close',24)}</button></div><div class="ov-film-content"><div class="ov-film-frame"><video id="overview-film" controls playsinline preload="none" aria-labelledby="overview-film-title"></video></div><p class="ov-film-status" role="status"></p><details class="ov-film-transcript"><summary>Read the video transcript</summary><div></div></details></div></dialog>
  </div>`;
 }
 function disposeOverview() {
@@ -473,7 +507,7 @@ function setupOverview() {
  };
  const openVideo=(id,button)=>{
   const section=ovSection(id),film=section.video || {};if(!film.file)return;r.videoOpener=button;
-  root.querySelector('#overview-film-title').textContent=section.title;root.querySelector('.ov-film-status').textContent='A caption-led motion story. Use the video controls to pause, seek or view full screen.';
+  root.querySelector('#overview-film-title').textContent=section.title;root.querySelector('.ov-film-status').textContent='';
   r.video.pause();r.video.replaceChildren();r.video.src=film.file;if(film.poster)r.video.poster=film.poster;else r.video.removeAttribute('poster');
   if(film.captions){const track=document.createElement('track');track.kind='captions';track.srclang='en';track.label='English';track.default=false;let captionData=film.captions;
    if(captionData.startsWith('data:')){const comma=captionData.indexOf(',');captionData=captionData.slice(0,comma).includes(';base64')?new TextDecoder().decode(base64ToBytes(captionData.slice(comma+1))):decodeURIComponent(captionData.slice(comma+1));}
@@ -481,8 +515,8 @@ function setupOverview() {
   }
   const scenes=film.scenes || section.film || [];
   root.querySelector('.ov-film-transcript div').innerHTML=scenes.length?scenes.map(scene=>`<p><strong>${ovEscape(scene.headline)}</strong>${scene.subtitle?'<br>'+ovEscape(scene.subtitle):''}<br>${ovEscape(scene.body)}</p>`).join(''):ovParagraphs([section.lead,...section.body,section.takeaway]);
-  root.querySelector('.ov-film-transcript').open=false;r.dialog.showModal();syncReportPlayback();r.investigation?.sync();root.querySelector('[data-ov-close-video]').focus({preventScroll:true});
-  r.video.play().catch(()=>{if(r.dialog.open&&!r.video.error)root.querySelector('.ov-film-status').textContent='Select Play in the video controls to begin the video.';});
+  root.querySelector('.ov-film-transcript').open=false;r.dialog.showModal();r.dialog.querySelector('.ov-film-content').scrollTop=0;syncReportPlayback();r.investigation?.sync();root.querySelector('[data-ov-close-video]').focus({preventScroll:true});
+  r.video.play().catch(error=>{if(error.name==='NotAllowedError'&&r.dialog.open&&r.video.paused)root.querySelector('.ov-film-status').textContent='Select Play to hear the narration.';});
  };
  root.addEventListener('click',event=>{
   const button=event.target.closest('button');if(!button||!root.contains(button))return;
@@ -527,7 +561,10 @@ function setupOverview() {
   event.preventDefault();const tabs=[...root.querySelectorAll('[data-ov-intro-tab]')],index=tabs.indexOf(tab),next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
   showIntroTab(tabs[next].dataset.ovIntroTab);tabs[next].focus({preventScroll:true});updateScroll();
  },{signal});
- root.addEventListener('change',event=>{if(event.target.matches('[data-ov-chapter-select]'))jumpToChapter(event.target.value);},{signal});
+ root.addEventListener('change',event=>{
+  if(event.target.matches('[data-ov-chapter-select]'))jumpToChapter(event.target.value);
+
+ },{signal});
  r.diagram.addEventListener('cancel',event=>{event.preventDefault();closeDiagram();},{signal});
  r.diagram.addEventListener('close',()=>{r.canvas.replaceChildren();const button=r.diagramOpener;r.diagramOpener=null;if(button?.isConnected)button.focus({preventScroll:true});syncReportPlayback();r.investigation?.sync();},{signal});
  r.diagram.addEventListener('click',event=>{if(event.target!==r.diagram)return;event.stopPropagation();const box=r.diagram.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)closeDiagram();},{signal});

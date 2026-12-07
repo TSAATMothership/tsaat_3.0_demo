@@ -14,7 +14,7 @@ function practiceEntry(windowToken){
 }
 document.addEventListener('submit',event=>{
   if(event.target.id!=='lab-launch')return;event.preventDefault();
-  const popup=window.open('about:blank','_blank','popup,width=1360,height=900,resizable=yes,scrollbars=yes');
+  const popup=window.open('about:blank','_blank');
   const status=byId('launch-status');status.replaceChildren();
   if(!popup){status.textContent=msg('lab.blocked');return;}
   let url;

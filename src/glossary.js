@@ -12,7 +12,10 @@ const glossaryAliases={
   topology:['topology'],model:['models','model'],severity:['severity'],remediation:['remediation'],
   source:['discovery sources','discovery source','detection sources','detection source'],
   persona:['personas','persona'],utc:['UTC'],version:['software versions','software version'],
-  inventory:['inventory'],ict:['ICT systems','ICT system'],os:['operating systems','operating system']
+  inventory:['inventory'],ict:['ICT systems','ICT system'],os:['operating systems','operating system'],
+  kpi:['key performance indicators','key performance indicator','KPIs','KPI'],
+  spi:['security posture indicators','security posture indicator','SPIs','SPI'],
+  finding:['Findings Register'],priority:['remediation priorities','remediation priority'],service:['service scope']
 };
 function linkGlossaryTerms(root){
   const aliases=Object.entries(glossaryAliases).flatMap(([id,terms])=>terms.map(term=>({id,term})));

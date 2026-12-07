@@ -1,6 +1,6 @@
 {
   "source": "DSMR_TSAAT",
-  "commit": "bb46672a3c53916816f0b502638b265d93facda4",
+  "commit": "7c4338d863cecf5abd6dec588ac7e0f0300eb6d1",
   "snapshots": [
     {
       "id": 1,
@@ -33,9 +33,81 @@
     {
       "id": 8,
       "date": "2026-11-07"
+    },
+    {
+      "id": 9,
+      "date": "2026-11-14"
+    },
+    {
+      "id": 10,
+      "date": "2026-11-21"
+    },
+    {
+      "id": 11,
+      "date": "2026-11-28"
+    },
+    {
+      "id": 12,
+      "date": "2026-12-03"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-05"
     }
   ],
   "evidence": [
+    {
+      "file": "analytics/1.json",
+      "sha256": "6524b279f7fc1f183748c253b593de8429c57da65a648680387104a0555c3dfc"
+    },
+    {
+      "file": "analytics/10.json",
+      "sha256": "204ad50d3ffd2559d40c65d1e9fadae6aa7fe134558e178b4e98280fa14ef747"
+    },
+    {
+      "file": "analytics/11.json",
+      "sha256": "84981213774fac4ce40b900194ea299e7d22db16763a6a15d6e599ee7fd112de"
+    },
+    {
+      "file": "analytics/12.json",
+      "sha256": "bf4610be94e12c442c2eca0bdb3420609a7ed2e377fff9b04de3bd3c4e140379"
+    },
+    {
+      "file": "analytics/13.json",
+      "sha256": "934fd195c4ddd6d0e7eebd76c3524a1d262fd764cf10a8813d195185fd948aae"
+    },
+    {
+      "file": "analytics/2.json",
+      "sha256": "7e2335ddf051934614e968fe97973622b4cb814ef37c85014f3ec2b2c5faec53"
+    },
+    {
+      "file": "analytics/3.json",
+      "sha256": "c7403a1c4eec0393704bbb3a78bf4638e31653e9a7ad74ee74675056cdfa32db"
+    },
+    {
+      "file": "analytics/4.json",
+      "sha256": "1a23e68abf56c6ce2da8c17585e6e28986a8d54bc5d362570c2675a9bbb60e92"
+    },
+    {
+      "file": "analytics/5.json",
+      "sha256": "9b07905a2b81109a7b037d1144ea4b3930376457e37aef3f402e45e31197598e"
+    },
+    {
+      "file": "analytics/6.json",
+      "sha256": "6eebfdc3b41d1d1abcee40fccea8fbf45012ed903b7ef4898c0e5c331a285880"
+    },
+    {
+      "file": "analytics/7.json",
+      "sha256": "b1127691efe16ba6acd2625daa8044ff9e812a5e583f0dec4b1de46f6d93f54f"
+    },
+    {
+      "file": "analytics/8.json",
+      "sha256": "06e12720e074e8a56ac6e6ee99f9d91053a49acc8f7fb354e08e8ec1acbefd30"
+    },
+    {
+      "file": "analytics/9.json",
+      "sha256": "ead1b4fe2f9b63eecf9ebe8474c57dc91464d101a7b3c92d5fa1ea27a24c661e"
+    },
     {
       "file": "references/cmdb-attributes.json",
       "sha256": "bef599da1ac31fe37aa12e17f1623aadb017a0eaa83eb48e572a137083bb28b1"
@@ -58,53 +130,73 @@
     },
     {
       "file": "settings/personas.json",
-      "sha256": "92f8f04b4d566e5d3a66a9f3762747b2e999de6743c5bd5e0d6608b77144e85b"
+      "sha256": "7fbb6a173343eed87426a87830061164d88fef94156c493073bc0405571b23b2"
     },
     {
       "file": "snapshots/week-01.json",
-      "sha256": "5af3204fa1095a84952dcfa6a5bcafa4ca3948070425fcb519d011c1479c8ca1"
+      "sha256": "3eb19413d0d174094f39a065d481fd3e934563b8e1f8bf3786fe1b5f03df7868"
     },
     {
       "file": "snapshots/week-02.json",
-      "sha256": "449c7bd96205ac3e6a6bbb54f50d74ef798314b597492ba85fbd831b22a51947"
+      "sha256": "224bda240b47d058e90b41c489e18589f53b3fea0ec7b3c631a02f990a4d2a3d"
     },
     {
       "file": "snapshots/week-03.json",
-      "sha256": "dc565dd4873380d67142064c507abb9d97d78ac66a76761a992a574902c9ed30"
+      "sha256": "2fd86883a2392045b27d976ba38dc0f3b90022234810208837ed4dd1ef305ceb"
     },
     {
       "file": "snapshots/week-04.json",
-      "sha256": "9d52839206ce238eaead157afb502d728086b03476bdc4e9261813a68a81ed13"
+      "sha256": "b50a97389c464bfe3ea8d573a241538920ce15483f7fde1c659afd140330a235"
     },
     {
       "file": "snapshots/week-05.json",
-      "sha256": "985ece774de110d1f31c0131b88914ad2a0c8e5e1589d34affd80cf7593dea0f"
+      "sha256": "996454c79820cd8d9a320747df85dedc47634c7fb6abb8d1f22c894dd231a5dd"
     },
     {
       "file": "snapshots/week-06.json",
-      "sha256": "8e74c64fbc108de8484296968b7d37dd9d5a242318caeaf03c298af021632a31"
+      "sha256": "bc8525ce66564cc74db28a763f17ee0c5e089f3a336c9d83c3b8a9ab670ecaf0"
     },
     {
       "file": "snapshots/week-07.json",
-      "sha256": "27c7876cbd27c716f45b5e71c26fe232902007728c4571e66dd98f8eb9f8b55c"
+      "sha256": "a237ba511d36a7d8a0a57eab1e06484444f197d3d6b5c0c047d25fe5b0e49f2e"
     },
     {
       "file": "snapshots/week-08.json",
-      "sha256": "4014b99d098330cda8278abb7c4bf1f8a98c94e6b60b2d99814070ab7fb4853a"
+      "sha256": "5880055d708772534339068b2ac8ec34389d05e25126d31b4ac892d396b3edb4"
+    },
+    {
+      "file": "snapshots/week-09.json",
+      "sha256": "7a4d85c07dace1f90de5bc2e9d598d63f8e8b9641070b560b52e5b7c02a91a2d"
+    },
+    {
+      "file": "snapshots/week-10.json",
+      "sha256": "718fa4f5ecfa8d1144f4b6cdc7f01a616ea428b8ac21f0ebb8cb1bd3758ca932"
+    },
+    {
+      "file": "snapshots/week-11.json",
+      "sha256": "9543e3e7f38b6cd02d29cd525ee4f7fc7646467cbe30f697cc266fda6fb1d989"
+    },
+    {
+      "file": "snapshots/week-12.json",
+      "sha256": "40401bd4bf3c5bd56f3a13905b5252db6fea2e49bf4acd0eb041a3be5af1986c"
+    },
+    {
+      "file": "snapshots/week-13.json",
+      "sha256": "c075f7a42bde49d8aa4f1ff39129ffc1ce1f53161ceed4df4e5eadb962f689dd"
     },
     {
       "file": "store.json",
-      "sha256": "196b3ff7b02f87176797f10b85de1846f13485f6ecc1e90a0158e53139bdad6e"
+      "sha256": "6453bc56ed9523f1adf61fd1d1648a2a26b7580d4f7c7dea98bbdd4227037906"
     }
   ],
   "sourceFiles": [
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/api.ts",
-      "sha256": "64b807444b0b23abbb60a67e4bf3ac55b64e2273aabdef834f603f1ee4cb205e"
+      "sha256": "2cac9bc66e8b8c468637581137cd3afcb6522c0219b46a069a444606f3cf4e49"
     },
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/app.tsx",
-      "sha256": "9aaad98c1a53169fa1cdc22977a6d84760bba00e429fc384c33954df37705bb0"
+      "sha256": "87cf07aef8e569b05f8ccde75decb56893d6f738e88fa7f9b637c752f99037bf"
     },
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/empty.ts",
@@ -112,19 +204,23 @@
     },
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/image.tsx",
-      "sha256": "60c1dc05b10136dff78364cdf408e4bfe529a74c6baaf267b9183a78665e3c42"
+      "sha256": "2db13d0f6390a62271f08969c4a18872ff5dce65d12bd8703ecdc3344e0dd948"
     },
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/navigation.tsx",
-      "sha256": "9e37abd0638d3926b81ba0e964cc610aff435ccf0bf5307c45d65f265839d844"
+      "sha256": "cf8596ef10d6ace5058f7602e8f5242147e3fac60d4962a789b9f71beba8f1c1"
+    },
+    {
+      "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/pages.tsx",
+      "sha256": "0ef9c18694ed1482c9f29b3aa85fd4b212abf8b611db7f94ffb4f2c78a349dc0"
+    },
+    {
+      "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/practice-lab-footer.tsx",
+      "sha256": "3c3fc350352b95f4171178a6ea1589954ece94466a475a1435b8b3180c08c7b9"
     },
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/provider.ts",
-      "sha256": "ac681e15c904a6fc39b7dad4d78610c42e6b18f0981f6f2138a8bc8dbf1eda92"
-    },
-    {
-      "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/route-loading.ts",
-      "sha256": "1f17e2519699b3f60dd07c88bf26e37b35fca2dea79eb3cf8af09baadbde8c70"
+      "sha256": "bb95deacdd416662921f2212f9c401ee3ce663ef4b1ced611cdc96755205c948"
     },
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/server.ts",
@@ -132,35 +228,99 @@
     },
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/store.ts",
-      "sha256": "2691031431a6f96edff56dd2b7a004f65c91f443ebaaf76f1d1f9981bbf33866"
+      "sha256": "de9178c4341b9d2d72cdbba2513d7862af1e922c34a85680f0d0868b5e6d4a2d"
     },
     {
-      "file": "Database Schema/data/personas.json",
-      "sha256": "92f8f04b4d566e5d3a66a9f3762747b2e999de6743c5bd5e0d6608b77144e85b"
+      "file": "../DSMR_TSAAT_User_Guide/practice-lab/personas.json",
+      "sha256": "7fbb6a173343eed87426a87830061164d88fef94156c493073bc0405571b23b2"
+    },
+    {
+      "file": "Database Schema/data/finding-definitions.json",
+      "sha256": "40c6f9d068961fb36dbacc2fcc4cbd8a347997d892dd0831b6512692d581f986"
+    },
+    {
+      "file": "Database Schema/data/kpi-calculations.json",
+      "sha256": "8adba849c258e47b925361cb51880971df949c4076a56b109306087d818ea6ec"
+    },
+    {
+      "file": "Database Schema/data/kpi-definitions.json",
+      "sha256": "b01bedabdde6cc7b959420409c4509131d7051dba724133b51fde40e20107612"
+    },
+    {
+      "file": "Database Schema/data/kpi-report-detail-definitions.json",
+      "sha256": "64ca2562a3270950479fa1fd62268be937ef961dd08e33daae0717559d52c14f"
+    },
+    {
+      "file": "Database Schema/data/kpi-tasking.json",
+      "sha256": "86070a8b583c25f5c90592843b1b487c052cd1c9b32a0860bca57e5e6103da67"
+    },
+    {
+      "file": "Database Schema/data/measures-settings.json",
+      "sha256": "595da54fc0d7200ea990da64072dedb17471c5e49b9e467a526979506a22dd97"
+    },
+    {
+      "file": "Database Schema/data/severity-definitions.json",
+      "sha256": "903bbc989f31a2430ed27bfe044a3c15681aa1f9312d9e914cae9d4f8bf4ea7c"
+    },
+    {
+      "file": "Database Schema/data/spi-definitions.json",
+      "sha256": "264c1509d8dc108940255adc37a0b46bfdc01dfae8ad6d795039fbfcc2e59ec6"
+    },
+    {
+      "file": "Database Schema/data/spi-finding-classification-rules.json",
+      "sha256": "1f293fd38160be141eaa1e162775ad21955a74c01d40d33c30f37af2f8848c1f"
+    },
+    {
+      "file": "Database Schema/data/spi-report-detail-definitions.json",
+      "sha256": "e94403901d518ae880b46b0628c3b9f6cf8bbe828bcc0c45dcb02242ad310db2"
+    },
+    {
+      "file": "Database Schema/data/spi-rule-definitions.json",
+      "sha256": "357da2972ac0f8ba89d262e4fc14f785096a64c85e319faadc4cd0732f91f509"
+    },
+    {
+      "file": "Database Schema/data/spi-sql-calculations.json",
+      "sha256": "5225ccaee34c9e9768cb4b726bf6a672b50ba9aeda5884207c22e933e0ac4397"
     },
     {
       "file": "app/api/assets/cmdb-details/route.ts",
-      "sha256": "a98105d59f3c773d8e691e3e346be5037e112701dca8002078cad8754453f8af"
+      "sha256": "86a2390b268fc4e4ff6d3dc6aa1f323fe0b6b50cbe8edc9e1c005b86acffc262"
+    },
+    {
+      "file": "app/api/discovery-coverage/compliance/export/route.ts",
+      "sha256": "27a7b3c0e0826a88c4c033ba030af7f6022043e384b4d53a01e6ef812e23018a"
     },
     {
       "file": "app/api/discovery-coverage/endpoints/export/route.ts",
-      "sha256": "7635c23b506ba774cebe8b608a5982e299c893721ad6174cc9087054871d94fe"
+      "sha256": "4e1d168d16ee48a0e0de0a924e519473368243c04edc84d068b55b6053b1d6b3"
     },
     {
       "file": "app/api/discovery-coverage/installed-software/export/route.ts",
-      "sha256": "b5477fa8716ead355c7fd3000f2300cc14f7fe12e80896a5a66f3a89e5da3d37"
+      "sha256": "4ecb95a0fae3b324ad559840e9cbbd9aa71ba2afbdc763a6e14edd8f8d4d3765"
     },
     {
       "file": "app/api/discovery-coverage/security-vulnerabilities/export/route.ts",
-      "sha256": "5b239bff6e550960571f40f46f2708926f79d232feaeaaabe65dc1ff0289eaf7"
+      "sha256": "71639693ee811c341ee987e75fa3a898692bdf16e65ee1d84c86d4da970f804d"
     },
     {
       "file": "app/api/discovery-coverage/shadow-it/export/route.ts",
-      "sha256": "aac07e925241c4b14e805f44c2bf65904780c35f5ef1e0a59ba3123b2358303f"
+      "sha256": "d02b573f95fb21bfcca3d02a3a0c000669b4b057d6f0c8cb2428db38e6816ff0"
+    },
+    {
+      "file": "app/api/discovery-coverage/tool-assets/route.ts",
+      "sha256": "018b475917e91e77092b34faee3b63f8b16b496c0987357f1e962221c5529db9"
     },
     {
       "file": "app/api/discovery/installed-software-insights/report/route.ts",
-      "sha256": "28be2964451bc0d0205a7cd6d5588270bacbf3bcbbd175cee1258395679d3f11"
+      "sha256": "53743e89fd5a470ac5c005d8df4d87b3b1ed699ddef5e7b46bf172a8be927522"
+    },
+    {
+      "file": "app/api/findings/asset-details/route.ts",
+      "sha256": "3bc9736046567570ed27e90c033cd470d08e7547e7dfd68cad31e23a125e1c90"
+    },
+    {
+      "file": "app/api/findings/export/route.ts",
+      "sha256": "3cc4f50cc598d07481d781e92109ca920a06a60e11c1d988d84fdfe36d064da7"
     },
     {
       "file": "app/api/governance/end-point-insights/report/route.ts",
@@ -171,36 +331,168 @@
       "sha256": "9c5dfa20f4dc462cbbc31e72fde348091a61e04710953077bda3caf1be4fff04"
     },
     {
+      "file": "app/api/networks/remediation-report/route.ts",
+      "sha256": "149e09c6fc5cae6bb1ff66579575472029c73939ec60b664d9903d1df00e4e00"
+    },
+    {
       "file": "app/api/settings/personas/route.ts",
       "sha256": "b93c45fc7429ad135c870501fae5786f481dde966a0d93a4e318dd3417205fb4"
     },
     {
+      "file": "app/api/systems/remediation-report/route.ts",
+      "sha256": "bd047088f94ea9e64655b49c1a972ecfe25e5f35e92b467f93fb55b86bef9d24"
+    },
+    {
+      "file": "app/api/tasking-report/route.ts",
+      "sha256": "ac69ee1f42dc326b22a8955eb08f10e99d2fb739261d575584d41f07e9c8b4ed"
+    },
+    {
       "file": "app/api/workspace-options/route.ts",
-      "sha256": "4dbb17a7a0e84c5b6f7e2155ed6aeb8981242c99eeb851042cb1dc4f861100a5"
+      "sha256": "c899565152eb26e3f0c5473c65781b3f2cc86ce546bfb8207fc7e7ac2c9ab891"
+    },
+    {
+      "file": "app/api/workspace-service-scope/route.ts",
+      "sha256": "c38cd7f07ab9d7d4b1e4a6f44c3e685d87ffcb25d594150223325369412c5ce5"
+    },
+    {
+      "file": "app/cyber-cop/page.tsx",
+      "sha256": "85646a2b5e9a8f0a77d179895fa56393cbeb30cf85c48b9f8687b5dd99cf941e"
     },
     {
       "file": "app/discovery-coverage/page.tsx",
-      "sha256": "234a9ecca6f61965f7c7bd4a2bf75668290310ec6b2b88f22850d90cdb0026b4"
+      "sha256": "e4e51e1f462caf712df1d63b88b79a3417e3c27fe5ba0a4804bc5ea09d330462"
     },
     {
       "file": "app/documents/generate/page.tsx",
       "sha256": "c9d07d3a1d205789f0bc253ff69b34a787a500fe5605f715df7f70792c2c5eec"
     },
     {
+      "file": "app/findings/page.tsx",
+      "sha256": "f62e6d26576ebb3a27b9156434036a07bc2cd299272d05fdf4dcaf47be70c11a"
+    },
+    {
+      "file": "app/governance/discovery-compliance-insights/page.tsx",
+      "sha256": "0dac643f67ff7eb99f1eb5e75cc637746acfe37e7fea0136250e8257d1ad7e6f"
+    },
+    {
+      "file": "app/governance/discovery-insights/page.tsx",
+      "sha256": "cd35fd6bac2f1df38cd1bbb34b798a9f8d1a0674057b80d6639b8ab3886ad139"
+    },
+    {
       "file": "app/governance/end-point-insights/page.tsx",
-      "sha256": "8cb5c2a2d3ae28e8b82bd4935acb22bd81b6d572200be699703f08cb4d6b44e9"
+      "sha256": "fbe4ea2056ea02c320c64e2a360634c5cb2192b18bf441f3e7b65b4db7bce593"
+    },
+    {
+      "file": "app/governance/insights/page.tsx",
+      "sha256": "a5ff53cbf1ccfbf0359382d5caa83b9b4098fd0ac0edfd01fc2033e06a4bd6f8"
     },
     {
       "file": "app/governance/installed-software-insights/page.tsx",
-      "sha256": "d016894d4e6beab087c0eafdbb7cd23d627cb02c48f1ef2e0a2ebc9c1b7da43f"
+      "sha256": "ba70a00e3215bfc361474c780cdd9813c6637b8782ebf0310c741f0e58315f38"
+    },
+    {
+      "file": "app/governance/modelling-insights/page.tsx",
+      "sha256": "e03a2b29d1bb746f38326a4577390a07302ffa859bcf81fc5cb4abe78f57a94d"
+    },
+    {
+      "file": "app/governance/overview/page.tsx",
+      "sha256": "651b39f1468aa5801de1ec34cf93b97a6d9a584b24cdcbf984378b17326ae12e"
     },
     {
       "file": "app/governance/security-vulnerability-insights/page.tsx",
-      "sha256": "cf5089e24fe381430e106149ca40ad30fe15368cbfd75bcab744f9e3170b748b"
+      "sha256": "b5d3038c98b4e728c62f69398c0f0f50bd26e36a2e490c071d7176a0f667d289"
+    },
+    {
+      "file": "app/governance/trends/page.tsx",
+      "sha256": "9e9e9153223174bbd5ba54a25a211d4c6d94a54cc11765ef0c06d7317047a183"
+    },
+    {
+      "file": "app/ict-system-risk-profile/page.tsx",
+      "sha256": "8cc1801814d71986990f079605fbc929bad435ace30891e08462c1913ee2927a"
+    },
+    {
+      "file": "app/layout.tsx",
+      "sha256": "c62b2b8b74507b2f8295d317911b33bbae15890a0749f76f792711073650c2ed"
+    },
+    {
+      "file": "app/login/page.tsx",
+      "sha256": "bf6b31deabdec1164b32a384767fe5d2db272610072b89b745e101a1e27e74b7"
+    },
+    {
+      "file": "app/measures/page.tsx",
+      "sha256": "077c6a89bb630fc9ee83a983056abd9675b26455c8f9e8e7bdaaa1637ab70274"
+    },
+    {
+      "file": "app/measures/trends/page.tsx",
+      "sha256": "a72a72b8239f12e0c8f8919327326fd8ff40a0c4b95e0083d94ea14894e2bdec"
+    },
+    {
+      "file": "app/network-risk-profile/page.tsx",
+      "sha256": "a4d2d6f8eebc6a9d8a135c753d824b8827730a68bfb40127cc4f5a8af702d3b4"
+    },
+    {
+      "file": "app/networks/[networkId]/page.tsx",
+      "sha256": "a78ad10ae773990a1eeb6f8e91d5efdcaeaf9244306c3360d63163b6269ac0c7"
+    },
+    {
+      "file": "app/networks/page.tsx",
+      "sha256": "9696569f5fd3b737e19d0cbb90a2a80d69e4c40244f011bdf7313b56e7489d77"
+    },
+    {
+      "file": "app/page.tsx",
+      "sha256": "19deec5df9f4a95353081ef05ffb2c19733a8fa662505461748cced94c2dbecd"
+    },
+    {
+      "file": "app/report/page.tsx",
+      "sha256": "58c1ae115dde0d1133cc9f347214473a7da3d41e90d92e868c80f22efedeb3ef"
+    },
+    {
+      "file": "app/settings/page.tsx",
+      "sha256": "df7dbf956355780bd1515585f2c823650f8154cd4ebba58bee1c416e71c75806"
+    },
+    {
+      "file": "app/systems/[systemId]/page.tsx",
+      "sha256": "0de2ff3d696f8c588e918c3410c2d86cd0f5537885edd84e4b70e4f2b71a72b2"
+    },
+    {
+      "file": "app/systems/page.tsx",
+      "sha256": "9696569f5fd3b737e19d0cbb90a2a80d69e4c40244f011bdf7313b56e7489d77"
     },
     {
       "file": "components/cmdb-drill-through.tsx",
-      "sha256": "3040dc84d72a377650ec8196569e30dff3115941812ae155199494d6abd000d9"
+      "sha256": "359adaeb6d4a4ffdfc3fd9b8ba6f5f5c85cfc5b2d8b215cd1e2c27e2f5df0096"
+    },
+    {
+      "file": "components/coverage-by-tool-radar.tsx",
+      "sha256": "2d3de9a979cd503cc24c9b094dd4558397fc73ed5f26446854f9f07a1dbd507a"
+    },
+    {
+      "file": "components/coverage-doughnut.tsx",
+      "sha256": "7c6800f61f82a1ed186c2e5c898ecfb061b05ffd70e3ceee9cb718f753787fd1"
+    },
+    {
+      "file": "components/discovery-compliance-explorer.tsx",
+      "sha256": "f4a3872fd33cbfbd1dc2a21542715204e0f8a77fd9fcaaed8604da6fdacde725"
+    },
+    {
+      "file": "components/discovery-compliance-hero-art.module.css",
+      "sha256": "52d1e1d45d1b99ebc46fc22bf13a0a985fc720924ccd7d0193d4489844ed311d"
+    },
+    {
+      "file": "components/discovery-compliance-hero-art.tsx",
+      "sha256": "fd66a0cbce9eb78b8782f49ed92f31249a20fed462a699d1073c899cf3821cec"
+    },
+    {
+      "file": "components/discovery-compliance-insights.tsx",
+      "sha256": "bb89f1b5c86a2ca7c5277e6ed8ab5bab8c87e25cd66c7c488d907bdb02ae42e3"
+    },
+    {
+      "file": "components/discovery-coverage-ci-totals.tsx",
+      "sha256": "52229da049afe03b722226a8bd780cb660e8a797f4196f8dfc7a2795ac2c6794"
+    },
+    {
+      "file": "components/discovery-tool-coverage.tsx",
+      "sha256": "8ea796437c8bcb9f95058ba26425a563db3ec2a095d555a434114d0161ad1941"
     },
     {
       "file": "components/document-download-button.tsx",
@@ -212,39 +504,91 @@
     },
     {
       "file": "components/document-generation-page.tsx",
-      "sha256": "2ec8d8a3392f2d94d0f1fbb36b542584a544bb4adbdd6dee911c9ff5d5f7c5a7"
+      "sha256": "682e310f24a93cf6637f062f8f692175df6ef381e178b9fce891cf95a4296f3f"
     },
     {
       "file": "components/endpoint-explorer.tsx",
-      "sha256": "982e9e3d1c3cd4d71ec0ad3406b557bf55e14e4351c83011d31c936903d82fc3"
+      "sha256": "50b621273aceeab95d36a9e05354fa68b119852d3e6fb014bc5277a35793be91"
     },
     {
       "file": "components/endpoint-insights.tsx",
-      "sha256": "27de420f345d031fdc6666f4788e663ac942bf138975c9e191b5a260241bde35"
+      "sha256": "0dd6e3cea74fa3d2bfccb16d51c6e8fbafa1b80995f6de8eacf4c64103c897d8"
+    },
+    {
+      "file": "components/filter-loading-overlay.tsx",
+      "sha256": "0e3c977f8db0ca5252370c677b64f7ee46a2507fd06da410672bdc179b09111a"
+    },
+    {
+      "file": "components/finding-spi-details.tsx",
+      "sha256": "7695494a93105e3f0619cf1ef00d8d64050fa1d50a51b3543d3d10950fa63128"
     },
     {
       "file": "components/findings-data-table.tsx",
-      "sha256": "1fd2cc6f043e6b7011b2d35870d47350d25fd6f4687bd91f93660bba89747f5b"
+      "sha256": "aa156594fa2ef157e6d1556cdde196c663abb47bc130561cc2488fd45b6071d1"
+    },
+    {
+      "file": "components/findings-duration-panel.tsx",
+      "sha256": "54f2f6532d49bd7e7199810389bff7d7278abf7ac203fe2b9302f590ae7688db"
+    },
+    {
+      "file": "components/findings-register.tsx",
+      "sha256": "5c2a87eea1508acac7c0b99251bef001bb38c1f56f590563f554d45060aa259a"
+    },
+    {
+      "file": "components/fit-table-row.tsx",
+      "sha256": "c3a810bca7a0e623521fb0e7755041d61206c8496060af572a14afacd2293ad3"
     },
     {
       "file": "components/impact-graph-node-visual.tsx",
       "sha256": "c5461d3ed992d76a201821f4bc2fedc0e0cde1fe676aab0211cac23ee4e95637"
     },
     {
-      "file": "components/insights-report-button.tsx",
-      "sha256": "3e21696f8b0ed989eb2693964452df7e8efe0b9074928e978e6e7ae15c5888fb"
+      "file": "components/insights-hero-image.tsx",
+      "sha256": "5ff27c03629af639e2fe02eec4a2f8e398906d44dd64b5e871849b34df229cdf"
+    },
+    {
+      "file": "components/insights-masthead.tsx",
+      "sha256": "89db5bc6a0ad6772a18d9d24086bb784666a93f5d33cd459c8e19263854cea02"
     },
     {
       "file": "components/installed-software-explorer.tsx",
-      "sha256": "2449187ac34753adae180c557e55b6213ea483f487d2fc776a10e85ef1d954ef"
+      "sha256": "5100a24d75beee065c80a90da8aa1fe402f424ec4244329c8f6ff4ba20c46478"
     },
     {
       "file": "components/installed-software-insights.tsx",
-      "sha256": "132c4399484dba520770d8654e15ea979ac7247d1cc737868f7dc344195c565d"
+      "sha256": "51203d2f12b0224ba76da2ff5769911284e83efe1af807daf42cc3fc5dae136a"
     },
     {
       "file": "components/inventory-explorer-controls.tsx",
       "sha256": "c0ce61f854b7a59ca603e4e2fb1ef5c944d3b07b510b680136c56612dc7d04ca"
+    },
+    {
+      "file": "components/loading-overlay.tsx",
+      "sha256": "48be8e46b83cbda70092fbfc2ad4f005552c34b431084468447f1c98f4719253"
+    },
+    {
+      "file": "components/measure-scope-panel.tsx",
+      "sha256": "a6cf1e15e9574258155df6fe301b4cad0fc2127abae31e20b4a14eb5afda779b"
+    },
+    {
+      "file": "components/measures-explorer.tsx",
+      "sha256": "8d48f636e1cab09ce751f1fba239fb9e0b61666e277dd30f5ff7324f16c70b05"
+    },
+    {
+      "file": "components/modelling-hero-art.module.css",
+      "sha256": "3edfe6bb793f39f3dfc7a21339270f6269601261606d049a615d869234e08eb3"
+    },
+    {
+      "file": "components/modelling-hero-art.tsx",
+      "sha256": "c634671d8a43b82cc771e897eb4093b1d0bcb7db12008c20808379aeecf1a984"
+    },
+    {
+      "file": "components/modelling-insights.tsx",
+      "sha256": "3feafca174cf9d01de6180522104c2fa1a845f880c4ca318983cb24314b13f15"
+    },
+    {
+      "file": "components/network-risk-trend.tsx",
+      "sha256": "3c43442d1ccbdf97fde197108934a788c506e420fbe12f391197f60bccf4e8e2"
     },
     {
       "file": "components/persona-link.tsx",
@@ -263,8 +607,40 @@
       "sha256": "05c704ab51d5d1c155f4e71c749dc371af4427ca11f2099eca80b8a0c268f3b7"
     },
     {
+      "file": "components/quick-drill-throughs.tsx",
+      "sha256": "5f4b479a38195aefefe203644a51debe119d66e6e9aa52a8d08f4ead4cde3bd2"
+    },
+    {
+      "file": "components/remediation-priorities.tsx",
+      "sha256": "f49032503796f9e5fe59cd1b7546dfc66c52ec789b35e5578c077a17be04d5db"
+    },
+    {
       "file": "components/retired-feature.tsx",
       "sha256": "e2ae0e81e4a5b02f15a125506fc4bd8b541a40d578fcbaf3e7c9baeb6c163c93"
+    },
+    {
+      "file": "components/risk-dialog.tsx",
+      "sha256": "ed8fe46af4737ba409dd295d3a6f1d2c2bd4dc0a13c965c2e8e57018a8acf0a4"
+    },
+    {
+      "file": "components/risk-entity-details-panel.tsx",
+      "sha256": "36b3d8715da77d4dccf500c1cda9c2df77ad87ede305f35081d1381f44e6923f"
+    },
+    {
+      "file": "components/risk-profile-page.tsx",
+      "sha256": "e9400aa393e992e06db9043af209809bbdaaae684fa2d448fcf6f17a96742bbc"
+    },
+    {
+      "file": "components/risk-profile.tsx",
+      "sha256": "f5f9a7c814e9c2144da637a3c84a70c8d9866c8c1095e9103f9ae03cc2d6a364"
+    },
+    {
+      "file": "components/risk-scope-tables.module.css",
+      "sha256": "95d555a0d1b74db629060eb65fac79301a3f3212fa9e9ee3584f9803b4936215"
+    },
+    {
+      "file": "components/risk-scope-tables.tsx",
+      "sha256": "72af298492436b7b7b5df650fc1ee471462361f185d9739cded7ef1538d1acc4"
     },
     {
       "file": "components/route-ready-marker.tsx",
@@ -272,19 +648,19 @@
     },
     {
       "file": "components/security-vulnerability-explorer.tsx",
-      "sha256": "170231bc223e1bdcfc00abafc52fbdae6ac6fd11cc2462eee1ad801a1790adb7"
+      "sha256": "93c1f4ce42f785eec7deddb7d1504cd026dab6a639b3b17d093d17aad46d9fb3"
     },
     {
       "file": "components/shadow-it-explorer.tsx",
-      "sha256": "d148a4291cc6d2e2e19e4d824483e4b18dbe7bb57175e7d009c4be2c475f1aaf"
+      "sha256": "ed4a88003a07e9f302e66dc6a6afe5f16d2fc3de182b6f7cefd694192aede6b8"
     },
     {
       "file": "components/software-insights-briefing.tsx",
-      "sha256": "f9338abd86854c24153ddc22ee959c0f1505d3dbc9d9534dbdb66a3238e6d355"
+      "sha256": "d21126020ff8469c15c23369914dbe960fab8767694c1f246b3155db172e59b1"
     },
     {
       "file": "components/topology-explorer.tsx",
-      "sha256": "b43bd75d907ed501db0e00af236dc6e99786c3e9ec9f2ee4a0c057bcc56c0d78"
+      "sha256": "2de8e1841b1a9233b10eb2a06912e56c978055c58711585e64ad32d6e03d7367"
     },
     {
       "file": "components/topology-impact-report-button.tsx",
@@ -296,31 +672,43 @@
     },
     {
       "file": "components/vulnerability-insights.tsx",
-      "sha256": "474e7350feed6d06e2c2d2b2da9e933edc01baf1d557400e0c9be6872ebf2d8c"
+      "sha256": "e58df7f68c11e77e795706df9e8f6da41fcb6a1e9d5154c23ef677dec828c25c"
     },
     {
       "file": "components/workspace-filters.tsx",
-      "sha256": "3eb2efc440a81961030a9b3746781c4245acd4af351fdf1356ef3c1f7e587def"
+      "sha256": "6f696a82b25c68f638d195e0cb21db62cbb6cf7404961a648bf21278adae2055"
     },
     {
       "file": "components/workspace-header-controls.tsx",
-      "sha256": "7065ee171c2df487d9f6a344f4ea9732031f874dd6d0afb95bb2baf55e54ab1b"
+      "sha256": "e7d90551bb41c3eb09c69a9e45e8b254d6fdffc0a352fecbd9a9cfe1aa746d56"
     },
     {
       "file": "components/workspace-scope-notice.tsx",
-      "sha256": "512995f970c6da0dd1691cf3057a647f963b653919b39405372586e7212b3b95"
+      "sha256": "6a7b38ed8105f9935bc988fb081d102c1791a7c6363e5173309d7ce0db6f1a67"
     },
     {
       "file": "components/workspace-shell.tsx",
-      "sha256": "816ec35d9f2dad80904cdc85e4548a361357839e546bd1d6c7c786a618ca8b87"
+      "sha256": "66fad22a96cc05a7c0848ebaba3abae60eafbe2332a0d2e5f5d23984008c0579"
     },
     {
       "file": "components/workspace-tabs.tsx",
       "sha256": "b1e000858d2030fe4e56e46e836e70491e090df97fecc2df5aef03acd33914c5"
     },
     {
+      "file": "lib/actions.ts",
+      "sha256": "308df8f158e7400347c3aff0c86cb60f4c65d6d833023336461dee61753177bf"
+    },
+    {
+      "file": "lib/analytics.ts",
+      "sha256": "a02843e1976679a3f6fdf04e8e55957fcc0509e32426ed3f0f445c520bb6f058"
+    },
+    {
       "file": "lib/asset-taxonomy.ts",
       "sha256": "74996c41d5916c8284b14ab5e71f9b0f5162c67cfeeb9fced27e17edd5c39047"
+    },
+    {
+      "file": "lib/auth-redirect.ts",
+      "sha256": "e1f05503a7d2a6964415d97a6e4a79274b2502317c471b99fc85dfb2336d51ce"
     },
     {
       "file": "lib/browser-location.ts",
@@ -340,27 +728,59 @@
     },
     {
       "file": "lib/cmdb-model-ci.ts",
-      "sha256": "c313165198de848084c04385530949e4a3275dfb5b67c9c2ef12db23f7c16980"
+      "sha256": "526c1aba0e17c61133532ad6c0f3fcca9b1201dc9b0bdb6ce9485388b48f5de5"
     },
     {
       "file": "lib/cmdb-topology-navigation.ts",
-      "sha256": "065f2cdac618d8bfaac726711fc4929a262cf6ceace1cb26b265541e22f7c1b2"
+      "sha256": "e2813026685346bf2fabbf17aeddfea99138b3e71b921893abc3794e10bcc44f"
+    },
+    {
+      "file": "lib/constants.ts",
+      "sha256": "040bb340383f6bac921986d5b9f6ad7066f83f9a661da84f37e1e4c70322e3a2"
+    },
+    {
+      "file": "lib/coverage-tool-assets.ts",
+      "sha256": "8fe9e8d4a8559ca9e1c64d3d42b55b578ff76bd18f6eb354624af0299c9f6c00"
     },
     {
       "file": "lib/data-date.ts",
-      "sha256": "773c3cf052ffa6cb886cc639bc69e3b15e20ba7d7ca9670c5c5506a70b0c0d6e"
+      "sha256": "5a40aeec9c025dc8d62eb1202437735642a8be82fa79d4db8695420ff5f3cd93"
+    },
+    {
+      "file": "lib/device-report-pdf.ts",
+      "sha256": "7ea448402e8dc2c65ab3c9acd23adad34f66d4bea6065e5b269e209043ad3128"
+    },
+    {
+      "file": "lib/device-report.ts",
+      "sha256": "abe8deffb7426adf0f56a6d896380b787afe36a0b8042a88412eb78914a9437b"
+    },
+    {
+      "file": "lib/discovery-compliance-explorer.ts",
+      "sha256": "343568720d0173f872578d3b134f96a40dff9ff7ac97380b47295765f5a1ad8c"
+    },
+    {
+      "file": "lib/discovery-compliance-insights-data.ts",
+      "sha256": "8fef45688e6cfe8a8644dd46ec0aa317d411cac45f2b49f1ce68f0b9af422daf"
+    },
+    {
+      "file": "lib/discovery-compliance-workbook.ts",
+      "sha256": "262a7471bbfa0880d1cbc32982d6393e5f984b2e150b02457fc76113d05765bc"
+    },
+    {
+      "file": "lib/discovery-coverage-data.ts",
+      "sha256": "46c6900b8db8bbb8d59d930081c2410b28c62520cac012008e8727907c325005"
     },
     {
       "file": "lib/discovery-coverage.ts",
-      "sha256": "783a2c13869321439c2baf0e88ca68af0f232c0945a55b072a7a389685607802"
+      "sha256": "7b119d949c90a86be15ad4a1f838031e2a42e65bbc923ce92e6d373dbbfc870e"
     },
     {
       "file": "lib/discovery-explorer-links.ts",
-      "sha256": "9fdc8ee4ce0e3fa50e7d034b0e3ca2c348aa918de4c52600328e5aecf906ff1b"
+      "sha256": "1ce237f508dc37fc8d5d25b213395086edfcb066c33bdf317e6e1763cc87f0c0"
     },
     {
       "file": "lib/discovery-filter-scope.ts",
-      "sha256": "e2d2ffd163949bfd808181233fb1842d7f172344a9ae31d4d7e842840584505a"
+      "sha256": "45f451be0561ffa58d6b9a1ec270e761f3dd531475236076782217cb0f9742f7"
     },
     {
       "file": "lib/discovery-tools-settings.ts",
@@ -376,7 +796,7 @@
     },
     {
       "file": "lib/documents/document.worker.ts",
-      "sha256": "b4bc2a906995beee1ff34e3f536939fcf0d63014e07a4ffe76caa1d8a2e0e2dd"
+      "sha256": "1d7622bef1d2933ec08ef3adf6c0c355b946885a14943fd9c41db8c3aa246f63"
     },
     {
       "file": "lib/documents/insights.ts",
@@ -384,15 +804,23 @@
     },
     {
       "file": "lib/documents/protocol.ts",
-      "sha256": "4e2eea1f84fbd0bf1dd05921beefb08089221057f2f609ccf9ce90585af47c34"
+      "sha256": "4f92e4249b4bee9d4c8ce8419a552176f7059d932217e73f138bef05d4d59ac1"
     },
     {
       "file": "lib/documents/server-response.ts",
-      "sha256": "ab9b16c9b45725a7afe82404d27e759f68393839c99fffee56672efc43b57597"
+      "sha256": "aaaa6c4beb0294a163b5423ad2febf1d3700600e07c1789b1e65426aedb25120"
+    },
+    {
+      "file": "lib/documents/tasking-pdf.ts",
+      "sha256": "bf41955ae7534a8ed4f151e72fb815fa93fe41ced3d7862e7cccd9eeff1d57f0"
     },
     {
       "file": "lib/documents/workbooks.ts",
-      "sha256": "e1fa083e51fa0915b020403146c56325a60aa3e064de72040aefe075d3ecff95"
+      "sha256": "378b2fa44758ead56befc3dbfd1dc72e591f28379d10b40c25e458caacdaad84"
+    },
+    {
+      "file": "lib/endpoint-explorer-data.ts",
+      "sha256": "69f70278cb2502ce0f5f461055f94406529fcd2778b8d80c36a06af835b38b42"
     },
     {
       "file": "lib/endpoint-explorer-workbook.ts",
@@ -400,15 +828,51 @@
     },
     {
       "file": "lib/endpoint-explorer.ts",
-      "sha256": "d736901c3433015989f41787d27b30ccaa54c4524cea77a1d1a7675021bcfcb7"
+      "sha256": "80ae4502b9cfbefc1b66ad71c3839294d8bfd1c9337d3f86584380aef8da24a6"
     },
     {
       "file": "lib/explorer-table.ts",
-      "sha256": "d412d84ce3324d2208a14005fe9e3268384c6297f23e463476ceee5409e23df9"
+      "sha256": "d936cb30ffc6ef96fd357031ac38646107aefbb1638b3facea27538861ceb63b"
+    },
+    {
+      "file": "lib/finding-priority.ts",
+      "sha256": "304947f0fd070dd7ab42ddaa209c13c053ba440533c57068151d9acb0cf8cb96"
+    },
+    {
+      "file": "lib/findings-assets.ts",
+      "sha256": "0ee4c9c76882f63b5534643b2f99da307c87e7fef72bce6719557cbafe30154d"
+    },
+    {
+      "file": "lib/findings-config.ts",
+      "sha256": "6d17df973a70a32d3a4dfc127a5f4e1c1e9412871c9595f0669db88a5905cdb7"
+    },
+    {
+      "file": "lib/findings-csv.ts",
+      "sha256": "c06c5c933a53b5b2475f1fd125bfaed407f5b739b3f0f828e4960d425a5b6b5d"
+    },
+    {
+      "file": "lib/findings-display-configuration.ts",
+      "sha256": "dd3b9b1d8cfa0c95e063e1b1600b255a8fc8f6f8439e646ad7145c6b456e4076"
+    },
+    {
+      "file": "lib/findings-duration.ts",
+      "sha256": "4867f4c299b497404a39cb013e2393f658376524d648058ac40fbd171469ec6f"
+    },
+    {
+      "file": "lib/findings-normalization.ts",
+      "sha256": "c9da88d8715f1cf8c9816d92561649638d2518cdeffa4eb22c43d5e4c46f395b"
+    },
+    {
+      "file": "lib/findings-register-data.ts",
+      "sha256": "2d9c7be5c5f916ff483e05240be2f2e93b7de7ed8c513fa549b555ebe37391e5"
+    },
+    {
+      "file": "lib/findings-workbook.ts",
+      "sha256": "bfd36494112f296f79308b77ab019a9ffbb653f7f0e0fbbba407b8aa6b57d031"
     },
     {
       "file": "lib/insights-navigation.ts",
-      "sha256": "753381a20bafd0b9956496a4e182f3c25870a1f5d03d300ce650697db4c3913f"
+      "sha256": "3541a8be953f508a34d3e942315b451d4fd86928d9dc811f735465822819554f"
     },
     {
       "file": "lib/insights-pdf-theme.ts",
@@ -432,7 +896,7 @@
     },
     {
       "file": "lib/inventory-context-data.ts",
-      "sha256": "4c729f0996fc625f383af27c52600a4101242c901093a516fc6f588da290be16"
+      "sha256": "68e23a2f40959331f06f00f43a126f288500d4c7fd3547941785d25dfb55f61f"
     },
     {
       "file": "lib/inventory-context.ts",
@@ -448,15 +912,15 @@
     },
     {
       "file": "lib/inventory-insights-report-links.ts",
-      "sha256": "646d7b1c30563a8e37a64c7c49ffd0274d03a99091896bdad6dd19fcbd608745"
+      "sha256": "0e2b1f14af24cb7102abf9a3b57df7ab87858cc62a0ea29dba6c19cfc5d3d0e9"
     },
     {
       "file": "lib/inventory-insights-report.ts",
-      "sha256": "fc074e335396c60de25d3d3732a18ad02ef53d59bf2f95f32e062516885d2528"
+      "sha256": "1b0afa48d259ec8f52fe8f450c69c59c9e83061a67a3572543204f6448f4cd1b"
     },
     {
       "file": "lib/inventory-read-projections.ts",
-      "sha256": "1131cc44461f772feecc91781a3686b9e9b2f3ee3a045cfd95bcace83691c0df"
+      "sha256": "0d85966dc69e991b64da5c6402621fd51001c8dc26c731d0dbfc6a7a7e225946"
     },
     {
       "file": "lib/inventory-report-layout.ts",
@@ -472,7 +936,7 @@
     },
     {
       "file": "lib/json-store/data-loader.ts",
-      "sha256": "4b68de4c59ece7fa1f900bd7f5498e96ebf417b1959aff1826895db684cfbe65"
+      "sha256": "f5450d7ae09c068a0593b8b70d871a227a8d0cedb7b1de79c03b103c2d564470"
     },
     {
       "file": "lib/json-store/evaluations.ts",
@@ -480,7 +944,15 @@
     },
     {
       "file": "lib/json-store/files.ts",
-      "sha256": "917f495a11d960a6a2d84b6b6e7b82eb6b8e0063433340e2a0e71a2fd91ca2f2"
+      "sha256": "16a653934f3bd04fc5cad8c944a9d25e35743d2875a502652fd920b38e438026"
+    },
+    {
+      "file": "lib/json-store/observed-evidence.ts",
+      "sha256": "659cc2957734b14014e9274d62abb610a5d5ae10d86b8daa8df0410e58b1b039"
+    },
+    {
+      "file": "lib/json-store/observed-measures-configuration.ts",
+      "sha256": "96978de672666ff2a8faa8ccc9b0a84f54023262c88295eead88338713ba8585"
     },
     {
       "file": "lib/json-store/persona-settings.ts",
@@ -491,16 +963,80 @@
       "sha256": "9b75f0401329a9ccb0dca2664a411f88c6fd9c0fc53d6dc881017008323d81be"
     },
     {
+      "file": "lib/kpi-current-report-pdf.ts",
+      "sha256": "0f1d36108c59798ad16f646b956a294af89acee6223afe23faf7c1d221c5cc79"
+    },
+    {
+      "file": "lib/kpi-definitions.ts",
+      "sha256": "1b35a03207ed1c10773afce85d0d8df45e47fceaf1513fe7d5f4945fe7439fad"
+    },
+    {
+      "file": "lib/kpi-report-model.ts",
+      "sha256": "b1af0abf2b127beb9c6a636680b914d33b8cf8cc715a900c003ab042307843b2"
+    },
+    {
+      "file": "lib/kpi-scope.ts",
+      "sha256": "d9260f5dc5fcdfb7cbaca189e7395f00df46d1d9c2038dc5ef4e1596a11c2d78"
+    },
+    {
       "file": "lib/location-key.ts",
       "sha256": "8213ed310f54b2da21ee5cc7cc1691880d034e20dde7c5b77196e3b1a3d86795"
+    },
+    {
+      "file": "lib/measure-endpoint-selection.ts",
+      "sha256": "be0eddc29d6d99c8a7d7014f90f2067381438d9fbe22b024cc9ad7cc5711ae5f"
+    },
+    {
+      "file": "lib/measures-explorer-model.ts",
+      "sha256": "35f183cf5e496c4d6d29b38f1000f2aecef8a395cfcef41351350cddf9a1a171"
+    },
+    {
+      "file": "lib/measures-explorer.ts",
+      "sha256": "b0df1be5c7049a363ef5e728ac6d887dd1e0239ce6f8e56ce7e7391d35e1c367"
+    },
+    {
+      "file": "lib/measures-settings.ts",
+      "sha256": "3c7c3e0346c9d5a532027b3324e7e479fbde1f8d6c29b665e9991870d6b50b74"
+    },
+    {
+      "file": "lib/measures-tab-routing.ts",
+      "sha256": "a7e3adc33376095910bd46672ca818ef14d72d9f9338a7a3f57fc38ae1635a4b"
+    },
+    {
+      "file": "lib/measures.ts",
+      "sha256": "b3811c787b845df683ea2367e0291e7a9a0a925e8020bfa422504878eab47286"
+    },
+    {
+      "file": "lib/modelled-system-membership.ts",
+      "sha256": "2ae9779c204c589467f4cb9404b999475b36cc89d3c6385808b19bdd33f40ea1"
+    },
+    {
+      "file": "lib/modelling-insights-data.ts",
+      "sha256": "070b6706893db8523f3252423417c2080885748dfb46cccf2a12e9585ff8e213"
     },
     {
       "file": "lib/network-scope.ts",
       "sha256": "ebf805f07b0180c6073d74728ab58aa870d33bf7c8b5d7075c1485f61634c87f"
     },
     {
+      "file": "lib/observed-measures-configuration.ts",
+      "sha256": "1c0ad6d9a0f549d4c57b4a7f80ac57f2463523260a8a46cc0b4e2d5cb00bc8f3"
+    },
+    {
+      "file": "lib/observed-measures-data.ts",
+      "sha256": "74bd24c050d1f6d453ff45f340a6e082b1b36a17c42ecade06680575cd73cd43"
+    },
+    {
+      "file": "lib/observed-measures-evidence.ts",
+      "sha256": "52d0e6772f7142ace16cd92133934c804a303bcf4b1bac3092a8e353cd762900"
+    },
+    {
       "file": "lib/personas.ts",
-      "sha256": "f72e4ea75904788ff764cf9ce231722479001ce6839cbe25d303f27f0366c518"
+      "sha256": "7184f810969686b3045ffecd3f3d7c60faf62b6bea823cc7fd552f91c6150497"
+    },
+    {
+      "file": "lib/remediation-priorities.ts",
+      "sha256": "d93f57a9d5a40bcafdb1026bf0099ac8c48c6f58c1cbda19df759314c28fbc40"
     },
     {
       "file": "lib/report-template-pdf.ts",
@@ -509,6 +1045,34 @@
     {
       "file": "lib/retired-capabilities.mjs",
       "sha256": "64f418f9a47e6c7bd4ea88bb51eb0915df02d5c42e55c828081905b455e2201d"
+    },
+    {
+      "file": "lib/risk-assessment-links.ts",
+      "sha256": "ee505d7d13fa85eeeab0970e985e2947a936980ccaedc3e3bdee9b1c8544a49d"
+    },
+    {
+      "file": "lib/risk-profile-data.ts",
+      "sha256": "40626269af2d47c79e39165c33be519652274c915d3fd3ffd2809192c84f12b8"
+    },
+    {
+      "file": "lib/risk-profile.ts",
+      "sha256": "46182530a0f27cf1da824467e00884911f019434d8e5143cb1a3fba73a99577f"
+    },
+    {
+      "file": "lib/risk-remediation-pdf.ts",
+      "sha256": "73b7e6ca085fa5333d7ac28977180ab7921fbee032814a9f3eb62566a907220e"
+    },
+    {
+      "file": "lib/risk-remediation-report.ts",
+      "sha256": "435a0cc2b5c61b7133734dc2c0a645d3274a2bbed4a3c62154f170642ead9914"
+    },
+    {
+      "file": "lib/rollup.ts",
+      "sha256": "41721ef81c65a9efd2131351969266733b03c255b648e194358cffbf3bc09138"
+    },
+    {
+      "file": "lib/route-loading.ts",
+      "sha256": "d567bb861ada45031e2bf1c41b948fd2d72347e4299ef7dc27bcbc2e7dd8c186"
     },
     {
       "file": "lib/scoped-discovery-tool-coverage.ts",
@@ -528,7 +1092,7 @@
     },
     {
       "file": "lib/selectors.ts",
-      "sha256": "c8a81d1e1dbad6f5ffd10f954e5e91eda86f536ddd54ff5333c0cc9cc17aa8f6"
+      "sha256": "51939f829b7b726b6de0788e1aa099d9b2b0a185b8bc5e33e9f86c7a4251e6f8"
     },
     {
       "file": "lib/server-cache.ts",
@@ -543,12 +1107,40 @@
       "sha256": "ba1d746e30ce458bcefad2ab481cf39acf0f88853a414324ef7b999da4c30c2b"
     },
     {
+      "file": "lib/snapshot-observed-evidence.mjs",
+      "sha256": "f93bc9acb26bca1c62c3c7a05bd2f3c87d3b4cff02c46a644ca1c126727676c8"
+    },
+    {
       "file": "lib/software-insights-pdf.ts",
       "sha256": "ab5b25ca2ac8cc96f3e287a939e231ce8dcd61a45f2bbeffb6e1a4248b4d6637"
     },
     {
       "file": "lib/software-insights-report-data.ts",
-      "sha256": "0bd0cab3945e0563bc9b6511ddceee3c95f4c3d275399832b1766360344f39f4"
+      "sha256": "e595cbbb0fe50fa5edeb5d9465f32d56e3e7f57a199014ab42cc7ca585d20c17"
+    },
+    {
+      "file": "lib/spi-definitions.ts",
+      "sha256": "0d748f376f711022b58a17445a2a3820d7030031c4be847f1d5c74bf0c02f4df"
+    },
+    {
+      "file": "lib/spi-evaluation.ts",
+      "sha256": "52180605d6932c825cc1e491fc93dae2b6fb02fdf43c3ad8d8aaa5befa4a2ad2"
+    },
+    {
+      "file": "lib/spi-report-model.ts",
+      "sha256": "a2f6a4d1ecff5d6825a22748885543a059fcba5f815d9103ae85fbcaa5367fd3"
+    },
+    {
+      "file": "lib/spi-report-summary-pdf.ts",
+      "sha256": "baecb1e4a6855fb8ba946088c1f5aa72a92ec3c4bdb8c088183531d609ba4562"
+    },
+    {
+      "file": "lib/tasking-report-links.ts",
+      "sha256": "928f355f9f37bbed2b07cba3c378b00045f2379b4fa8d3736854254c7a30815f"
+    },
+    {
+      "file": "lib/tasking.ts",
+      "sha256": "4832cb7d43772f3d0ee29bb8cc66f636189b5a6a8857c17ea0fd2a5f3fd08fa1"
     },
     {
       "file": "lib/topology-explorer-data.ts",
@@ -556,7 +1148,7 @@
     },
     {
       "file": "lib/topology-explorer.ts",
-      "sha256": "d6701af5fac40c13ab43b1117b5264c35cea2ab8a22c52d2045c8bd564e65a2c"
+      "sha256": "41aa76c320fb1848b7dc187cba6fe964f5310f89d77b4951586bc7e12b4fa6b9"
     },
     {
       "file": "lib/topology-impact-pdf.ts",
@@ -576,7 +1168,19 @@
     },
     {
       "file": "lib/workspace-navigation.ts",
-      "sha256": "1bd8761c63324c3019771bf6774282bbbecdb8fefe2735f8b1f0fb67dbf9fdf9"
+      "sha256": "401fecead8bd090fdea712e57676218b4414569998f3d5b063c85c96ebd17020"
+    },
+    {
+      "file": "lib/workspace-request-scope.ts",
+      "sha256": "c708592e65cc2d0e1a416b5ab7a0375a9443e7185480474c06407d0388e68481"
+    },
+    {
+      "file": "lib/workspace-service-scope-data.ts",
+      "sha256": "62626b1f1d2571efbbef1cdf34ecf33fbf2ac5e34e6dd78dff85efd83bd49e2b"
+    },
+    {
+      "file": "lib/workspace-service-scope.ts",
+      "sha256": "8f65e908c3a7861a329a25776cf43285034b4b9e0051d5933fd9206552598da2"
     },
     {
       "file": "lib/xlsx-zip.ts",
@@ -586,15 +1190,19 @@
   "buildInputs": [
     {
       "file": "scripts/build_browser_lab.mjs",
-      "sha256": "efe657deac71b11bc7ea3c3368cae714c956234bee64f27b3b8b5a770bbd69e5"
+      "sha256": "ed9e1278c7358046b38a20b89c76bb334ced2bbd5c42c87a8e4ef4a719eeafc8"
+    },
+    {
+      "file": "practice-lab/personas.json",
+      "sha256": "7fbb6a173343eed87426a87830061164d88fef94156c493073bc0405571b23b2"
     },
     {
       "file": "practice-lab/browser/api.ts",
-      "sha256": "64b807444b0b23abbb60a67e4bf3ac55b64e2273aabdef834f603f1ee4cb205e"
+      "sha256": "2cac9bc66e8b8c468637581137cd3afcb6522c0219b46a069a444606f3cf4e49"
     },
     {
       "file": "practice-lab/browser/app.tsx",
-      "sha256": "9aaad98c1a53169fa1cdc22977a6d84760bba00e429fc384c33954df37705bb0"
+      "sha256": "87cf07aef8e569b05f8ccde75decb56893d6f738e88fa7f9b637c752f99037bf"
     },
     {
       "file": "practice-lab/browser/empty.ts",
@@ -602,27 +1210,31 @@
     },
     {
       "file": "practice-lab/browser/image.tsx",
-      "sha256": "60c1dc05b10136dff78364cdf408e4bfe529a74c6baaf267b9183a78665e3c42"
+      "sha256": "2db13d0f6390a62271f08969c4a18872ff5dce65d12bd8703ecdc3344e0dd948"
     },
     {
       "file": "practice-lab/browser/navigation.tsx",
-      "sha256": "9e37abd0638d3926b81ba0e964cc610aff435ccf0bf5307c45d65f265839d844"
+      "sha256": "cf8596ef10d6ace5058f7602e8f5242147e3fac60d4962a789b9f71beba8f1c1"
+    },
+    {
+      "file": "practice-lab/browser/pages.tsx",
+      "sha256": "0ef9c18694ed1482c9f29b3aa85fd4b212abf8b611db7f94ffb4f2c78a349dc0"
     },
     {
       "file": "practice-lab/browser/personas.ts",
       "sha256": "095ae414e2be5a108facd046c78382c7c14ddd8eba30ff108bf02f23cc0cb960"
     },
     {
+      "file": "practice-lab/browser/practice-lab-footer.tsx",
+      "sha256": "3c3fc350352b95f4171178a6ea1589954ece94466a475a1435b8b3180c08c7b9"
+    },
+    {
       "file": "practice-lab/browser/practice.css",
-      "sha256": "fa51e327f21a2a9fcba92cc0394088141714787aa5f57175ed7a938f6d70a18d"
+      "sha256": "b5ec65f21e90fdcb4640bb3ecb7224f3ed69554918c9affa7a4ae2195e15b550"
     },
     {
       "file": "practice-lab/browser/provider.ts",
-      "sha256": "ac681e15c904a6fc39b7dad4d78610c42e6b18f0981f6f2138a8bc8dbf1eda92"
-    },
-    {
-      "file": "practice-lab/browser/route-loading.ts",
-      "sha256": "1f17e2519699b3f60dd07c88bf26e37b35fca2dea79eb3cf8af09baadbde8c70"
+      "sha256": "bb95deacdd416662921f2212f9c401ee3ce663ef4b1ced611cdc96755205c948"
     },
     {
       "file": "practice-lab/browser/server.ts",
@@ -630,11 +1242,19 @@
     },
     {
       "file": "practice-lab/browser/store.ts",
-      "sha256": "2691031431a6f96edff56dd2b7a004f65c91f443ebaaf76f1d1f9981bbf33866"
+      "sha256": "de9178c4341b9d2d72cdbba2513d7862af1e922c34a85680f0d0868b5e6d4a2d"
     },
     {
       "file": "../DSMR_TSAAT/app/globals.css",
-      "sha256": "2dfed9b1b2b5fb181a0899be7b28afaae9cb11fa459c6581a59e176023d48b8e"
+      "sha256": "26fa5c6e7451efb4ca575af06deb2a9a781cdbb2a79cc16d801a9b55cd282422"
+    },
+    {
+      "file": "../DSMR_TSAAT/app/workspace-table-layout.css",
+      "sha256": "bbc424cc76aa6e249f30d1a858bf3ad76521885a5e7765a5f688f89b1458bbb9"
+    },
+    {
+      "file": "../DSMR_TSAAT/app/workspace-responsive-layout.css",
+      "sha256": "ef28ef08821b5ae01c40e77e79ee9e2b59630f7ff3dd5ca3556e244678c54df7"
     },
     {
       "file": "../DSMR_TSAAT/tailwind.config.ts",
@@ -646,7 +1266,7 @@
     },
     {
       "file": "../DSMR_TSAAT/scripts/setup-json-store.mjs",
-      "sha256": "a142546fc91afd127782094750761372d3ddfc231fe75672b5d95719606acac6"
+      "sha256": "7ffd011713cea4d66c174e75557cc8d7286552895c5721f2934ea03f8bee0bad"
     },
     {
       "file": "../DSMR_TSAAT/public/bg-topography.svg",
@@ -658,27 +1278,27 @@
     },
     {
       "file": "../DSMR_TSAAT/public/endpoint-evidence.svg",
-      "sha256": "815cd0f204a113fd0d96116472edfb08e01a43d0e78c5863907c0e8c5ffeca28"
+      "sha256": "ccacf37f2caa679a6314dafdf9efb8f47d134808302ed2dc9d5a619fd4f12f11"
     },
     {
       "file": "../DSMR_TSAAT/public/software-terrain.svg",
-      "sha256": "d4e05efdf83f4380e39748cc5863e2385230b94f0c37678312ec250885a15625"
+      "sha256": "de036868020291eca6fcbcd05651dd8b3593d645381f786b403f2586ea04cd82"
     },
     {
       "file": "../DSMR_TSAAT/public/vulnerability-evidence.svg",
-      "sha256": "61a6320c03c6b6d9c121c69d0546e3aece34fd21461cf969e61a7286a980a152"
+      "sha256": "927dde8b0b9429cd62fc9417c42907707383ca5b39bce8ac943970ac2d860b0a"
     },
     {
       "file": "../DSMR_TSAAT/public/insights-report-art/endpoint-evidence.png",
-      "sha256": "67dcd9fe3f3f6a6394ed1e7671ddb5b319e5cd5860c0a8f36fddfca1c206fa62"
+      "sha256": "60fd3e3b781541a7c6a217a3753435fd2d4f8891eeaabf4448746594c0ed0c86"
     },
     {
       "file": "../DSMR_TSAAT/public/insights-report-art/software-terrain.png",
-      "sha256": "418e9e4c61ec28b396b814c433b22f7dd7297987d028c0f1ee9ef1c2baa2bb1e"
+      "sha256": "9457bc957ee6d57f6170697db2b02efa89e937ff32e3d10b1c2492f24ac0874a"
     },
     {
       "file": "../DSMR_TSAAT/public/insights-report-art/vulnerability-evidence.png",
-      "sha256": "d55aeb3167c4623213d67e215bbd6335fd388ff0d1b78b03dc0c0d9c7a060c6b"
+      "sha256": "cbc689553cebaaea1a35e69ab287fe678413db1a05a581426e06e56b89a0fed3"
     }
   ],
   "dependencies": [
@@ -865,5 +1485,5 @@
     "node_modules/scheduler/cjs/scheduler.production.min.js",
     "node_modules/scheduler/index.js"
   ],
-  "htmlSha256": "da5fe5882350cab10d0c44141d554d18fdec7a736bb8ca5fa6839b6a56d4efff"
+  "htmlSha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c"
 }

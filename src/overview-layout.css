@@ -96,11 +96,37 @@
  .overview-page .ov-heading-row>.ov-film-button{width:44px;height:44px;padding:7px;justify-content:center}
  .ov-heading-row>.ov-film-button>span:nth-child(2){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+.overview-page .ov-workspaces{grid-template-columns:minmax(0,1fr)}
+.ov-workspace-reference{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1.6fr);gap:clamp(20px,3vw,42px);align-items:start}
+.ov-workspace-scope{border-top:1px solid var(--ov-line);padding:18px 2px 0}
+.ov-workspace-scope label,.ov-workspace-scope h3{display:block;color:#dcefea;font-size:16px;font-weight:650}
+.ov-workspace-scope h3{margin:24px 0 8px}
+.ov-workspace-scope select{width:100%;min-width:0;margin:8px 0 0;padding:10px 6px;border:1px solid #526e78;border-radius:5px;color:#e6f6f1;background:#112735;font:inherit}
+.ov-workspace-scope p,.ov-workspace-detail p{color:#bacdd2;line-height:1.58;margin:0 0 12px}
+.ov-workspace-scope p{font-size:14px}
+.ov-workspace-scope strong{color:#e6f3f2}
+.ov-workspace-detail{padding:clamp(18px,2.5vw,32px);border:1px solid #365864;border-top:3px solid #85d9c2;background:#0d2230;border-radius:7px}
+.ov-workspace-detail .ov-eyebrow{color:#83d7c2;margin:0 0 10px}
+.ov-workspace-detail h3{font-size:clamp(22px,2.5vw,32px);margin:0 0 8px;color:#ecf6f6;line-height:1.18;letter-spacing:-.025em}
+.ov-workspace-detail .ov-workspace-question{font-size:18px;color:#c7e6e5;font-weight:600;margin-bottom:18px}
+.ov-workspace-detail .ov-workspace-output{border-top:1px solid #365864;padding-top:14px}
+.ov-workspace-links{display:flex;flex-wrap:wrap;gap:8px 24px}
+.ov-workspace-reference .inline-link{color:#8ce3cf}
+@media(max-width:760px){
+ .ov-workspace-reference{grid-template-columns:minmax(0,1fr);gap:16px}
+ .ov-workspace-scope{display:contents}
+ .ov-workspace-scope label,.ov-workspace-scope select,#ov-workspace-pages{order:-1;margin:0}
+ .ov-workspace-scope p,.ov-workspace-scope h3{margin:0}
+}
 /* Printed pages flow naturally so all content remains available on paper. */
 @media print{
  .overview-page{padding-bottom:0}
  .overview-page [data-ov-frame]{height:auto;min-height:0;max-height:none;overflow:visible;scrollbar-gutter:auto}
  .overview-page .ov-introduction[data-ov-frame]{display:block;padding:0;overflow:visible}
  .overview-page .ov-introduction>.ov-section{overflow:visible;scrollbar-gutter:auto;min-height:0}
+ .ov-workspace-reference{display:block}
+ .ov-workspace-scope select,.ov-workspace-scope label{display:none}
+ .ov-workspace-detail[hidden]{display:block!important}
+ .ov-workspace-detail{break-inside:avoid;margin:12px 0}
  .overview-page [data-ov-frame] .ov-topology-scroll{height:auto;max-height:none;aspect-ratio:1200/580}
 }

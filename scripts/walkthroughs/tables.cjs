@@ -5,7 +5,7 @@ exports.scenes=[
   {captions:['Check the filter chips. Remove a chip or choose Clear all filters.','Use the search box to find a name, identifier or other recorded value.']},
   {captions:['Select a linked name to inspect its CMDB record, then close the panel.','Export Excel downloads every matching record, across all table pages.']},
 ];
-exports.run=async({app,open,record,caption,point,click,download,assert})=>{
+exports.run=async({requireRows,app,open,record,caption,point,click,download,assert})=>{
   await record(0,async at=>{
     await at(1,()=>open('End Point Explorer'));
     await at(4,()=>point(app.locator('.endpoint-total')));
@@ -13,12 +13,13 @@ exports.run=async({app,open,record,caption,point,click,download,assert})=>{
     await at(8,()=>point(app.getByRole('region',{name:'CI type summary chart'})));
   });
   await record(1,async at=>{
-    await at(1,()=>click(app.getByRole('button',{name:'CI type: Server, 135 records',exact:true})));
+    await at(1,()=>click(app.getByRole('button',{name:/^CI type: Server, [\d,]+ records?$/})));
     await at(4,()=>click(app.getByRole('button',{name:'Filter Security Domain',exact:true})));
     await at(6.5,()=>caption(1,1));
     await at(7,()=>click(app.getByRole('checkbox',{name:/^UNKNOWN /})));
     await at(10,()=>click(app.getByRole('button',{name:'Close Security Domain filter'})));
     await at(11,()=>point(app.getByRole('button',{name:'Clear Security Domain filter',exact:true})));
+    await requireRows();
   });
   await record(2,async at=>{
     await at(1,()=>point(app.getByRole('button',{name:'Clear Security Domain filter',exact:true})));

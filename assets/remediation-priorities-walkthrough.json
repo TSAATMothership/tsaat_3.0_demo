@@ -1,0 +1,85 @@
+{
+  "source": "guide/TSAAT-Practice-Lab.html",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
+    "width": 1440,
+    "height": 810
+  },
+  "secondsPerStep": 13,
+  "scenes": [
+    {
+      "captions": [
+        "Open Risk Profile and choose Remediation Priorities.",
+        "The total counts open findings for the selected network and snapshot."
+      ],
+      "title": "Open the priority chart"
+    },
+    {
+      "captions": [
+        "Column height shows workload. Each colour shows a severity within that priority.",
+        "Here P1 has high-risk findings. P2 has thirty critical findings."
+      ],
+      "title": "Read priority and severity"
+    },
+    {
+      "captions": [
+        "Add Citadel Fusion Central to plan work across both networks.",
+        "The chart updates. The P1 queue now contains thirty-two findings."
+      ],
+      "title": "Refocus the remediation queue"
+    },
+    {
+      "captions": [
+        "Older bands sit lower. Bar length counts findings in each band.",
+        "Select the oldest P1 bar to isolate thirty-one long-open findings."
+      ],
+      "title": "Isolate long-open findings"
+    }
+  ],
+  "topic": "remediation-priorities",
+  "networkRequests": 0,
+  "pageErrors": 0,
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 2,
+      "date": "2026-12-05",
+      "rows": 8,
+      "example": "P1\t17\tHigh Risk 17\t\n181+ days (17)"
+    },
+    {
+      "chapter": 4,
+      "date": "2026-12-05",
+      "rows": 31,
+      "example": "SPI 4\tProduction Server High Risk (Critical + Unsupported OS)\tP1\tHigh Risk\t28/05/2026 05:00:00 UTC\t\t191\tOpen\tassetName: Server 358 | assetTy"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Remediation Priorities",
+  "preview": {
+    "text": "We'll compare priority and severity, choose which findings to work on first, then use the days-open bars to find work that has waited too long.",
+    "durationSeconds": 11
+  },
+  "durationSeconds": 67,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "f9ac958567d30c16e788bb06a804138d19d85a09f1bdf5eb294231e72b0ae780",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+}

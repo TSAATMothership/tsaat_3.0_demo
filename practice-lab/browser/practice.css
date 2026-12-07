@@ -1,3 +1,51 @@
-.practice-banner{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:9px 20px;background:#143b3d;color:#cff9ed;border-bottom:1px solid #3e716a;font-size:13px;position:relative;z-index:50}.practice-banner strong{letter-spacing:.04em}.practice-learner{margin-left:auto;overflow-wrap:anywhere;max-width:30ch}.practice-banner button{border:1px solid #73a69a;border-radius:5px;padding:4px 10px}.practice-banner button:hover{background:#25544e}.practice-banner button:focus-visible{outline:2px solid white;outline-offset:3px}#practice-root>p{padding:30px;color:#d6e7eb}.workspace-content{min-width:0}@media(max-width:760px){.practice-banner{gap:8px;padding:8px 12px;font-size:12px}.practice-learner{max-width:20ch}}@media print{.practice-banner{display:none}}
+/* Match the source layout, whose workspace is a direct child of body. */
+#practice-root { display: contents; }
+.workspace-sidebar { container: practice-sidebar / size; }
+.practice-sidebar-views { display: contents; }
+/* When a wrapped header leaves little height, scroll the sidebar heading
+   together with the workspace links so the reset control stays reachable. */
+@container practice-sidebar (max-height: 14rem) {
+  .practice-sidebar-views { display: block; flex: 1; min-height: 0; overflow-y: auto; }
+  .practice-sidebar-views .workspace-navigation { width: 100%; overflow: visible; }
+}
+.practice-lab-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: auto;
+  padding: .6rem .9rem;
+  border-top: 1px solid var(--line);
+  background: #0b1e2e;
+}
+.practice-lab-footer h2,
+.practice-lab-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  white-space: nowrap;
+}
+.practice-lab-footer h2 {
+  color: #d1e8f5;
+  font-size: .84rem;
+  font-weight: 600;
+}
+.practice-lab-footer h2 svg { color: #7dd3dd; }
+.practice-lab-footer button {
+  min-height: 2.25rem;
+  padding: .35rem .65rem;
+  border: 1px solid #386078;
+  border-radius: .4rem;
+  background: #102a3c;
+  color: #bee9f5;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.practice-lab-footer button:hover { background: #193c50; }
+.practice-lab-footer button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+@media (pointer: coarse) {
+  .practice-lab-footer button { min-height: 2.75rem; }
+}
+.cmdb-record-link[aria-disabled="true"] { cursor: not-allowed; opacity: .7; text-decoration: none; }
 .practice-blocked{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 35% 20%,#163a42 0,transparent 65%),#0d1d29;color:#e9f5f5}.practice-blocked section{width:min(100%,620px);padding:clamp(24px,6vw,44px);border:1px solid #3d646b;border-radius:16px;background:#102732;box-shadow:0 18px 60px #020e1740}.practice-blocked-label{margin:0 0 14px;color:#91dfce;font-size:12px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}.practice-blocked h1{margin:0 0 18px;font-size:clamp(25px,5vw,36px);line-height:1.16;font-weight:650;letter-spacing:-.02em}.practice-blocked h1+p{margin:0;color:#c2d6df;font-size:16px;line-height:1.65;overflow-wrap:anywhere}.practice-blocked strong{color:#dff8f0;font-weight:600}
-.cmdb-record-link:disabled{color:#94a3b8;cursor:not-allowed;opacity:.65;text-decoration:none}

@@ -5,14 +5,15 @@ exports.scenes=[
   {captions:['Date Detected belongs to the observation on the endpoint.','Date CVE Code Created is the CVE reservation date; it is a different event.']},
   {captions:['Open the linked device name to check its CMDB context, then close the panel.','Valid CVE codes link to an external record. Export Excel shares the filtered observations.']},
 ];
-exports.run=async({app,open,record,caption,point,click,download})=>{
+exports.run=async({requireRows,app,open,record,caption,point,click,download})=>{
   await record(0,async at=>{
     await at(.5,()=>open('Security Vulnerability Explorer'));
-    await at(2,()=>click(app.getByRole('button',{name:'Severity: Medium, 124 records',exact:true})));
+    await at(2,()=>click(app.getByRole('button',{name:/^Severity: Medium, [\d,]+ records?$/})));
     const search=app.getByRole('searchbox',{name:'Search security vulnerabilities table'});
     await at(4,async()=>{await click(search);await search.pressSequentially('CVE-2021-23017',{delay:75});});
     await at(6.5,()=>caption(0,1));
     await at(8,()=>point(app.getByRole('region',{name:'Security vulnerabilities results'}).getByRole('status')));
+    await requireRows();
   });
   await record(1,async at=>{
     await at(1,()=>point(app.getByRole('button',{name:'Filter Affected Software',exact:true})));

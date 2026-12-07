@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'..'),guide=path.join(root,'guide'),results=pa
 const output=path.join(root,'output/pdf'),url=pathToFileURL(path.join(guide,'TSAAT-User-Guide.html')).href;
 fs.mkdirSync(results,{recursive:true});fs.mkdirSync(output,{recursive:true});
 const normal=text=>text.normalize('NFKC').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\u2192/g,'>').replace(/\u2264/g,' <= ').replace(/\u2265/g,' >= ').replace(/\u2260/g,' != ').replace(/\s+/g,' ').trim().toLowerCase();
-const relevant=key=>/^t\.[^.]+\.(?:title|short|interpret|output|[sb]\d+)$/.test(key)||/^r\./.test(key)||/^(?:gloss|fix|keys)\.[^.]+\.(?:title|body)$/.test(key)||key==='lab.instructions';
+const relevant=key=>/^t\.[^.]+\.(?:title|short|interpret|output|[sb]\d+)$/.test(key)||key.startsWith('ex.remediation-priorities.')||/^r\./.test(key)||/^(?:gloss|fix|keys)\.[^.]+\.(?:title|body)$/.test(key)||key==='lab.instructions';
 
 async function workbook(page,changes={}){
  const zip=await JSZip.loadAsync(fs.readFileSync(path.join(guide,'TSAAT-Guide-Text.xlsx'))),file='xl/worksheets/sheet2.xml';

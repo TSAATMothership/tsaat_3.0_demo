@@ -142,6 +142,106 @@
         "shadow",
         "exports"
       ]
+    },
+    "risk-profile": {
+      "group": "cyber",
+      "icon": "shield",
+      "art": "terrain",
+      "n": 4,
+      "links": [
+        "remediation-priorities",
+        "findings",
+        "spis",
+        "compliance"
+      ]
+    },
+    "remediation-priorities": {
+      "group": "cyber",
+      "icon": "flag",
+      "art": "vulnerability",
+      "n": 4,
+      "links": [
+        "risk-profile",
+        "findings",
+        "spis"
+      ]
+    },
+    "findings": {
+      "group": "find",
+      "icon": "flag",
+      "art": "vulnerability",
+      "n": 4,
+      "links": [
+        "spis",
+        "cmdb",
+        "risk-profile"
+      ]
+    },
+    "compliance": {
+      "group": "dis",
+      "icon": "check",
+      "art": "endpoint",
+      "n": 4,
+      "links": [
+        "tool-coverage",
+        "govern-compliance",
+        "cmdb"
+      ]
+    },
+    "tool-coverage": {
+      "group": "dis",
+      "icon": "radar",
+      "art": "endpoint",
+      "n": 4,
+      "links": [
+        "compliance",
+        "govern-compliance",
+        "exports"
+      ]
+    },
+    "kpis": {
+      "group": "meas",
+      "icon": "table",
+      "art": "terrain",
+      "n": 4,
+      "links": [
+        "spis",
+        "risk-profile",
+        "exports"
+      ]
+    },
+    "spis": {
+      "group": "meas",
+      "icon": "shield",
+      "art": "vulnerability",
+      "n": 4,
+      "links": [
+        "kpis",
+        "findings",
+        "risk-profile"
+      ]
+    },
+    "govern-compliance": {
+      "group": "gov",
+      "icon": "check",
+      "art": "endpoint",
+      "n": 4,
+      "links": [
+        "compliance",
+        "tool-coverage",
+        "govern-end"
+      ]
+    },
+    "govern-modelling": {
+      "group": "gov",
+      "icon": "network",
+      "art": "terrain",
+      "n": 4,
+      "links": [
+        "topology",
+        "cmdb",
+        "scope"
+      ]
     }
   },
   "roles": {
@@ -150,8 +250,8 @@
       "color": "amber",
       "links": [
         "scope",
-        "govern-end",
-        "govern-vuln",
+        "risk-profile",
+        "findings",
         "exports"
       ]
     },
@@ -160,7 +260,7 @@
       "color": "teal",
       "links": [
         "scope",
-        "explore-end",
+        "tool-coverage",
         "shadow",
         "exports"
       ]
@@ -170,7 +270,7 @@
       "color": "violet",
       "links": [
         "scope",
-        "topology",
+        "govern-modelling",
         "topology",
         "exports"
       ]
@@ -179,8 +279,8 @@
       "icon": "scan",
       "color": "blue",
       "links": [
-        "govern-vuln",
-        "explore-vuln",
+        "findings",
+        "spis",
         "cmdb",
         "exports"
       ]
@@ -197,14 +297,29 @@
     "gov": [
       "govern-soft",
       "govern-end",
-      "govern-vuln"
+      "govern-vuln",
+      "govern-compliance",
+      "govern-modelling"
     ],
     "dis": [
       "explore-end",
       "explore-soft",
       "explore-vuln",
+      "compliance",
       "shadow",
-      "topology"
+      "topology",
+      "tool-coverage"
+    ],
+    "cyber": [
+      "risk-profile",
+      "remediation-priorities"
+    ],
+    "find": [
+      "findings"
+    ],
+    "meas": [
+      "kpis",
+      "spis"
     ]
   },
   "gloss": [
@@ -237,7 +352,12 @@
     "version",
     "inventory",
     "ict",
-    "os"
+    "os",
+    "kpi",
+    "spi",
+    "finding",
+    "priority",
+    "service"
   ],
   "fix": [
     "blank",
@@ -247,7 +367,9 @@
     "nopath",
     "failure",
     "nocount",
-    "old"
+    "old",
+    "measure",
+    "kpicount"
   ],
   "keys": [
     "tab",
@@ -258,7 +380,8 @@
   "examples": [
     "govern-soft",
     "govern-end",
-    "govern-vuln"
+    "govern-vuln",
+    "remediation-priorities"
   ],
   "glossExtensions": [
     "terrain",
@@ -278,6 +401,31 @@
     "version",
     "inventory",
     "ict",
-    "os"
+    "os",
+    "kpi",
+    "spi",
+    "finding",
+    "priority",
+    "service"
+  ],
+  "workbookAdditions": [
+    "t.risk-profile.",
+    "t.remediation-priorities.",
+    "ex.remediation-priorities.",
+    "t.findings.",
+    "t.compliance.",
+    "t.tool-coverage.",
+    "t.kpis.",
+    "t.spis.",
+    "t.govern-compliance.",
+    "t.govern-modelling.",
+    "fix.measure.",
+    "fix.kpicount.",
+    "ui.cyber",
+    "ui.introCyber",
+    "ui.find",
+    "ui.introFind",
+    "ui.meas",
+    "ui.introMeas"
   ]
 }

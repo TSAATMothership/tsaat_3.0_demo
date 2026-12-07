@@ -1,0 +1,91 @@
+{
+  "source": "guide/TSAAT-Practice-Lab.html",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
+    "width": 1440,
+    "height": 810
+  },
+  "secondsPerStep": 13,
+  "scenes": [
+    {
+      "captions": [
+        "Read Quick Drill Throughs at the selected snapshot.",
+        "Use a tile to identify the findings, discovery gaps or Shadow IT evidence behind a count."
+      ],
+      "title": "Check the selected terrain"
+    },
+    {
+      "captions": [
+        "Compare SPI compliance with discovery coverage.",
+        "The trend shows daily open critical and high findings from recorded opening and closure dates."
+      ],
+      "title": "Read posture and trends"
+    },
+    {
+      "captions": [
+        "Open Remediation Priorities.",
+        "Expand View exact counts to examine a priority\u2019s severity and age breakdown."
+      ],
+      "title": "Choose a remediation priority"
+    },
+    {
+      "captions": [
+        "Open Scope for the selected networks and systems.",
+        "Inspect a network or ICT system details panel."
+      ],
+      "title": "Confirm the entities in scope"
+    }
+  ],
+  "topic": "risk-profile",
+  "networkRequests": 0,
+  "pageErrors": 0,
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 3,
+      "date": "2026-12-05",
+      "rows": 8,
+      "example": "P1\t17\tHigh Risk 17\t\n181+ days (17)"
+    },
+    {
+      "chapter": 4,
+      "date": "2026-12-05",
+      "rows": 1,
+      "example": "Aegis Mesh North\nnet-1\n\tPROTECTED\tCritical\t178\t213\t\nNetwork details"
+    },
+    {
+      "chapter": 4,
+      "date": "2026-12-05",
+      "rows": 4,
+      "example": "Echo Bastion \u2197\tCritical"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Risk Profile",
+  "preview": {
+    "text": "We'll compare security posture and discovery coverage, check how critical findings trend, then examine a remediation priority and the networks in scope.",
+    "durationSeconds": 12
+  },
+  "durationSeconds": 68,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "89709933ae5f470442e08566898e16e050e67a71a9e8c93669da8bda371cc8d8",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+}

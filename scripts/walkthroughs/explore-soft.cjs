@@ -5,15 +5,16 @@ exports.scenes=[
   {captions:['Read the installed version and file path alongside the host device.','Select the linked device name to inspect its CMDB details.']},
   {captions:['Close the host panel and confirm the matching installation count.','Export Excel and ask the owner to confirm the versions, paths and deployment context.']},
 ];
-exports.run=async({app,open,record,caption,point,click,download})=>{
+exports.run=async({requireRows,app,open,record,caption,point,click,download})=>{
   await record(0,async at=>{
     await at(.3,()=>open('Installed Software Explorer'));
-    await at(2,()=>click(app.getByRole('button',{name:'Software products: Node.js Runtime, 76 records',exact:true})));
+    await at(2,()=>click(app.getByRole('button',{name:/^Software products: Node\.js Runtime, [\d,]+ records?$/})));
     await at(4,()=>click(app.getByRole('button',{name:'Filter Software Version',exact:true})));
     await at(6.5,()=>caption(0,1));
     await at(7,()=>click(app.getByRole('checkbox',{name:/^20 /})));
     await at(9,()=>click(app.getByRole('button',{name:'Close Software Version filter',exact:true})));
     await at(11,()=>point(app.getByRole('button',{name:'Clear Software Version filter',exact:true})));
+    await requireRows();
   });
   await record(1,async at=>{
     await at(1,()=>point(app.getByRole('region',{name:'Endpoint operating systems summary chart'})));

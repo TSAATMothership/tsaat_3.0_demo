@@ -85,7 +85,7 @@ const output=path.resolve(__dirname,'../build/test-results');fs.mkdirSync(output
   // The final chapter must align and select correctly even when the viewport is much taller than 870px.
   for(const [width,height] of [[1920,1200],[2560,1440]]){
    await page.setViewportSize({width,height});
-   for(const id of ['what','origins','terrain','investigate','reporting','benefits']){await jump(id);await assertChapter(id);}
+   for(const id of ['what','origins','terrain','investigate','reporting','benefits' ]){await jump(id);await assertChapter(id);}
   }
   await page.setViewportSize({width:1440,height:900});await page.emulateMedia({reducedMotion:'no-preference'});
   await jump('terrain');await page.locator('[data-ov-layer="4"]').click();

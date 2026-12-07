@@ -1,0 +1,91 @@
+{
+  "source": "guide/TSAAT-Practice-Lab.html",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
+    "width": 1440,
+    "height": 810
+  },
+  "secondsPerStep": 13,
+  "scenes": [
+    {
+      "captions": [
+        "Check the scope and snapshot for these CIs.",
+        "Read the four assessment categories in the compliance chart."
+      ],
+      "title": "Check the assessment categories"
+    },
+    {
+      "captions": [
+        "Choose Coverage gaps to filter the CI records.",
+        "Review the missing required tools for those CIs."
+      ],
+      "title": "Filter a discovery gap"
+    },
+    {
+      "captions": [
+        "Select a linked CI name in the filtered table.",
+        "Read its identity and discovery details at this snapshot."
+      ],
+      "title": "Inspect the CI evidence"
+    },
+    {
+      "captions": [
+        "Close the record and return to the matching rows.",
+        "Export the matching CIs to an Excel workbook."
+      ],
+      "title": "Export the matching CIs"
+    }
+  ],
+  "topic": "compliance",
+  "networkRequests": 0,
+  "pageErrors": 0,
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 1,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "IP Node 10.88.0.100\nip-node-demo-scan-net-1-12\n\tIP Node\t10.88.0.100\t2026-11-02\tDemo: Active IP Scan\tAegis Mesh North\tUnassigned\tNot recorded"
+    },
+    {
+      "chapter": 2,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "netd-0022.dct.local\nnetd-0022\n\tNetwork Device\t10.77.0.22\t2026-10-29\tDemo: Endpoint Agent\tAegis Mesh North\tUnassigned\tNot recorded\tCoverage g"
+    },
+    {
+      "chapter": 3,
+      "date": "2026-12-05",
+      "rows": 18,
+      "example": "Asset ID\tnetd-0022"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Discovery Compliance Explorer",
+  "preview": {
+    "text": "We'll filter for discovery coverage gaps, inspect a device's missing tool evidence, and export the matching records for follow-up.",
+    "durationSeconds": 10
+  },
+  "durationSeconds": 66,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "2a8d693ea62f2bb515870bb0afd499faee2ac69a6da582fef30daa00aba3f479",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+}

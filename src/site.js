@@ -58,7 +58,9 @@ async function readBook(bytes){
     // Fill known additions in older workbooks while keeping the editor's wording.
     const legacyLab=![...map.keys()].some(k=>k.startsWith('lab.'));
     const addedGlossary=new Set((model.glossExtensions||[]).flatMap(id=>['gloss.'+id+'.title','gloss.'+id+'.body']));
-    if(!originalGuideText||missing.some(k=>!addedGlossary.has(k)&&!(legacyLab&&k.startsWith('lab.'))))throw Error('Incomplete workbook');
+    const isAddition=key=>addedGlossary.has(key)||(legacyLab&&key.startsWith('lab.'))||
+      model.workbookAdditions.some(entry=>entry.endsWith('.')?key.startsWith(entry):key===entry);
+    if(!originalGuideText||missing.some(key=>!isAddition(key)))throw Error('Incomplete workbook');
     for(const key of missing)map.set(key,originalGuideText.get(key));
   }
   return map;
@@ -103,8 +105,7 @@ function activeLink(id,route,ico,label){return link(route,icon(ico,18)+`<span>${
 function shell(){
   document.title=u('browserTitle');
   byId('app').innerHTML=`<a class="skip" href="#main">${ui('skip')}</a>
-  <header class="topbar"><div class="brandblock"><button class="hamb" data-action="menu" aria-expanded="false" aria-controls="sidebar" aria-label="${ui('menu')}">${icon('menu')}</button>${link('overview',coverImage('logo')+`<span><strong>${ui('brand')}</strong><small>${ui('brandSub')}</small></span>`,'brand')}</div>
-  <div class="header-tools"><button class="search-trigger" data-action="search" aria-label="${ui('search')}">${icon('search',16)}<span>${ui('search')}</span><kbd aria-hidden="true">/</kbd></button></div></header>
+  <header class="topbar"><div class="brandblock"><button class="hamb" data-action="menu" aria-expanded="false" aria-controls="sidebar" aria-label="${ui('menu')}">${icon('menu')}</button>${link('overview',coverImage('logo')+`<span><strong>${ui('brand')}</strong><small>${ui('brandSub')}</small></span>`,'brand')}</div></header>
   <div class="layout"><aside id="sidebar"><nav aria-label="${ui('guideNav')}">
   <div class="nav-group" role="group" aria-labelledby="nav-overview-label">
     <div class="nav-caption" id="nav-overview-label">Overview</div>
@@ -114,6 +115,7 @@ function shell(){
   </div>
   <div class="nav-group" role="group" aria-labelledby="nav-user-guide-label">
     <div class="nav-caption" id="nav-user-guide-label">User Guide</div>
+    ${activeLink('features','features','layers','TSAAT Features')}
     ${activeLink('feature-guide','feature-guide','map',ui('map'))}
     ${activeLink('roles','roles','roles',ui('roles'))}
     ${activeLink('practice','practice','lab',ui('practice'))}
@@ -134,7 +136,8 @@ function rolesPage(){return crumb(ui('roles'))+heading(ui('handbook'),ui('roles'
 function note(body,ico='info'){return `<div class="note">${icon(ico,18)}<p>${body}</p></div>`;}
 function groupCards(g,klass=''){return `<div class="group-cards ${klass}">${model.groups[g].map(id=>miniTopic(id,id==='scope'?ui('begin'):undefined)).join('')}</div>`;}
 function featureGuidePage(){
-  const groups=['gov','dis'].map((g,i)=>`<section class="map-block ${g}"><header>${pillIcon(i?'scan':'layers')}<div><h2>${ui(g)}</h2><p>${ui(i?'introDis':'introGov')}</p></div><b>${pad(model.groups[g].length)}</b></header>${groupCards(g)}</section>`).join('');
+  const sections=[['dis','scan','introDis'],['cyber','shield','introCyber'],['find','flag','introFind'],['meas','table','introMeas'],['gov','layers','introGov']];
+  const groups=sections.map(([group,symbol,intro])=>`<section class="map-block ${group}"><header>${pillIcon(symbol)}<div><h2>${ui(group)}</h2><p>${ui(intro)}</p></div><b>${pad(model.groups[group].length)}</b></header>${groupCards(group)}</section>`).join('');
   return crumb(ui('map'))+`<div class="feature-guide"><header class="hero"><div class="hero-copy">${eyebrow(ui('handbook'))}<h1>${ui('map')}</h1><p>${ui('mapIntro')}</p><div class="guide-pdf-action"><button id="generate-guide-pdf" class="button primary" type="button" data-action="generate-pdf" aria-describedby="pdf-help"${pdfGuideBusy?' disabled aria-busy="true"':''}>${icon('download',17)}<span>Generate PDF User Guide</span></button><p id="pdf-help">Download a PDF of the current guide text. Works offline.</p><p id="pdf-status" role="status" aria-live="polite" aria-atomic="true">${safe(pdfGuideStatus)}</p></div></div><div class="terrain" aria-hidden="true"><div class="plot"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i>${featureArtwork()}</div></div></header>
   <div class="map-grid feature-sections"><section class="map-block shared"><header>${pillIcon('flag')}<div><h2>${ui('shared')}</h2><p>${ui('coreIntro')}</p></div><b>${pad(model.groups.shared.length)}</b></header>${groupCards('shared')}</section>${groups}</div></div>`;
 }
@@ -146,7 +149,11 @@ function rolePage(id){
 }
 function topicPage(id){
   const t=model.topics[id],k='t.'+id+'.',title=tx(k+'title');
-  let steps='';for(let i=1;i<=t.n;i++)steps+=`<li id="step${i}" tabindex="0" aria-labelledby="step${i}-number step${i}-title"><span class="step-index" id="step${i}-number">${pad(i)}</span><div><h3 id="step${i}-title">${tx(k+'s'+i)}</h3><p>${tx(k+'b'+i)}</p></div></li>`;
+  let steps='';
+  for(let i=1;i<=t.n;i++){
+    const access=id==='navigate'&&i===2?link('reference/gloss/persona','Workspace access by persona '+icon('arrow',14),'inline-link'):'';
+    steps+=`<li id="step${i}" tabindex="0" aria-labelledby="step${i}-number step${i}-title"><span class="step-index" id="step${i}-number">${pad(i)}</span><div><h3 id="step${i}-title">${tx(k+'s'+i)}</h3><p>${tx(k+'b'+i)}</p>${access}</div></li>`;
+  }
   return crumb(title,link('feature-guide',ui('map')))+`<header class="topic-banner"><div>${eyebrow(ui(t.group))}<h1>${title}</h1><p>${tx(k+'short')}</p><div class="route-line">${icon('pin',15)}<span>${tx(k+'route')}</span></div></div>${coverImage(t.art,'topic-art')}</header>
   ${scopeVideoPanel(id)}<div class="reading-grid"><section>${sectionHead(ui('steps'))}<ol class="steps interactive-steps">${steps}</ol></section><aside class="side-cards">${workedExample(id)}<section class="takeaway">${icon('scope',23)}<h2>${ui('interpret')}</h2><p>${tx(k+'interpret')}</p></section><section class="takeaway amber">${icon('flag',23)}<h2>${ui('deliver')}</h2><p>${tx(k+'output')}</p></section></aside></div>
   <section class="section">${sectionHead(ui('next'))}<div class="task-grid">${t.links.map(tid=>miniTopic(tid)).join('')}</div></section><details class="sourceline"><summary>${ui('source')}</summary><p>${safe(copy.get(k+'title').source)}</p></details>`;

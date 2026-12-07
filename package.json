@@ -10,6 +10,7 @@
     "test:video": "node tests/videos.cjs",
     "test:pdf": "node tests/pdf-guide.cjs",
     "test:practice": "node tests/practice.cjs",
+    "test:parity": "node tests/practice-parity.cjs",
     "test:overview": "node tests/overview.cjs && node tests/overview-navigation.cjs && node tests/overview-layout.cjs",
     "build:overview-videos": "python scripts/build_overview_videos.py"
   },

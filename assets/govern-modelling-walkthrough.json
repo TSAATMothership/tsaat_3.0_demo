@@ -1,0 +1,79 @@
+{
+  "source": "guide/TSAAT-Practice-Lab.html",
+  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "videoSize": {
+    "width": 1440,
+    "height": 810
+  },
+  "secondsPerStep": 13,
+  "scenes": [
+    {
+      "captions": [
+        "Open CI membership gaps in the briefing.",
+        "Compare the categories for network and ICT system membership."
+      ],
+      "title": "Read CI membership gaps"
+    },
+    {
+      "captions": [
+        "Find the CIs missing a network or ICT system membership.",
+        "Follow a CI link into its Dependencies graph."
+      ],
+      "title": "Inspect a missing membership"
+    },
+    {
+      "captions": [
+        "Return to the briefing and open Networks and ICT systems.",
+        "Compare saved modelling status with the recorded links."
+      ],
+      "title": "Review network and system models"
+    },
+    {
+      "captions": [
+        "Inspect relationships from the model table.",
+        "Open the linked entity in Topology Explorer to check its context."
+      ],
+      "title": "Check the model in context"
+    }
+  ],
+  "topic": "govern-modelling",
+  "networkRequests": 0,
+  "pageErrors": 0,
+  "dataChecks": [
+    {
+      "chapter": 0,
+      "date": "2026-12-05",
+      "rows": 50,
+      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+    },
+    {
+      "chapter": 2,
+      "date": "2026-12-05",
+      "rows": 25,
+      "example": "Archive Device 29\nstd-0029\n\tStorage Device\tPROTECTED\tNetwork only\tAegis Mesh North\tNone visible"
+    }
+  ],
+  "startingScope": {
+    "date": "2026-12-05",
+    "managedNetwork": "Aegis Mesh North"
+  },
+  "introSeconds": 4,
+  "introTitle": "Modelling Insights",
+  "preview": {
+    "text": "We'll find missing network and system memberships, compare model status with recorded links, and trace a relationship in Topology Explorer.",
+    "durationSeconds": 11
+  },
+  "durationSeconds": 67,
+  "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
+  "narration": {
+    "voice": "Microsoft Matilda",
+    "locale": "en-AU",
+    "cueCount": 9
+  },
+  "videoSha256": "88b32c2edbe983ce22d83a6da28863fbe39ec7a28510145d618210de941d40e6",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+}

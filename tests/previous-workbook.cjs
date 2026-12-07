@@ -5,6 +5,9 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'guide');
 const structure=JSON.parse(fs.readFileSync(path.join(root,'src/structure.json'),'utf8'));
 const required=JSON.parse(fs.readFileSync(path.join(root,'src/text-keys.json'),'utf8'));
 const additions=new Set(structure.glossExtensions.flatMap(id=>['gloss.'+id+'.title','gloss.'+id+'.body']));
+for(const key of required){
+ if(structure.workbookAdditions.some(entry=>entry.endsWith('.')?key.startsWith(entry):entry===key))additions.add(key);
+}
 const sheet='xl/worksheets/sheet2.xml',table='xl/tables/table1.xml';
 async function workbookRows(page,bytes){
  const zip=await JSZip.loadAsync(bytes),xml=await zip.file(sheet).async('string');
@@ -39,6 +42,11 @@ async function verifyMigration(page,bytes,current){
  await page.locator('#sidebar a[href="#reference"]').click();
  await page.locator('#ref-terrain summary').click();await page.locator('#ref-terrain[open]').waitFor();
  assert.equal(await page.locator('#ref-terrain p').textContent(),current.get('gloss.terrain.body'));
+ await page.goto(url+'#topic/risk-profile');await page.getByRole('heading',{name:current.get('t.risk-profile.title'),exact:true,level:1}).waitFor();
+ await page.locator('.task-grid a[href="#topic/remediation-priorities"]').click();
+ await page.getByRole('heading',{name:current.get('t.remediation-priorities.title'),exact:true,level:1}).waitFor();
+ await page.locator('.example-panel button').last().click();
+ assert.equal(await page.locator('#example-note span').textContent(),current.get('ex.remediation-priorities.b2'));
  await page.unroute(url,guideRoute);
  await page.unroute(url+'TSAAT-Guide-Text.xlsx',workbookRoute);
  return {before:before.rows,missing};
@@ -51,7 +59,7 @@ async function verifyMigration(page,bytes,current){
  assert.ok(legacy.length<rows.length-additions.size,'Fixture removes launch rows and glossary extensions');
  const renumbered=legacy.map((row,index)=>row.replace(/\br="([A-D]?)(\d+)"/g,(_,col)=>'r="'+col+(index+1)+'"'));
  const edited=src.replace(/(<x:sheetData>).*?(<\/x:sheetData>)/s,(_,start,end)=>start+renumbered.join('')+end)
-   .replaceAll('A1:D'+rows.length,'A1:D'+legacy.length).replaceAll('TSAAT Feature Guide','My edited feature guide');
+   .replaceAll('A1:D'+rows.length,'A1:D'+legacy.length).replaceAll('TSAAT User Guide','My edited feature guide');
  zip.file(sheet,edited);zip.file(table,(await zip.file(table).async('string')).replaceAll('A1:D'+rows.length,'A1:D'+legacy.length));
  const legacyBytes=await zip.generateAsync({type:'nodebuffer'});
  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'chrome'});
@@ -61,7 +69,7 @@ async function verifyMigration(page,bytes,current){
    const legacyResult=await verifyMigration(page,legacyBytes,current);
    assert.ok(legacyResult.missing.some(key=>key.startsWith('lab.')));
    assert.ok([...additions].every(key=>legacyResult.missing.includes(key)));
-   // The real pre-edit workbook already has launch text; only new glossary defaults may be added.
+   // The real pre-edit workbook already has launch text; new feature and reference defaults may be added.
    const previousPath=path.join(root,'build/plain-english-before.xlsx');
    if(fs.existsSync(previousPath)){
      const actual=await verifyMigration(page,fs.readFileSync(previousPath),current);
@@ -69,7 +77,7 @@ async function verifyMigration(page,bytes,current){
      assert.ok(actual.missing.every(key=>additions.has(key)));
    }
    assert.deepEqual(errors,[]);
-   console.log('PASS: older hosted workbooks retain custom wording and load missing launch and glossary defaults.');
+   console.log('PASS: older hosted workbooks retain custom wording and load missing launch, feature and glossary defaults.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
 
