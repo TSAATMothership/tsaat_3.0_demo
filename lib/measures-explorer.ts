@@ -15,7 +15,7 @@ export interface MeasureRecord {
   unknown: number;
   total: number;
   reportHref: string | null;
-  assetTypeBreakdown: SpiReportAssetTypeBreakdown[];
+  assetTypeBreakdown: Array<SpiReportAssetTypeBreakdown & { compliant: number }>;
   highPriorityCount?: number;
   ictSystems?: MeasureScopeItem[];
   networks?: MeasureScopeItem[];

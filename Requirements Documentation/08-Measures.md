@@ -13,7 +13,11 @@ The explorer tables show the ID and measure name together in the Indicator colum
 
 The KPI and SPI tables scroll vertically inside the workspace with search and pagination visible where space permits. Short viewports use a scrollable section that keeps the controls and table reachable.
 
-Select a Compliant, Non-compliant or Unknown count to open End Point Explorer in a new browser window or tab. The link keeps the selected scope and snapshot and filters to that indicator and outcome. SPI breakdown links also filter by CI type group. KPI counts represent ICT system checks. Their links show in-scope endpoints associated with the matching systems, so the endpoint total can differ from the system count. Export uses the same endpoint selection.
+Both tables show Indicator, ICT Systems, Networks, Observed result, Compliance, Assessed and Reports. Assessed counts ICT system checks for KPIs and applicable CI assessments for SPIs. Saved outcome-count filters and risk-profile links still filter the indicators. Each active filter can be cleared in the table.
+
+Each expanded SPI stacks Description, Remediation actions, Success measure and Who to contact on the left. The CI type breakdown appears on the right, moving below the contacts when the row is too narrow for two columns.
+
+The breakdown shows Compliant, Non-compliant and Unknown counts. The Total row sums each outcome across all CI types. Select a count in a type row to open End Point Explorer for that CI type and outcome. Select a Total count to see the same outcome across all CI types. Both links open a new browser window or tab with the selected indicator, scope and snapshot. Existing KPI assessment links open in-scope endpoints associated with the matching systems. Export uses the same endpoint selection.
 
 The KPI and SPI tables offer current and non-compliance-only reports using the selected scope and snapshot. The report endpoint returns an uncached JSON document job and the browser generates the PDF. Saved report links, including older trend report links, open the document-generation page with their scope and date. See the [document generation contract](../docs/client-document-generation.md).
 

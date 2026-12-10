@@ -13,6 +13,7 @@ import { loadJsonSnapshotObservedMeasureEvidence } from "@/lib/json-store/observ
 import { loadObservedMeasuresConfiguration as loadJsonConfiguration } from "@/lib/json-store/observed-measures-configuration";
 import { resolveKpiScope } from "@/lib/kpi-scope";
 import { buildKpiRows, buildSpiRows, evaluateObservedKpis } from "@/lib/measures";
+import { buildSpiExplorerRows } from "@/lib/measures-explorer-model";
 import { measureEndpointIds } from "@/lib/measure-endpoint-selection";
 import { buildModellingInsights } from "@/lib/modelling-insights-data";
 import type { MeasureEndpointAssessment } from "@/lib/endpoint-explorer";
@@ -240,6 +241,9 @@ it.skipIf(!process.env.TSAAT_EVIDENCE_PARITY_DATABASE)("compares restored eviden
       }
       expect(parityValue(buildSpiRows(a, sqlConfiguration.spiDefinitions)), name)
         .toEqual(parityValue(buildSpiRows(b, jsonConfiguration.spiDefinitions)));
+      const sqlSpis = buildSpiExplorerRows(sqlDataset, a, sqlConfiguration.spiDefinitions, filters);
+      const jsonSpis = buildSpiExplorerRows(jsonDataset, b, jsonConfiguration.spiDefinitions, filters);
+      expect(sqlSpis.map(row => row.assetTypeBreakdown), name).toEqual(jsonSpis.map(row => row.assetTypeBreakdown));
       const leftKpis = evaluateObservedKpis(sqlDataset, a, resolveKpiScope(sqlDataset, filters), sqlConfiguration.kpiDefinitions);
       const rightKpis = evaluateObservedKpis(jsonDataset, b, resolveKpiScope(jsonDataset, filters), jsonConfiguration.kpiDefinitions);
       expect(parityValue(buildKpiRows(sqlConfiguration.kpiDefinitions, leftKpis)), name)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-10 - SPI CI breakdown
+
+- Move the three outcome counts into each SPI's CI type breakdown. The table now shows Compliant, Non-compliant and Unknown in that order, with a Total row and endpoint drill-throughs for each count.
+- Place the CI breakdown on the right of each expanded SPI. On the left, Success measure and Who to contact follow Remediation actions. On narrow screens the table follows the contacts.
+
+## 2026-12-10 - KPI table columns
+
+- Remove the Compliant, Non-compliant and Unknown count columns from the Key Performance Indicators table.
+
 ## 2026-12-10 - Findings Register device drill-throughs
 
 - Enable search, column filters and pagination in the Affected CIs panel and remove the Discovered By column from its table and CSV.

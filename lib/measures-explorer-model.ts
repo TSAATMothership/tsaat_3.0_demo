@@ -1,5 +1,5 @@
 import { buildKpiReportModels } from "@/lib/kpi-report-model";
-import { SPI_REPORT_ASSET_TYPE_GROUPS, spiReportAssetTypeGroup, type SpiReportAssetTypeBreakdown } from "@/lib/spi-report-model";
+import { SPI_REPORT_ASSET_TYPE_GROUPS, spiReportAssetTypeGroup } from "@/lib/spi-report-model";
 import { buildTaskingReportHref } from "@/lib/tasking-report-links";
 import type { MeasureRecord } from "@/lib/measures-explorer";
 import { buildSpiRows, type KpiRow } from "@/lib/measures";
@@ -9,6 +9,8 @@ import type { KpiScope } from "@/lib/kpi-scope";
 import type { KpiDefinition } from "@/lib/kpi-definitions";
 import { remediationActionsForKpi, remediationActionsForSpi, teamsForKpi, teamsForSpi } from "@/lib/tasking";
 import { filterRealNetworks } from "@/lib/network-scope";
+
+const outcomeCountKey = { Compliant: "compliant", "Non-compliant": "nonCompliant", Unknown: "unknown" } as const;
 
 export function buildKpiExplorerRows(rows: KpiRow[], definitions: KpiDefinition[], filters: Filters, snapshotDate: string, scope: KpiScope = { systems: [], networks: [] }): MeasureRecord[] {
   return buildKpiReportModels(rows).map((row) => ({
@@ -26,7 +28,8 @@ export function buildSpiExplorerRows(dataset: Dataset, analytics: AnalyticsResul
   // Summary/table payloads need aggregate counts, not the PDF report's per-CI annexes.
   const rows = buildSpiRows(analytics, definitions);
   const scopeBySpi = new Map(rows.map((row) => [row.spiId, { systemIds: new Set<string>(), networkIds: new Set<string>() }]));
-  const groups = new Map(rows.map((row) => [row.spiId, new Map(SPI_REPORT_ASSET_TYPE_GROUPS.map((group) => [group.id, { ...group, nonCompliant: 0, unknown: 0 } as SpiReportAssetTypeBreakdown]))]));
+  const groups = new Map(rows.map((row) => [row.spiId, new Map(SPI_REPORT_ASSET_TYPE_GROUPS.map((group) =>
+    [group.id, { ...group, compliant: 0, nonCompliant: 0, unknown: 0 }]))]));
   const assetTypes = new Map(dataset.assets.map((asset) => [asset.id, asset.type]));
   for (const asset of analytics.evaluations) {
     const type = spiReportAssetTypeGroup(assetTypes.get(asset.assetId) ?? asset.assetType);
@@ -35,8 +38,7 @@ export function buildSpiExplorerRows(dataset: Dataset, analytics: AnalyticsResul
       if (asset.systemId) scope?.systemIds.add(asset.systemId);
       scope?.networkIds.add(asset.networkId);
       const group = groups.get(result.spiId)?.get(type);
-      if (group && result.status === "Non-compliant") group.nonCompliant += 1;
-      if (group && result.status === "Unknown") group.unknown += 1;
+      if (group) group[outcomeCountKey[result.status]] += 1;
     }
   }
   return rows.map((row) => ({

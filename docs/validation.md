@@ -1,5 +1,27 @@
 # Validation records
 
+## SPI CI breakdown - 2026-12-10
+
+The explorer now counts compliant assessments in the same six CI groups as non-compliant and unknown assessments. The footer uses the indicator's existing scoped outcome totals. The change affects the explorer's summary data, table layout and links. Both providers supply the same assessment inputs through the existing data facade. The change uses the current schema, snapshot evidence, configurable rules and access model, so deployment requires no data migration or evidence refresh.
+
+The 31 focused tests cover the grouped outcomes, total counts, matching endpoint IDs, an inapplicable CI, saved count filters, risk-profile links and the shared table. Chrome checked the seven main columns, keyboard access, grouped and total drill-throughs on a historical snapshot, and alignment at 1,440, 390 and 320 pixels. The storage audit passed across all 13 bundled snapshots.
+
+SQL and JSON produced identical CI breakdowns for 123 date-and-scope combinations on those 13 snapshots. The comparison used disposable SQL database `TSAAT_EvidenceParity_ModellingRatios_Fresh_20261206` and an isolated JSON fixture. All four live parity tests passed.
+
+Lint, type checking, documentation checks and both guarded builds passed. The compiled No-SQL smoke covered the shared checks across 20 views and the measures-specific browser checks. Dependencies and route inventories retained their existing contracts.
+
+The rebuilt offline practice lab passed its desktop regression. At 390 pixels the four breakdown columns fit, CI names wrap at spaces, and group and total links opened the matching endpoints for the PROTECTED network scope on the 28 November snapshot. At 320 pixels the application scrolls just the breakdown horizontally to keep complete words and counts readable.
+
+The follow-up row layout places the breakdown alongside the details. All 12 focused measures tests, lint and type checking passed. In the rebuilt practice lab, Chrome verified the section order and right-hand table for all ten SPIs at 1,440 pixels and the table beneath the contacts at 390 pixels. Keyboard drill-throughs from group and total counts matched the selected endpoints. This layout uses existing assessment data, links and dependencies, so it requires presentation and documentation checks only.
+
+## KPI table columns - 2026-12-10
+
+Lint, type checking, documentation checks and 28 focused tests passed. Chrome verified the seven KPI headers, responsive cell labels, expanded detail widths and the empty state for a saved count filter. Clearing that filter restored the rows. The KPI table fit a 390-pixel viewport. Scope drawer focus return, PDF generation, saved assessment links and all ten SPI columns also passed.
+
+The rebuilt offline practice lab passed its desktop regression. At 390 pixels, the lab also passed the header, detail width, keyboard and saved count-filter checks on the 28 November snapshot.
+
+The change affects table presentation and its documentation. The application uses the existing scope, access rules, assessment calculations and stored evidence. Provider parity, schema migrations, offline dependency installation and release builds therefore fall outside this change. The documented routes and schema inventories still apply.
+
 ## Discovery device menus - 2026-12-10
 
 The four Discovery inventory tables and the missing-coverage asset panel now use the Findings device menu. The change affects row actions, keyboard focus and navigation. Validation targets the selected device ID, persona permissions, resolved snapshot, header scope and preservation of the source table or panel. Installed Software regression coverage includes multiple installations on one endpoint and separate endpoints with the same display name.

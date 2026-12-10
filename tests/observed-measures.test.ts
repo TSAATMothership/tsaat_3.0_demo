@@ -3,12 +3,15 @@ import { NextRequest } from "next/server";
 import { PDFDocument } from "pdf-lib";
 import { GET } from "@/app/api/tasking-report/route";
 import { renderTaskingPdfDocument, type TaskingPdfDocumentJob } from "@/lib/documents/tasking-pdf";
+import { buildAnalytics } from "@/lib/analytics";
 import { resolveKpiScope } from "@/lib/kpi-scope";
 import { evaluateObservedKpis } from "@/lib/measures";
 import { initialMeasureFilters, resolveMeasureIndicatorFilters } from "@/lib/measures-explorer";
+import { buildSpiExplorerRows } from "@/lib/measures-explorer-model";
+import { measureEndpointIds } from "@/lib/measure-endpoint-selection";
 import { bundledObservedMeasuresConfiguration, bundledObservedMeasuresPayload, normalizeObservedMeasuresConfiguration } from "@/lib/observed-measures-configuration";
 import { getObservedMeasuresData } from "@/lib/observed-measures-data";
-import type { Asset, Dataset, ICTSystem, ManagedNetwork } from "@/lib/types";
+import type { Asset, ComplianceStatus, Dataset, ICTSystem, ManagedNetwork } from "@/lib/types";
 
 const { loadDatasetForDate, loadSnapshotObservedMeasureEvidence, loadSnapshotsForDateWindow } = vi.hoisted(() => ({
   loadDatasetForDate: vi.fn(),
@@ -105,6 +108,38 @@ describe("Observed Measures", () => {
     expect(observed.evaluations[0].evaluations.find(row => row.spiId === spi.spiId)).toMatchObject({
       status: "Non-compliant", evidence: { nMinus: 3, currentMajor: 2025 }
     });
+  });
+
+  it("reconciles SPI breakdown outcomes with the scoped endpoint groups and all-type totals", () => {
+    const definitions = bundledObservedMeasuresConfiguration.spiDefinitions.slice(0, 2);
+    const outcome = (assetId: string, status: ComplianceStatus) => ({
+      assetId, spiId: definitions[0].spiId, status, evidence: {}, reasons: []
+    });
+    const snapshot: Dataset = {
+      ...dataset,
+      assets: [server, { ...server, id: "failed" }, { ...server, id: "missing", type: "workstation" },
+        { ...server, id: "other", type: "ip-node", discoveryApproach: "IP Scan", arpOwnerAssetId: null }, { ...server, id: "inapplicable" },
+        { ...server, id: "outside", networkId: "net-a" }],
+      spiEvaluations: [outcome(server.id, "Compliant"), outcome("failed", "Non-compliant"),
+        outcome("missing", "Unknown"), outcome("other", "Compliant"), outcome("outside", "Compliant")]
+    };
+    const filters = { managedNetwork: "net-b" };
+    const analytics = buildAnalytics(snapshot, snapshot.ictSystems, filters, definitions);
+    const [row, unassessed] = buildSpiExplorerRows(snapshot, analytics, definitions, filters);
+    expect(row).toMatchObject({ total: 4, compliant: 2, nonCompliant: 1, unknown: 1 });
+    expect(unassessed.total).toBe(0);
+    for (const indicator of [row, unassessed]) {
+      for (const status of ["compliant", "nonCompliant", "unknown"] as const) {
+        let total = 0;
+        for (const group of indicator.assetTypeBreakdown) {
+          const ids = measureEndpointIds({ assessment: "spi", indicatorId: indicator.id, status, assetGroup: group.id },
+            snapshot, filters, analytics.evaluations, bundledObservedMeasuresConfiguration);
+          expect(group[status], `${indicator.id} ${group.label} ${status}`).toBe(ids.size);
+          total += group[status];
+        }
+        expect(total).toBe(indicator[status]);
+      }
+    }
   });
 
   it("renders a scoped tasking PDF from an uncached job and preserves a saved URL", async () => {

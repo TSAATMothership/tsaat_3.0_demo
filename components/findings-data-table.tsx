@@ -10,8 +10,10 @@ const rangeLabel = ({ min, max }: ExplorerNumberRange, unit: string) =>
   `${min !== undefined && max !== undefined ? `${number(min)}\u2013${number(max)}` : min !== undefined ? `At least ${number(min)}` : `Up to ${number(max!)}`} ${unit}`;
 
 /** Shared explorer controls; callers retain their cells, drill-through actions and page filters. */
-export function FindingsDataTable<T>({ title, rows, columns, renderRow, searchText, searchable = true, columnFilters = true, actions, onFilteredRowsChange, onFiltersChange, initialFilters, filterState, summaryCharts, summaryTitle = "Inventory at a glance", matchingSummary, footerNote, emptyMessage = "No records are available in the selected scope.", className = "", paginate = true, defaultPageSize = 50, pageSizeOptions = [25, 50, 100, 250] }: {
+export function FindingsDataTable<T>({ title, rows, columns, visibleColumns = columns, renderRow, searchText, searchable = true, columnFilters = true, actions, onFilteredRowsChange, onFiltersChange, initialFilters, filterState, summaryCharts, summaryTitle = "Inventory at a glance", matchingSummary, footerNote, emptyMessage = "No records are available in the selected scope.", className = "", paginate = true, defaultPageSize = 50, pageSizeOptions = [25, 50, 100, 250] }: {
   title: string; rows: T[]; columns: ExplorerColumn<T>[]; renderRow: (row: T, index: number) => ReactNode;
+  /** Display a subset while keeping saved column filters available to apply and clear. */
+  visibleColumns?: ExplorerColumn<T>[];
   searchText?: (row: T) => string; searchable?: boolean; columnFilters?: boolean; actions?: (matchingRows: T[]) => ReactNode;
   onFilteredRowsChange?: (matchingRows: T[]) => void;
   onFiltersChange?: (filters: ExplorerTableFilters) => void;
@@ -77,15 +79,15 @@ export function FindingsDataTable<T>({ title, rows, columns, renderRow, searchTe
       <button type="button" className="endpoint-clear-all" onClick={() => { setFilters(emptyExplorerTableFilters()); setPage(1); }}>Clear table filters</button>
     </div>}
     <div className="endpoint-table-scroll"><table role="table" className="endpoint-table findings-explorer-table">
-      <thead role="rowgroup"><tr role="row">{columns.map((column) => <th role="columnheader" scope="col" key={column.key} aria-sort={sort?.key === column.key ? sort.direction === "asc" ? "ascending" : "descending" : column.range?.sortable ? "none" : undefined}>
+      <thead role="rowgroup"><tr role="row">{visibleColumns.map((column) => <th role="columnheader" scope="col" key={column.key} aria-sort={sort?.key === column.key ? sort.direction === "asc" ? "ascending" : "descending" : column.range?.sortable ? "none" : undefined}>
         {columnFilters ? <FilterHeader column={column} selected={filters.columns[column.key] ?? []} options={facets[column.key]} open={openColumn === column.key}
           range={column.range ? { ...column.range, selected: filters.ranges?.[column.key], onChange: (range) => changeRange(column.key, range) } : undefined}
           sort={column.range?.sortable ? { direction: sort?.key === column.key ? sort.direction : undefined, onChange: (direction) => { setSort(direction ? { key: column.key, direction } : undefined); setPage(1); } } : undefined}
           onOpen={(open) => setOpenColumn(open ? column.key : null)} onChange={(values) => changeColumn(column.key, values)} layer={13000} />
           : <span className="endpoint-column-label">{column.label}</span>}
       </th>)}</tr></thead>
-      <tbody role="rowgroup">{visibleRows.map((row, index) => fitTableRow(renderRow(row, start + index), columns))}
-        {!filtered.length && <tr role="row"><td role="cell" colSpan={columns.length}><div className="endpoint-empty"><strong>No matching records</strong><p>{rows.length ? "Clear or adjust the table filters to see more records." : emptyMessage}</p></div></td></tr>}
+      <tbody role="rowgroup">{visibleRows.map((row, index) => fitTableRow(renderRow(row, start + index), visibleColumns))}
+        {!filtered.length && <tr role="row"><td role="cell" colSpan={visibleColumns.length}><div className="endpoint-empty"><strong>No matching records</strong><p>{rows.length ? "Clear or adjust the table filters to see more records." : emptyMessage}</p></div></td></tr>}
       </tbody>
     </table></div>
     {paginate && <footer className="endpoint-pagination"><span>{filtered.length ? `${number(start + 1)}–${number(Math.min(start + pageSize, filtered.length))}` : "0"} of {number(filtered.length)} records</span>

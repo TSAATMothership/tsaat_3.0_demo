@@ -129,7 +129,8 @@
 }
 
 .measures-ci-breakdown {
-  overflow: visible;
+  container: ci-breakdown / inline-size;
+  overflow-x: auto;
 }
 
 .measures-ci-breakdown table {
@@ -137,8 +138,16 @@
 }
 
 .measures-ci-breakdown tr > :is(th, td) {
+  min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+@container ci-breakdown (max-width: 32rem) {
+  .measures-ci-breakdown table { table-layout: auto; }
+  .measures-ci-breakdown tr > :is(th, td) { padding-inline: .2rem; }
+  .measures-ci-breakdown th:first-child { width: auto; }
+  .measures-ci-breakdown tr > th { overflow-wrap: normal; }
 }
 
 .remediation-priorities .remediation-priorities-data > .remediation-priorities-table-scroll {

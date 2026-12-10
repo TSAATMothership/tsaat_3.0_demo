@@ -11,6 +11,11 @@ import { MEASURE_COLUMNS, measureResults, measureValues, type MeasureFilters, ty
 import { nonCompliantTaskingReportHref } from "@/lib/tasking-report-links";
 
 const number = (value: number) => value.toLocaleString("en-AU");
+const spiOutcomeColumns = [
+  { key: "compliant", className: "measure-good" },
+  { key: "nonCompliant", className: "measure-gap" },
+  { key: "unknown", className: "measure-unknown" }
+] as const;
 const columns: ExplorerColumn<MeasureRecord>[] = MEASURE_COLUMNS.map(({ key, label }) => ({
   key, label,
   value: (row) => measureValues(row, key).join(" "),
@@ -19,51 +24,69 @@ const columns: ExplorerColumn<MeasureRecord>[] = MEASURE_COLUMNS.map(({ key, lab
     : key === "total" || key === "compliant" || key === "nonCompliant" || key === "unknown"
       ? { range: { value: (row: MeasureRecord) => row[key], unit: "checks", min: 0, sortable: true } } : {})
 }));
+const visibleColumns = columns.filter(column => !spiOutcomeColumns.some(outcome => outcome.key === column.key));
 const searchDetails = (row: MeasureRecord) => [row.description, row.successMeasure, ...(row.remediationActions ?? []),
   ...(row.taskingTeams ?? []).flatMap(({ team, supportQueue, contactEmail }) => [team, supportQueue, contactEmail])].join(" ");
 
-function AssessmentCount({ id, mode, status, count, scope, group }: {
-  id: string; mode: "kpi" | "spi"; status: MeasureAssessmentStatus; count: number; scope: string;
+function AssessmentCount({ id, status, count, scope, group }: {
+  id: string; status: MeasureAssessmentStatus; count: number; scope: string;
   group?: { id: string; label: string };
 }) {
   const params = new URLSearchParams(scope);
   params.set("discoveryView", "endpoints");
-  params.set("assessment", mode);
+  params.set("assessment", "spi");
   params.set("indicatorId", id);
   params.set("assessmentStatus", status);
   if (group) params.set("assetGroup", group.id);
-  const label = `${id} ${endpointAssessmentStatuses[status]}: ${number(count)} ${mode === "kpi" ? "system checks" : "CI checks"}${group ? ` for ${group.label}` : ""}`;
+  const label = `${id} ${endpointAssessmentStatuses[status]}: ${number(count)} CI checks${group ? ` for ${group.label}` : ""}`;
   return <Link className="measure-assessment-link" href={`/discovery-coverage?${params}`} prefetch={false}
     target="_blank" rel="noopener" aria-label={`${label}. Open related endpoints in a new window or tab`}>
     {number(count)} <span aria-hidden="true">↗</span>
   </Link>;
 }
 
-function MeasureDetails({ row, endpointScope }: { row: MeasureRecord; endpointScope: string }) {
-  return <tr role="row" className="measures-detail-row" id={`measure-detail-${row.id}`}><td role="cell" colSpan={columns.length}>
-    <div className="measures-definition">
-      <div><h3>Description</h3><p>{row.description}</p></div>
-      <div><h3>Success measure</h3><p>{row.successMeasure}</p></div>
-      <div><h3>Remediation actions</h3>{row.remediationActions?.length
-        ? <ul className="measures-remediation-actions">{row.remediationActions.map((action, index) => <li key={index}>{action}</li>)}</ul>
-        : <p>No remediation actions available.</p>}</div>
-      <div><h3>Who to contact?</h3>{row.taskingTeams?.length
-        ? <ul className="measures-tasking-teams">{row.taskingTeams.map(team => <li key={team.team}>
-          <strong>{team.team}</strong><p>Support queue {team.supportQueue}</p><a href={`mailto:${team.contactEmail}`}>{team.contactEmail}</a>
-        </li>)}</ul> : <p>No contact details available.</p>}</div>
-    </div>
-    {row.assetTypeBreakdown.length > 0 && <div className="measures-ci-breakdown">
-      <h3>CI type breakdown</h3>
-      <table><caption className="sr-only">Non-compliant and unknown CIs by type for {row.id}</caption>
-        <thead><tr><th scope="col">CI type</th><th scope="col">Non-compliant</th><th scope="col">Unknown</th></tr></thead>
-        <tbody>{row.assetTypeBreakdown.map(group => <tr key={group.id}>
-          <th scope="row">{group.label}</th>
-          {(["nonCompliant", "unknown"] as const).map(status => <td key={status}>
-            <AssessmentCount id={row.id} mode="spi" status={status} count={group[status]} scope={endpointScope} group={group} />
-          </td>)}
-        </tr>)}</tbody>
-      </table>
-    </div>}
+function BreakdownRow({ row, scope, group }: {
+  row: MeasureRecord; scope: string; group?: MeasureRecord["assetTypeBreakdown"][number];
+}) {
+  const counts = group ?? row;
+  return <tr>
+    <th scope="row">{group?.label ?? "Total"}</th>
+    {spiOutcomeColumns.map(({ key, className }) => <td key={key} className={className}>
+      <AssessmentCount id={row.id} status={key} count={counts[key]} scope={scope} group={group} />
+    </td>)}
+  </tr>;
+}
+
+function MeasureDetails({ row, mode, endpointScope, columnCount }: {
+  row: MeasureRecord; mode: "kpi" | "spi"; endpointScope: string; columnCount: number;
+}) {
+  const successMeasure = <div><h3>Success measure</h3><p>{row.successMeasure}</p></div>;
+  const definition = <div className="measures-definition">
+    <div><h3>Description</h3><p>{row.description}</p></div>
+    {mode === "kpi" && successMeasure}
+    <div><h3>Remediation actions</h3>{row.remediationActions?.length
+      ? <ul className="measures-remediation-actions">{row.remediationActions.map((action, index) => <li key={index}>{action}</li>)}</ul>
+      : <p>No remediation actions available.</p>}</div>
+    {mode === "spi" && successMeasure}
+    <div><h3>Who to contact?</h3>{row.taskingTeams?.length
+      ? <ul className="measures-tasking-teams">{row.taskingTeams.map(team => <li key={team.team}>
+        <strong>{team.team}</strong><p>Support queue {team.supportQueue}</p><a href={`mailto:${team.contactEmail}`}>{team.contactEmail}</a>
+      </li>)}</ul> : <p>No contact details available.</p>}</div>
+  </div>;
+  return <tr role="row" className="measures-detail-row" id={`measure-detail-${row.id}`}><td role="cell" colSpan={columnCount}>
+    {mode === "spi" ? <div className="spi-measure-details">
+      {definition}
+      {row.assetTypeBreakdown.length > 0 && <div className="measures-ci-breakdown">
+        <h3>CI type breakdown</h3>
+        <table><caption className="sr-only">CI assessment counts by type for {row.id}</caption>
+          <thead><tr><th scope="col">CI type</th>{spiOutcomeColumns.map(({ key, className }) =>
+            <th key={key} scope="col" className={className}>{endpointAssessmentStatuses[key]}</th>)}</tr></thead>
+          <tbody>{row.assetTypeBreakdown.map(group =>
+            <BreakdownRow key={group.id} row={row} scope={endpointScope} group={group} />)}</tbody>
+          <tfoot><BreakdownRow row={row} scope={endpointScope} /></tfoot>
+        </table>
+      </div>}
+    </div> : definition}
     {row.highPriorityCount !== undefined && <p className="measures-detail-note">High-priority findings for this KPI {number(row.highPriorityCount)}</p>}
   </td></tr>;
 }
@@ -74,7 +97,7 @@ export function MeasuresExplorer({ rows, mode, initialFilters, endpointScope }: 
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [scope, setScope] = useState<{ row: MeasureRecord; kind: "ictSystems" | "networks" } | null>(null);
   return <div className="measures-explorer">
-    <FindingsDataTable title={`${mode.toUpperCase()} indicators`} rows={rows} columns={columns} searchText={searchDetails}
+    <FindingsDataTable title={`${mode.toUpperCase()} indicators`} rows={rows} columns={columns} visibleColumns={visibleColumns} searchText={searchDetails}
       initialFilters={{ search: initialFilters.search, ranges: initialFilters.ranges, columns: Object.fromEntries(Object.entries(initialFilters.columns).filter((entry): entry is [string, string[]] => !!entry[1])) }}
       defaultPageSize={25} pageSizeOptions={[10, 25, 50, 100]} className="measures-results"
       summaryTitle="Observed results" summaryCharts={[{ key: "result", title: "Indicator results", subtitle: "Filter indicators by assessment result", tone: "cyan" }]}
@@ -102,9 +125,6 @@ export function MeasuresExplorer({ rows, mode, initialFilters, endpointScope }: 
               {row.total > 0 && <progress max={100} value={row.scorePercent} aria-label={`${row.id} compliance`} />}
             </td>
             <td className="measures-numeric">{number(row.total)}</td>
-            <td className="measures-numeric measure-good"><AssessmentCount id={row.id} mode={mode} status="compliant" count={row.compliant} scope={endpointScope} /></td>
-            <td className="measures-numeric measure-gap"><AssessmentCount id={row.id} mode={mode} status="nonCompliant" count={row.nonCompliant} scope={endpointScope} /></td>
-            <td className="measures-numeric measure-unknown"><AssessmentCount id={row.id} mode={mode} status="unknown" count={row.unknown} scope={endpointScope} /></td>
             <td><div className="measures-report-links">
               {row.reportHref ? <>
                 <DocumentDownloadButton href={row.reportHref} ariaLabel={`Generate ${row.id} report`}>Generate report ↗</DocumentDownloadButton>
@@ -112,7 +132,7 @@ export function MeasuresExplorer({ rows, mode, initialFilters, endpointScope }: 
               </> : <span className="endpoint-missing">Unavailable</span>}
             </div></td>
           </tr>
-          {open && <MeasureDetails row={row} endpointScope={endpointScope} />}
+          {open && <MeasureDetails row={row} mode={mode} endpointScope={endpointScope} columnCount={visibleColumns.length} />}
         </Fragment>;
       }}
     />

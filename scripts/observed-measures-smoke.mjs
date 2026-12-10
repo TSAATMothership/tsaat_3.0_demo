@@ -36,14 +36,90 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
         Boolean(document.getElementById(button.getAttribute("aria-controls")))));
     assert(rows.length > 0 && rows.every(Boolean), "All displayed measure details start expanded.");
   }
-  async function assertCombinedIndicator(id) {
-    const headers = await page.$$eval(".measures-results > .endpoint-table-scroll > table > thead th",
-      cells => cells.map(cell => cell.querySelector("button > span").textContent));
-    assert.equal(headers[0], "Indicator");
-    assert.equal(headers[1], "ICT Systems");
+  async function assertIndicatorTable(id) {
+    const expected = ["Indicator", "ICT Systems", "Networks", "Observed result", "Compliance", "Assessed", "Reports"];
+    const table = await page.$eval(".measures-results > .endpoint-table-scroll > table", element => {
+      const rows = [...element.tBodies[0].rows];
+      return {
+        headers: [...element.tHead.rows[0].cells].map(cell => cell.querySelector("button > span").textContent),
+        recordLabels: rows.filter(row => !row.classList.contains("measures-detail-row")).map(row =>
+          [...row.cells].map(cell => cell.querySelector(":scope > .endpoint-record-label")?.textContent)),
+        spans: rows.filter(row => row.classList.contains("measures-detail-row")).map(row => row.cells[0].colSpan)
+      };
+    });
+    assert.deepEqual(table.headers, expected);
+    assert(table.recordLabels.length && table.spans.length === table.recordLabels.length, "Each indicator has an expanded detail row");
+    for (const labels of table.recordLabels) assert.deepEqual(labels, expected, "Responsive cells match their column headers");
+    assert(table.spans.every(span => span === expected.length), "Expanded details span the entire visible table");
     const label = await page.$eval(`.measures-name button[aria-label^="Details for ${id}:"] > span:last-child`,
       value => value.textContent.trim());
     assert(label.startsWith(id + " ") && label.length > id.length + 1);
+  }
+  async function assertSpiBreakdowns() {
+    const breakdowns = await page.$$eval(".measures-detail-row", details => details.map(detail => {
+      const table = detail.querySelector(".measures-ci-breakdown table");
+      const counts = row => [...row.cells].slice(1).map(cell => {
+        const link = cell.querySelector("a[href]");
+        return { value: Number(link.textContent.replace(/[^0-9]/g, "")), href: link.getAttribute("href") };
+      });
+      return {
+        id: detail.id.slice("measure-detail-".length),
+        assessed: Number(detail.previousElementSibling.cells[5].textContent.replace(/[^0-9]/g, "")),
+        headers: [...table.tHead.rows[0].cells].map(cell => cell.textContent.trim()),
+        groups: [...table.tBodies[0].rows].map(counts),
+        footerLabel: table.tFoot.rows[0].cells[0].textContent.trim(),
+        totals: counts(table.tFoot.rows[0])
+      };
+    }));
+    const statuses = ["compliant", "nonCompliant", "unknown"];
+    assert(breakdowns.length > 0);
+    for (const { id, assessed, headers, groups, footerLabel, totals } of breakdowns) {
+      assert.deepEqual(headers, ["CI type", "Compliant", "Non-compliant", "Unknown"]);
+      assert.equal(footerLabel, "Total");
+      assert(groups.length > 0);
+      for (const [index, status] of statuses.entries()) {
+        const groupIds = new Set();
+        for (const group of groups) {
+          const params = new URL(group[index].href, base).searchParams;
+          assert.equal(params.get("indicatorId"), id);
+          assert.equal(params.get("assessmentStatus"), status);
+          assert(params.get("assetGroup"));
+          groupIds.add(params.get("assetGroup"));
+        }
+        assert.equal(groupIds.size, groups.length);
+        const total = totals[index];
+        assert.equal(total.value, groups.reduce((sum, group) => sum + group[index].value, 0), id + " " + status);
+        const params = new URL(total.href, base).searchParams;
+        assert.equal(params.get("indicatorId"), id);
+        assert.equal(params.get("assessmentStatus"), status);
+        assert.equal(params.has("assetGroup"), false);
+      }
+      assert.equal(totals.reduce((sum, total) => sum + total.value, 0), assessed, id + " assessed total");
+    }
+    return breakdowns;
+  }
+  async function assertSpiDetailLayout(sideBySide) {
+    const rows = await page.$$eval(".measures-detail-row", details => details.map(detail => {
+      const breakdown = detail.querySelector(".measures-ci-breakdown");
+      const definitionHeadings = [...detail.querySelectorAll("h3")].filter(heading => !breakdown.contains(heading));
+      const sections = definitionHeadings.map(heading => ({
+        label: heading.textContent, ...heading.parentElement.getBoundingClientRect().toJSON()
+      }));
+      return { sections, breakdown: breakdown.getBoundingClientRect().toJSON() };
+    }));
+    assert(rows.length > 0);
+    for (const { sections, breakdown } of rows) {
+      assert.deepEqual(sections.map(section => section.label), ["Description", "Remediation actions", "Success measure", "Who to contact?"]);
+      for (const [index, section] of sections.entries()) {
+        assert(Math.abs(section.left - sections[0].left) <= 1, "SPI text sections align on the left");
+        if (index) assert(section.top >= sections[index - 1].bottom - 1, "SPI text sections stack in reading order");
+      }
+      if (sideBySide) {
+        assert(breakdown.left >= sections[0].right - 1 && breakdown.top < sections[1].top, "CI breakdown starts beside the description");
+      } else {
+        assert(breakdown.top >= sections.at(-1).bottom - 1, "Narrow CI breakdown follows the contact details");
+      }
+    }
   }
   async function assertCurrentReportActions() {
     const actions = await page.$$eval(".measures-report-links button", buttons =>
@@ -96,13 +172,27 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
     assert.equal(searchParams.get("dataDate"), historicalDate);
     assert.doesNotMatch(await page.$eval(".workspace-sidebar", sidebar => sidebar.textContent), /Measures Summary/);
     assert.match(await page.$eval("main h1", heading => heading.textContent), /Key Performance Indicators/);
-    await navigate("measures-kpi", { network: "net-1" }, date);
+    await navigate("measures-kpi", { network: "net-1",
+      measureFilters: JSON.stringify({ search: "", columns: {}, ranges: { compliant: { min: 1000000 } } }) }, date);
+    const empty = await page.waitForSelector(".measures-results .endpoint-empty");
+    assert.equal(await empty.evaluate(node => node.closest("td").colSpan), 7, "Saved KPI count filters still limit rows");
+    await page.locator('button[aria-label="Clear Compliant range filter"]').click();
     await page.waitForSelector(".measures-results tbody:has(th)");
-    await assertCombinedIndicator("KPI-1");
+    await assertIndicatorTable("KPI-1");
+    assert.deepEqual(await page.$$eval("#measure-detail-KPI-1 h3", headings => headings.map(heading => heading.textContent)),
+      ["Description", "Success measure", "Remediation actions", "Who to contact?"]);
+    await page.setViewport({ width: 390, height: 850 });
+    await hideSidebarWhenOpen();
+    assert(await page.$eval(".measures-results .endpoint-table-scroll", table => table.scrollWidth <= table.clientWidth + 1),
+      "KPI table fits the narrow viewport");
+    await page.setViewport({ width: 1440, height: 1000 });
     await assertMeasuresExpanded();
     await assertCurrentReportActions();
-    const kpiEndpoint = await openAssessment('a.measure-assessment-link[aria-label^="KPI-1 Compliant:"]');
+    const kpiEndpoint = await page.browser().newPage();
     try {
+      const savedAssessment = new URLSearchParams({ discoveryView: "endpoints", assessment: "kpi", indicatorId: "KPI-1",
+        assessmentStatus: "compliant", network: "net-1", dataDate: date });
+      await kpiEndpoint.goto(new URL("/discovery-coverage?" + savedAssessment, base).href, { waitUntil: "networkidle0" });
       assert.match(await kpiEndpoint.$eval('[aria-label="Assessment filter"]', node => node.textContent),
         /KPI-1: Compliant.*associated with matching ICT systems/s);
       assert.equal(new URL(kpiEndpoint.url()).searchParams.get("network"), "net-1");
@@ -118,14 +208,16 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
     await page.keyboard.press("Enter");
     await page.waitForSelector("#measure-detail-KPI-1");
     assert.match(await page.$eval("#measure-detail-KPI-1", element => element.textContent), /Remediation actions.*Who to contact/s);
-    const scope = 'button[aria-label="View ICT systems in scope for KPI-1"]';
-    await page.focus(scope);
-    await page.keyboard.press("Enter");
-    await page.waitForSelector("dialog.measure-scope-panel[open]");
-    assert.match(await page.$eval("dialog.measure-scope-panel", element => element.textContent), /ICT Systems.*ATO.*DIIS/s);
-    await page.keyboard.press("Escape");
-    await page.waitForSelector("dialog.measure-scope-panel[open]", { hidden: true });
-    assert(await page.$eval(scope, element => element === document.activeElement), "KPI scope restores focus to its trigger.");
+    for (const [label, content] of [["ICT systems", /ICT Systems.*ATO.*DIIS/s], ["networks", /Networks.*Managed networks/s]]) {
+      const trigger = 'button[aria-label="View ' + label + ' in scope for KPI-1"]';
+      await page.focus(trigger);
+      await page.keyboard.press("Enter");
+      await page.waitForSelector("dialog.measure-scope-panel[open]");
+      assert.match(await page.$eval("dialog.measure-scope-panel", element => element.textContent), content);
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("dialog.measure-scope-panel[open]", { hidden: true });
+      assert(await page.$eval(trigger, element => element === document.activeElement), "KPI scope restores focus to its trigger");
+    }
 
     await client.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: directory });
     const before = new Set(await fs.readdir(directory));
@@ -140,24 +232,37 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
     const pdf = await PDFDocument.load(await fs.readFile(path.join(directory, downloaded)));
     assert(pdf.getPageCount() > 0);
 
-    await navigate("measures-spi", { network: "net-1" }, historicalDate);
-    await assertCombinedIndicator("SPI-1");
+    const spiScope = { network: "net-1", securityDomain: "PROTECTED" };
+    await navigate("measures-spi", { ...spiScope,
+      measureFilters: JSON.stringify({ search: "", columns: {}, ranges: { nonCompliant: { min: 1 } } }) }, historicalDate);
+    const filtered = await assertSpiBreakdowns();
+    assert(filtered.every(row => row.totals[1].value >= 1), "Risk-profile count links retain mixed-outcome SPIs");
+    await page.locator('button[aria-label="Clear Non-compliant range filter"]').click();
+    await assertIndicatorTable("SPI-1");
+    const breakdowns = await assertSpiBreakdowns();
+    await assertSpiDetailLayout(true);
     await assertMeasuresExpanded();
     await assertCurrentReportActions();
     await assertSpiScrollLayout();
     await page.setViewport({ width: 1200, height: 760 });
     await assertSpiScrollLayout();
     await page.setViewport({ width: 1440, height: 1000 });
-    const spiLink = 'a.measure-assessment-link[aria-label^="SPI-2 Non-compliant:"]';
-    const expected = await page.$eval(spiLink, link => Number(link.textContent.replace(/[^0-9]/g, "")));
-    assert(expected > 0);
-    const spiEndpoint = await openAssessment(spiLink);
-    try {
-      assert.match(await spiEndpoint.$eval('[aria-label="Assessment filter"]', node => node.textContent), /SPI-2: Non-compliant/);
-      assert.equal(new URL(spiEndpoint.url()).searchParams.get("dataDate"), historicalDate);
-      assert.equal(await spiEndpoint.$eval(".endpoint-total strong", node => Number(node.textContent.replaceAll(",", ""))), expected);
-    } finally {
-      await spiEndpoint.close();
+    const compliantGroup = breakdowns.flatMap(row => row.groups).map(group => group[0]).find(count => count.value > 0);
+    const nonCompliantTotal = breakdowns.find(row => row.id === "SPI-2").totals[1];
+    assert(compliantGroup && nonCompliantTotal.value > 0);
+    for (const count of [compliantGroup, nonCompliantTotal]) {
+      const spiEndpoint = await openAssessment(`a[href="${count.href}"]`);
+      try {
+        const params = new URL(spiEndpoint.url()).searchParams;
+        assert.equal(params.get("network"), spiScope.network);
+        assert.equal(params.get("securityDomain"), spiScope.securityDomain);
+        assert.equal(params.get("dataDate"), historicalDate);
+        const original = new URL(count.href, base).searchParams;
+        for (const key of ["assessmentStatus", "indicatorId", "assetGroup"]) assert.equal(params.get(key), original.get(key));
+        assert.equal(await spiEndpoint.$eval(".endpoint-total strong", node => Number(node.textContent.replaceAll(",", ""))), count.value);
+      } finally {
+        await spiEndpoint.close();
+      }
     }
 
     const indicatorRows = () => page.$$eval(".measures-name strong", nodes => nodes.map(node => node.textContent));
@@ -173,12 +278,15 @@ export async function checkObservedMeasures(page, { base, date, historicalDate, 
     await page.setViewport({ width: 390, height: 850 });
     await hideSidebarWhenOpen();
     await assertSpiScrollLayout("phone");
+    await assertSpiDetailLayout(false);
     await page.setViewport({ width: 390, height: 640 });
     await assertSpiScrollLayout("results");
     await page.setViewport({ width: 390, height: 850 });
     await navigate("measures-spi", { network: "net-1", securityDomain: "NONE" }, date);
     await hideSidebarWhenOpen();
     await assertMeasuresExpanded();
+    const zeroBreakdowns = await assertSpiBreakdowns();
+    assert(zeroBreakdowns.every(row => row.assessed === 0), "Empty scope yields zero counts in every breakdown");
     const layout = await page.evaluate(() => ({
       title: document.querySelector("main h1")?.textContent,
       results: document.querySelector(".measures-results")?.textContent,
