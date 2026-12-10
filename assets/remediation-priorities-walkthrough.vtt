@@ -3,29 +3,29 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:14.000
+00:00:04.000 --> 00:00:15.000
 We'll compare priority and severity, choose which findings to work on first, then use the days-open bars to find work that has waited too long.
 
-00:00:14.000 --> 00:00:20.500
+00:00:15.000 --> 00:00:21.500
 Step 1. Open Risk Profile and choose Remediation Priorities.
 
-00:00:20.500 --> 00:00:27.000
+00:00:21.500 --> 00:00:28.000
 Step 1. The total counts open findings for the selected network and snapshot.
 
-00:00:27.000 --> 00:00:33.500
+00:00:28.000 --> 00:00:34.500
 Step 2. Column height shows workload. Each colour shows a severity within that priority.
 
-00:00:33.500 --> 00:00:40.000
+00:00:34.500 --> 00:00:41.000
 Step 2. Here P1 has high-risk findings. P2 has thirty critical findings.
 
-00:00:40.000 --> 00:00:46.500
+00:00:41.000 --> 00:00:47.500
 Step 3. Add Citadel Fusion Central to plan work across both networks.
 
-00:00:46.500 --> 00:00:53.000
+00:00:47.500 --> 00:00:54.000
 Step 3. The chart updates. The P1 queue now contains thirty-two findings.
 
-00:00:53.000 --> 00:00:59.500
+00:00:54.000 --> 00:01:00.500
 Step 4. Older bands sit lower. Bar length counts findings in each band.
 
-00:00:59.500 --> 00:01:06.000
+00:01:00.500 --> 00:01:07.000
 Step 4. Select the oldest P1 bar to isolate thirty-one long-open findings.

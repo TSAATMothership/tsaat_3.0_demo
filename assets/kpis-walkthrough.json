@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 13,
+  "secondsPerStep": 15,
   "scenes": [
     {
       "captions": [
@@ -72,15 +72,30 @@
   "introTitle": "Key Performance Indicators (KPIs)",
   "preview": {
     "text": "Which systems need a registration check? Let\u2019s open the system list, read the indicator and download a report for the governance team.",
-    "durationSeconds": 9
+    "durationSeconds": 10
   },
-  "durationSeconds": 65,
+  "durationSeconds": 74,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "1582cfd4aab7f38c7e208ea975da5ff9919884e71aef6d3127d08a837bc5db65"
   },
-  "videoSha256": "0d77c94021f9980b07b30687a7c32fd25c34f7bb3dbbf4088c6c3e3f7ab1fafd",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "8563925eed03118996f51e52ed40bea26565134a96f755631f38b1c86ff39e76",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.31,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }

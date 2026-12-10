@@ -3,29 +3,29 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:13.000
+00:00:04.000 --> 00:00:15.000
 We'll read an indicator's rule, inspect the endpoints behind a non-compliant operating system result, and generate a report for remediation.
 
-00:00:13.000 --> 00:00:19.500
+00:00:15.000 --> 00:00:23.000
 Step 1. Compare the observed result and compliance percentage for the scoped CIs.
 
-00:00:19.500 --> 00:00:26.000
+00:00:23.000 --> 00:00:31.000
 Step 1. Check the selected scope and resolved snapshot before comparing totals.
 
-00:00:26.000 --> 00:00:32.500
+00:00:31.000 --> 00:00:39.000
 Step 2. Close the details for the selected indicator.
 
-00:00:32.500 --> 00:00:39.000
+00:00:39.000 --> 00:00:47.000
 Step 2. Reopen it to review the definition, remediation and contacts.
 
-00:00:39.000 --> 00:00:45.500
+00:00:47.000 --> 00:00:55.000
 Step 3. Select a network or system count to inspect its scope.
 
-00:00:45.500 --> 00:00:52.000
+00:00:55.000 --> 00:01:03.000
 Step 3. In the CI type breakdown, open the Non-compliant count in the Total row to see the endpoints needing review.
 
-00:00:52.000 --> 00:00:58.500
+00:01:03.000 --> 00:01:11.000
 Step 4. Use Generate report for the current assessment.
 
-00:00:58.500 --> 00:01:05.000
+00:01:11.000 --> 00:01:19.000
 Step 4. Choose Non-Compliance Only for the records needing remediation.

@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 14,
+  "secondsPerStep": 15,
   "scenes": [
     {
       "captions": [
@@ -79,15 +79,30 @@
   "introTitle": "Installed Software Insights",
   "preview": {
     "text": "We'll compare the most common software products, investigate version differences on individual devices, and prepare a briefing on the evidence.",
-    "durationSeconds": 9
+    "durationSeconds": 10
   },
-  "durationSeconds": 83,
+  "durationSeconds": 89,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 11
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 11,
+    "masterSha256": "29c6abc711c94c7b2c42f8aa7da2c3652048a7aec8b61b5e49915941ba791b4b"
   },
-  "videoSha256": "3b8ae96d7e5ce69801191aeeef33d08ccad39853b4ac3408d6d9e4034023222d",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "9dddb9113efd75f7f9011c2694e5702e832c15384fe24de7bf1bb1f9f9010eeb",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.29,
+    "truePeakDbtp": -1.78,
+    "gainDb": 0.0
+  }
 }

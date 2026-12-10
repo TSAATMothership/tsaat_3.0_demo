@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 14,
+  "secondsPerStep": 16,
   "scenes": [
     {
       "captions": [
@@ -66,15 +66,30 @@
   "introTitle": "Security Vulnerability Explorer",
   "preview": {
     "text": "We'll find a vulnerability by severity and CVE code, distinguish its detection date from its reservation date, and inspect the affected device.",
-    "durationSeconds": 10
+    "durationSeconds": 11
   },
-  "durationSeconds": 70,
+  "durationSeconds": 79,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "abfdc1f49d6b8e5d11e9950c8b5c2ac0f1a39583b14585fcb36511a1eb6d183e"
   },
-  "videoSha256": "6b64c1c03e56b4dfa6b6f4f16e892bf8ba8ae180de587b49c0778f6fcda10357",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "143e6584bf32046a4c81306b7d7abcab108ea3e7b3a7cdb4d233b181928be671",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.37,
+    "truePeakDbtp": -1.76,
+    "gainDb": 0.0
+  }
 }

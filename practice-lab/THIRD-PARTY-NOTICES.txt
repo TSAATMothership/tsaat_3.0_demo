@@ -2,13 +2,19 @@ TSAAT browser practice lab — third-party notices
 
 Guide video narration
 ---------------------
-The prerecorded English narration uses the Kirra voice (LibriVox reader
-magdalena), speaker 3 in Data Craftsman's en_AU-librivox-medium model.
-The model builds on Jenny (Dioco). The guide supplies the scripts and timing.
-Model: https://huggingface.co/DataCraftsmanAustralia/piper-en_AU-librivox-medium
-Attribution: https://huggingface.co/DataCraftsmanAustralia/piper-en_AU-librivox-medium/blob/7f35faf/ATTRIBUTION.md
-Model licence: Creative Commons Attribution 4.0 International
-https://creativecommons.org/licenses/by/4.0/
+The guide videos use prerecorded narration generated locally with hexgrad's
+Kokoro-82M v1.0. The Alice blend uses 75% bf_alice and 25% af_heart, with
+British English pronunciation. The guide supplies the scripts and timing.
+Model and training-data credits: https://huggingface.co/hexgrad/Kokoro-82M#creative-commons-attribution
+Model licence: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+The model credits Koniwa's tnc dataset (CC BY 3.0) and the SIWIS French
+Speech Synthesis Database (CC BY 4.0).
+Koniwa: https://github.com/koniwa/koniwa
+SIWIS: https://datashare.ed.ac.uk/handle/10283/2353
+Voice profiles: https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+ONNX model files: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
+Build-time runtime: kokoro-onnx 0.6.1, MIT License
+Copyright (c) 2025 github.com/thewh1teagle
 
 JSZip is dual licensed. At your choice you may use it under the MIT license *or* the GPLv3
 license.

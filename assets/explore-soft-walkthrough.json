@@ -66,15 +66,30 @@
   "introTitle": "Installed Software Explorer",
   "preview": {
     "text": "We'll filter installations by product and version, compare file paths and host devices, then export the affected installations.",
-    "durationSeconds": 8
+    "durationSeconds": 10
   },
-  "durationSeconds": 64,
+  "durationSeconds": 66,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "8b9ddc6a36e5a2d60b57aa766c482ffaacda88bf162a33ead7f600caee5f16ef"
   },
-  "videoSha256": "c4cc3e207964f27fccfe3497458a8b3888dae863357072535bbce22e7e540320",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "428e80b190e11ab8773e32a58fc35fe579aa3c5eb9154a13e214189fd24d00df",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.31,
+    "truePeakDbtp": -1.78,
+    "gainDb": 0.0
+  }
 }

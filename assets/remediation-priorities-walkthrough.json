@@ -72,15 +72,30 @@
   "introTitle": "Remediation Priorities",
   "preview": {
     "text": "We'll compare priority and severity, choose which findings to work on first, then use the days-open bars to find work that has waited too long.",
-    "durationSeconds": 10
+    "durationSeconds": 11
   },
-  "durationSeconds": 66,
+  "durationSeconds": 67,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "4e08c1f2312a29ba3acd1aa6389c37a5948d91bfbb3ea68ff4520acb6aca599a"
   },
-  "videoSha256": "a47380af2ff1350eaa73e387f2fd04e7e8b87ed7da0d060576bcea68ad20f5e3",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "4c031ca8c53f42ba2fedaa0944c9de391c2644588145c81d4756cf2ca815dc6b",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.29,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }

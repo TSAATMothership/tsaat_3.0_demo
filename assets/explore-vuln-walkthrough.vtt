@@ -3,29 +3,29 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:14.000
+00:00:04.000 --> 00:00:15.000
 We'll find a vulnerability by severity and CVE code, distinguish its detection date from its reservation date, and inspect the affected device.
 
-00:00:14.000 --> 00:00:21.000
+00:00:15.000 --> 00:00:23.000
 Step 1. Choose a severity category, then search for a CVE code.
 
-00:00:21.000 --> 00:00:28.000
+00:00:23.000 --> 00:00:31.000
 Step 1. Check the matching observations and the active severity filter.
 
-00:00:28.000 --> 00:00:35.000
+00:00:31.000 --> 00:00:39.000
 Step 2. Read the affected software and installed version for each observation.
 
-00:00:35.000 --> 00:00:42.000
+00:00:39.000 --> 00:00:47.000
 Step 2. Scroll across to read the recorded remediation, severity and detection source.
 
-00:00:42.000 --> 00:00:49.000
+00:00:47.000 --> 00:00:55.000
 Step 3. Date Detected belongs to the observation on the endpoint.
 
-00:00:49.000 --> 00:00:56.000
+00:00:55.000 --> 00:01:03.000
 Step 3. Date CVE Code Created is the CVE reservation date; it is a different event.
 
-00:00:56.000 --> 00:01:03.000
+00:01:03.000 --> 00:01:11.000
 Step 4. Open the linked device name to check its CMDB context, then close the panel.
 
-00:01:03.000 --> 00:01:10.000
+00:01:11.000 --> 00:01:19.000
 Step 4. Valid CVE codes link to an external record. Export Excel shares the filtered observations.

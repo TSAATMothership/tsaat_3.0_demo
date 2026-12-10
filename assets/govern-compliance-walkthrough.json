@@ -66,15 +66,30 @@
   "introTitle": "Discovery Compliance Insights",
   "preview": {
     "text": "We\u2019ll check which inventory details are missing, then follow a tool\u2019s confirmed gaps and download the list of devices to review.",
-    "durationSeconds": 8
+    "durationSeconds": 9
   },
-  "durationSeconds": 64,
+  "durationSeconds": 65,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "e608f92695043886aaca86d90e137701e5974e60bc03e660aaae3c7de3ac5349"
   },
-  "videoSha256": "5b50f3dfed9805db7707eab9ebdb3f3e78d84786bff87277fee2f5d5fd0860a8",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "302db20c2e9982247d604a952ad449708f3ab7c587859ab64dbacbce31b0ed81",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.35,
+    "truePeakDbtp": -1.74,
+    "gainDb": 0.0
+  }
 }

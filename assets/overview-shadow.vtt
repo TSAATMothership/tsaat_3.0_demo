@@ -1,13 +1,13 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:09.000
+00:00:00.000 --> 00:00:10.000
 Known endpoint D3 reports communication with 192.0.2.87, which has no matching endpoint record.
 
-00:00:09.000 --> 00:00:21.000
+00:00:10.000 --> 00:00:23.000
 Known network device ND1 communicates with unmatched address 198.51.100.64. Keep the two endpoints separate.
 
-00:00:21.000 --> 00:00:33.000
+00:00:23.000 --> 00:00:36.000
 CMDB discovery scans an IP range and detects 192.0.2.47, but cannot classify it as a Server, Computer, Printer or Router.
 
-00:00:33.000 --> 00:00:43.000
+00:00:36.000 --> 00:00:48.000
 In Shadow IT Explorer, check the discovery method. An ARP record names the device that saw the address. An IP scan can leave the owner unknown.

@@ -3,41 +3,41 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:12.000
+00:00:04.000 --> 00:00:13.000
 We'll choose a starting item, compare its business impact and dependencies, then capture the graph and its evidence in a report.
 
-00:00:12.000 --> 00:00:19.500
+00:00:13.000 --> 00:00:20.500
 Step 1. Open a lookup filter and search for the CIs you want to examine.
 
-00:00:19.500 --> 00:00:27.000
+00:00:20.500 --> 00:00:28.000
 Step 1. Select matching values. Values within a field combine with OR; different fields combine with AND.
 
-00:00:27.000 --> 00:00:34.500
+00:00:28.000 --> 00:00:35.500
 Step 2. Show all matching results together in Impact Topology.
 
-00:00:34.500 --> 00:00:42.000
+00:00:35.500 --> 00:00:43.000
 Step 2. Select one result to return to a graph with a single starting CI.
 
-00:00:42.000 --> 00:00:49.500
+00:00:43.000 --> 00:00:50.500
 Step 3. Use Business Impact to see the model relationships around the starting CI.
 
-00:00:49.500 --> 00:00:57.000
+00:00:50.500 --> 00:00:58.000
 Step 3. For a model, this view shows the higher-level context; member endpoints appear in Dependencies.
 
-00:00:57.000 --> 00:01:04.500
+00:00:58.000 --> 00:01:05.500
 Step 4. Switch to Dependencies to include recorded model dependencies and member endpoints.
 
-00:01:04.500 --> 00:01:12.000
+00:01:05.500 --> 00:01:13.000
 Step 4. Expand Relationship evidence to inspect each source, relationship, target and environment.
 
-00:01:12.000 --> 00:01:19.500
+00:01:13.000 --> 00:01:20.500
 Step 5. Select a service to highlight its connections. Its numbered badge hides or shows the downstream branch.
 
-00:01:19.500 --> 00:01:27.000
+00:01:20.500 --> 00:01:28.000
 Step 5. Choose Explore from this CI to start at the service. Then change the layout and fit the graph.
 
-00:01:27.000 --> 00:01:34.500
+00:01:28.000 --> 00:01:35.500
 Step 6. Generate Impact Report to save the full graph and its supporting evidence.
 
-00:01:34.500 --> 00:01:42.000
+00:01:35.500 --> 00:01:43.000
 Step 6. Choose Clear filters to start a new lookup within the same scope and graph mode.

@@ -3,11 +3,11 @@ WEBVTT
 00:00:00.000 --> 00:00:09.000
 Mission services and business services depend on ICT systems, networks and configuration items, or CIs.
 
-00:00:09.000 --> 00:00:18.000
+00:00:09.000 --> 00:00:20.000
 Servers, workstations and other CIs form the technical foundation. Blue SW icons identify software installed on servers.
 
-00:00:18.000 --> 00:00:26.000
+00:00:20.000 --> 00:00:29.000
 Communication paths connect CIs across networks. Recorded system membership gives those components a shared purpose.
 
-00:00:26.000 --> 00:00:34.000
+00:00:29.000 --> 00:00:38.000
 Follow dependencies to see which systems support each service. Select a layer in the guide, or highlight all components.

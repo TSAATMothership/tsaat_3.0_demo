@@ -66,15 +66,30 @@
   "introTitle": "End Point Explorer",
   "preview": {
     "text": "We'll find a device in the endpoint inventory, filter by observation age, inspect its record, and export the matching rows.",
-    "durationSeconds": 8
+    "durationSeconds": 9
   },
-  "durationSeconds": 68,
+  "durationSeconds": 69,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "53ba333095377f8050349203e78879487096cdc59e536b1afa859185f20503e7"
   },
-  "videoSha256": "9094daa35e771e656c14de20b55110de6d3908c580eb0128ed63be87cb37469c",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "9cfffcf71414920a169cfd1167c0bec754c1bd95cedce0d2b054418637ec8bb8",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.29,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }

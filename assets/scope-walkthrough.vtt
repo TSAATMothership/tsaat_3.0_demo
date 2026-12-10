@@ -3,35 +3,35 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:13.000
+00:00:04.000 --> 00:00:14.000
 We'll select the Secure Email Gateway, change the security domains and snapshot, then follow that scope into the software inventory.
 
-00:00:13.000 --> 00:00:20.000
+00:00:14.000 --> 00:00:22.500
 Step 1. Start in End Point Explorer with Aegis Mesh North on 5 December. Check the matching endpoint records.
 
-00:00:20.000 --> 00:00:27.000
+00:00:22.500 --> 00:00:31.000
 Step 1. Open Business Service in the header to see the available services.
 
-00:00:27.000 --> 00:00:34.000
+00:00:31.000 --> 00:00:39.500
 Step 2. Find Secure Email Gateway and tick its checkbox.
 
-00:00:34.000 --> 00:00:41.000
+00:00:39.500 --> 00:00:48.000
 Step 2. Choose Update. This service selects the ICT systems associated with it.
 
-00:00:41.000 --> 00:00:48.000
+00:00:48.000 --> 00:00:56.500
 Step 3. Open Security Domain to review the included classifications.
 
-00:00:48.000 --> 00:00:55.000
+00:00:56.500 --> 00:01:05.000
 Step 3. Clear SECRET and choose Update to apply the remaining domains.
 
-00:00:55.000 --> 00:01:02.000
+00:01:05.000 --> 00:01:13.500
 Step 4. Set Date to 31 October 2026, a recorded weekly snapshot.
 
-00:01:02.000 --> 00:01:09.000
+00:01:13.500 --> 00:01:22.000
 Step 4. Check that the snapshot shows 31 October, then read the endpoint total for this service.
 
-00:01:09.000 --> 00:01:16.000
+00:01:22.000 --> 00:01:30.500
 Step 5. Open Installed Software Explorer with the same applied filters.
 
-00:01:16.000 --> 00:01:23.000
+00:01:30.500 --> 00:01:39.000
 Step 5. Check that the service, domains and selected date carry across.

@@ -71,10 +71,25 @@
   "durationSeconds": 66,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "9c6044b71fee6e1696a835bc37c1dd4944356825ddfad2f37d7c64dd56c8d4ce"
   },
-  "videoSha256": "58e9c95242b847613bbb78b9773b19b29fa494057f65777bca2e8b231251b84b",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "2185b4b304659c120471a8d595057a5c9293a690763c33ba50ff7409396401b1",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.31,
+    "truePeakDbtp": -1.77,
+    "gainDb": 0.0
+  }
 }

@@ -7,7 +7,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import wave
 
-from narrate_walkthroughs import ROOT, VOICE_FILTER, speech_bounds
+from narrate_walkthroughs import ROOT, master_speech, speech_bounds
 import guide_voice
 
 SAMPLE_RATE = 48000
@@ -46,20 +46,20 @@ def overview_narration(section, bodies, base_scene_seconds, fps, encoder):
             scenes.append({'text': body, 'spokenStart': LEAD, 'spokenEnd': round(spoken_end, 4)})
             command += ['-i', str(clip)]
             graph.append(f'[{index}:a]atrim=start={start:.6f}:end={end:.6f},asetpts=PTS-STARTPTS,'
-                         f'aresample={SAMPLE_RATE},adelay={round(LEAD*1000)},apad,'
-                         f'atrim=end_sample={round(duration*SAMPLE_RATE)},asetpts=N/SR/TB[cue{index}]')
+                         f'adelay={round(LEAD*1000)},apad,'
+                         f'atrim=end_sample={round(duration*guide_voice.RATE)},asetpts=N/SR/TB[cue{index}]')
         samples = round(sum(durations) * SAMPLE_RATE)
-        graph.append(''.join(f'[cue{i}]' for i in range(len(bodies))) +
-                     f'concat=n={len(bodies)}:v=0:a=1,{VOICE_FILTER},aresample={SAMPLE_RATE},'
-                     f'apad,atrim=end_sample={samples},asetpts=N/SR/TB[voice]')
+        graph.append(''.join(f'[cue{i}]' for i in range(len(bodies))) + f'concat=n={len(bodies)}:v=0:a=1[voice]')
         completed = work / 'speech.wav'
+        dry = work / 'dry.wav'
         subprocess.run(command + ['-filter_complex', ';'.join(graph), '-map', '[voice]', '-ac', '1',
-                                  '-ar', str(SAMPLE_RATE), '-c:a', 'pcm_s16le', str(completed)], check=True)
+                                  '-ar', str(guide_voice.RATE), '-c:a', 'pcm_s16le', str(dry)], check=True)
+        master_speech(encoder, dry, completed)
         with wave.open(str(completed), 'rb') as wav:
             if wav.getnframes() != samples or wav.getframerate() != SAMPLE_RATE:
                 raise ValueError(f'{section}: soundtrack duration does not match its scenes')
         metadata = work / 'timing.json'
-        metadata.write_text(json.dumps({'key': key, 'voice': guide_voice.VOICE_NAME, 'locale': 'en-AU',
+        metadata.write_text(json.dumps({'key': key, 'voice': guide_voice.VOICE_NAME, 'locale': guide_voice.LOCALE,
                                         'sceneDurations': durations, 'speech': scenes,
                                         'audioSha256': hashlib.sha256(completed.read_bytes()).hexdigest()},
                                        indent=2, ensure_ascii=False) + '\n', encoding='utf-8')

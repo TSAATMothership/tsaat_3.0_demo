@@ -16,7 +16,8 @@ import sys
 import wave
 
 from build_guide import ROOT, read_copy
-from guide_voice import VOICE_NAME
+from build_video_audio import BITRATE, checked_audio, verify_legacy_master
+from guide_voice import narration_metadata, sha256
 from narrate_walkthroughs import build_speech_track
 from walkthrough_intro import INTRO_SECONDS, build_intro, build_preview_card
 from walkthrough_presenter import PORTRAIT, build_presenter_overlay, presenter_filter
@@ -24,7 +25,7 @@ from walkthrough_presenter import PORTRAIT, build_presenter_overlay, presenter_f
 ASSETS = ROOT / 'assets'
 
 
-def published_presenter_inputs(topic, capture, output, title, chapter_titles, preview_text):
+def published_presenter_inputs(topic, capture, output, title, chapter_titles, preview_text, ffmpeg):
     manifest = json.loads((ASSETS / f'{topic}-walkthrough.json').read_text(encoding='utf-8'))
     recorded = {**manifest, 'secondsPerStep': manifest.get('recordedSecondsPerStep', manifest['secondsPerStep'])}
     if (any(recorded.get(key) != value for key, value in capture.items())
@@ -34,6 +35,11 @@ def published_presenter_inputs(topic, capture, output, title, chapter_titles, pr
             or [scene['title'] for scene in capture['scenes']] != chapter_titles):
         raise ValueError('Saved recording, published video or guide text differs. Run a full walkthrough build.')
     speech = ROOT / 'build/narration' / topic / 'speech.wav'
+    digest = manifest['narration'].get('masterSha256')
+    if digest and sha256(speech) != digest:
+        raise ValueError('Cached speech differs from the published walkthrough. Run a full walkthrough build.')
+    if not digest:
+        verify_legacy_master(ffmpeg, output, speech, manifest['introSeconds'])
     preview_seconds = manifest['preview']['durationSeconds']
     with wave.open(str(speech)) as track:
         body_seconds = preview_seconds + manifest['secondsPerStep'] * len(chapter_titles)
@@ -79,7 +85,7 @@ def render_assets(topic, ffmpeg, reuse_recording=False, steps=None, presenter_on
     preview_card = CAPTURE / 'preview-card.png'
     output = ROOT / 'guide' / f'{TOPIC}-walkthrough.mp4'
     if presenter_only:
-        published, speech, preview_seconds = published_presenter_inputs(topic, capture, output, title, chapter_titles, preview_text)
+        published, speech, preview_seconds = published_presenter_inputs(topic, capture, output, title, chapter_titles, preview_text, ffmpeg)
         seconds = published['secondsPerStep']
     else:
         build_intro(ffmpeg, intro, title, group, copy[f'ui.{group}'])
@@ -121,16 +127,21 @@ def render_assets(topic, ffmpeg, reuse_recording=False, steps=None, presenter_on
     else:
         filters.append(f'[{intro_index}:a]aresample=48000,atrim=end_sample={INTRO_SECONDS*48000},asetpts=N/SR/TB[jingle]')
         filters.append(f'[jingle][{speech_index}:a]concat=n=2:v=0:a=1[audio]')
-        audio_args = ['-map', '[audio]', '-c:a', 'aac', '-b:a', '96k']
+        audio_args = ['-map', '[audio]', '-c:a', 'aac', '-profile:a', 'aac_low',
+                      '-b:a', f'{BITRATE}k', '-ac', '1', '-ar', '48000']
     pending = CAPTURE / f'{TOPIC}-walkthrough.mp4'
     command += ['-filter_complex_threads', '2', '-filter_complex', ';'.join(filters), '-map', '[out]',
                 *audio_args, '-metadata:s:a:0', 'language=eng',
                 '-c:v', 'libx264', '-threads', '2',
                 '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(pending)]
     subprocess.run(command, check=True)
-    subprocess.run([str(ffmpeg), '-v', 'error', '-i', str(pending), '-map', '0:a:0', '-f', 'null', '-'], check=True)
+    previous_delivery = published.get('audioDelivery', {}) if presenter_only else {}
+    delivery = checked_audio(ffmpeg, pending, speech, intro, INTRO_SECONDS,
+                             reencode=presenter_only and previous_delivery.get('bitrateKbps') != BITRATE,
+                             initial_gain=previous_delivery.get('gainDb', 0.0))
     if presenter_only:
         capture = published
+        capture['narration'].setdefault('masterSha256', sha256(speech))
     else:
         poster = CAPTURE / 'title-poster.png'
         subprocess.run([str(ffmpeg), '-y', '-loglevel', 'error', '-ss', '2.8', '-i', str(intro),
@@ -152,10 +163,10 @@ def render_assets(topic, ffmpeg, reuse_recording=False, steps=None, presenter_on
         capture['preview'] = {'text': preview_text, 'durationSeconds': preview_seconds}
         capture['durationSeconds'] = scenario_start + body_duration
         capture['captureMethod'] = 'Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.'
-        capture['narration'] = {'voice': VOICE_NAME, 'locale': 'en-AU',
-                                'cueCount': 1 + sum(len(scene['captions']) for scene in scenes)}
+        capture['narration'] = narration_metadata(1 + sum(len(scene['captions']) for scene in scenes), speech)
         shutil.copyfile(poster, ASSETS / f'{TOPIC}-walkthrough.png')
         (ASSETS / f'{TOPIC}-walkthrough.vtt').write_text('\n'.join(cues), encoding='utf-8')
+    capture['audioDelivery'] = delivery
     capture['videoSha256'] = hashlib.sha256(pending.read_bytes()).hexdigest()
     capture['presenterPortraitSha256'] = hashlib.sha256(PORTRAIT.read_bytes()).hexdigest()
     os.replace(pending, output)

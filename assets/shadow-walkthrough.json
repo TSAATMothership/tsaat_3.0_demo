@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 15,
+  "secondsPerStep": 18,
   "scenes": [
     {
       "captions": [
@@ -68,13 +68,28 @@
     "text": "We'll trace an unidentified address to the device that observed it and export the evidence for an ownership check.",
     "durationSeconds": 8
   },
-  "durationSeconds": 72,
+  "durationSeconds": 84,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "c6804edaf613042a1f33abd2605ef97b6dfaed1bcd2e014eb755b7241032297a"
   },
-  "videoSha256": "dd75868e02d5d64431f4a8d316fff872fc9c9c2c501dea69af3a50f4358a4ccc",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "12305cea35d29570c31693347006bb4a4ee904e5a5df04c7352bb5cd97201194",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.3,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }

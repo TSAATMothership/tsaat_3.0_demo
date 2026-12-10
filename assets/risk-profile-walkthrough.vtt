@@ -3,29 +3,29 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:14.000
+00:00:04.000 --> 00:00:15.000
 We'll compare security posture and discovery coverage, check how critical findings trend, then examine a remediation priority and the networks in scope.
 
-00:00:14.000 --> 00:00:20.500
+00:00:15.000 --> 00:00:22.000
 Step 1. Read Quick Drill Throughs at the selected snapshot.
 
-00:00:20.500 --> 00:00:27.000
+00:00:22.000 --> 00:00:29.000
 Step 1. Use a tile to identify the findings, discovery gaps or Shadow IT evidence behind a count.
 
-00:00:27.000 --> 00:00:33.500
+00:00:29.000 --> 00:00:36.000
 Step 2. Compare SPI compliance with discovery coverage.
 
-00:00:33.500 --> 00:00:40.000
+00:00:36.000 --> 00:00:43.000
 Step 2. Expand the trend to see how many critical and high findings were open each day.
 
-00:00:40.000 --> 00:00:46.500
+00:00:43.000 --> 00:00:50.000
 Step 3. Open Remediation Priorities.
 
-00:00:46.500 --> 00:00:53.000
+00:00:50.000 --> 00:00:57.000
 Step 3. Expand View exact counts to examine a priority’s severity and age breakdown.
 
-00:00:53.000 --> 00:00:59.500
+00:00:57.000 --> 00:01:04.000
 Step 4. Open Scope for the selected networks and systems.
 
-00:00:59.500 --> 00:01:06.000
+00:01:04.000 --> 00:01:11.000
 Step 4. Inspect a network or ICT system details panel.

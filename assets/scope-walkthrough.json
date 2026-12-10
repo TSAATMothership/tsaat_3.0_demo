@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 14,
+  "secondsPerStep": 17,
   "scenes": [
     {
       "captions": [
@@ -97,15 +97,30 @@
   "introTitle": "Choose what to include",
   "preview": {
     "text": "We'll select the Secure Email Gateway, change the security domains and snapshot, then follow that scope into the software inventory.",
-    "durationSeconds": 9
+    "durationSeconds": 10
   },
-  "durationSeconds": 83,
+  "durationSeconds": 99,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 11
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 11,
+    "masterSha256": "cf2e7a89262525fbc3c733ca30dc2de5f603f1408e44daccc2460ac37ac958f2"
   },
-  "videoSha256": "d507235a61f57900ebc89c7b0b812e4af053874dc74ec3dfb85021ca217a5cfb",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "dbc3f48ed37f144f446b7478e172089ebde1d8722e68d30a41b015c3512a92f4",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.28,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }

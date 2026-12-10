@@ -60,15 +60,30 @@
   "introTitle": "Read a CMDB record",
   "preview": {
     "text": "We'll open a device record, check its identity and snapshot, then follow its relationships into Topology Explorer.",
-    "durationSeconds": 8
+    "durationSeconds": 9
   },
-  "durationSeconds": 64,
+  "durationSeconds": 65,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "e140d44f144363de1ef76afbd5d6e5c012ad19a9a1ba6ac718680843e6a7f324"
   },
-  "videoSha256": "1bcfa7fc838c3181be09cc3cdcd6f515c7bd20d9876166a1a3ef6662523389b3",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "c9390b98cec24903fd71fa3925be9d715af7d4e57bd8f37f3c95a2ecda06456d",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.31,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }

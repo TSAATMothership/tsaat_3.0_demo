@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 14,
+  "secondsPerStep": 15,
   "scenes": [
     {
       "captions": [
@@ -85,15 +85,30 @@
   "introTitle": "Security Vulnerability Insights",
   "preview": {
     "text": "We'll follow a severity count to its observations, check what's missing, and use the evidence to prepare a vulnerability briefing.",
-    "durationSeconds": 8
+    "durationSeconds": 9
   },
-  "durationSeconds": 82,
+  "durationSeconds": 88,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 11
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 11,
+    "masterSha256": "37516bb634175edd9e19c4396cbd7a55a542ee4df56a949a207315aaf47917bb"
   },
-  "videoSha256": "bd7541c9b691678946303b9ca746ac31817f25f87376d6c6540ef801c8c96e31",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "5396f66df82b66e0ae3fea04b9a0d727ee1b056dfd152918bbb45d7891ed3ba5",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.3,
+    "truePeakDbtp": -1.78,
+    "gainDb": 0.0
+  }
 }

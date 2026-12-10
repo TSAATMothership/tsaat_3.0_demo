@@ -72,15 +72,30 @@
   "introTitle": "Discovery Tool Coverage",
   "preview": {
     "text": "We'll compare required discovery checks across tools, open a missing detection count, then export the list of affected devices.",
-    "durationSeconds": 8
+    "durationSeconds": 10
   },
-  "durationSeconds": 64,
+  "durationSeconds": 66,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "06404daeb9c0f0c857dc299a51233f572770b545e73be3ac0b90840ad68d5cb6"
   },
-  "videoSha256": "e9f8dc406e37d4b6d063ab0f8c06a13ca54791548aa8f5ab4e20eca8ad60a5ac",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "f5e30878fa5ed5de41498b3cb42613eeb6cd4e422fffa2c12fd0d23a60f11ef6",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.42,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }

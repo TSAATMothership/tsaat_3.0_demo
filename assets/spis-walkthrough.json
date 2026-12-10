@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 13,
+  "secondsPerStep": 16,
   "scenes": [
     {
       "captions": [
@@ -81,15 +81,30 @@
   "introTitle": "Security Posture Indicators (SPIs)",
   "preview": {
     "text": "We'll read an indicator's rule, inspect the endpoints behind a non-compliant operating system result, and generate a report for remediation.",
-    "durationSeconds": 9
+    "durationSeconds": 11
   },
-  "durationSeconds": 65,
+  "durationSeconds": 79,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "df743bd9247e76c768c9efbaf2621d6512c379f079a9c4cc48935b82802669f8"
   },
-  "videoSha256": "59e569d8853ace93d09235726a774647a7d07f967ade7bad8e79465e83c92851",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "151b1d9330bb1fb192ced1fcd6e478e6e8dc8c140bd47cee1317ed8d610447fc",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.31,
+    "truePeakDbtp": -1.78,
+    "gainDb": 0.0
+  }
 }

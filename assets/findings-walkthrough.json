@@ -78,15 +78,30 @@
   "introTitle": "Findings Register",
   "preview": {
     "text": "We'll compare open and closed findings, narrow the register by severity, then follow a finding to its affected devices and measure.",
-    "durationSeconds": 9
+    "durationSeconds": 10
   },
-  "durationSeconds": 65,
+  "durationSeconds": 66,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "bf9bc83b88b09fa72796525ee5fd2b0d395cd20f208b6706dec91fb138626185"
   },
-  "videoSha256": "2494b6897255abf568bef6fda3efdaea7af660c756a2d25b6d1370fde5fbd72a",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "34fa787227043abad0d0195aae2078b98ecdc9cb390067ea2db048cd7561f36e",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.32,
+    "truePeakDbtp": -1.77,
+    "gainDb": 0.0
+  }
 }

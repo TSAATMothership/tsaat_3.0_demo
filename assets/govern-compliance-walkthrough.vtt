@@ -3,29 +3,29 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:12.000
+00:00:04.000 --> 00:00:13.000
 We’ll check which inventory details are missing, then follow a tool’s confirmed gaps and download the list of devices to review.
 
-00:00:12.000 --> 00:00:18.500
+00:00:13.000 --> 00:00:19.500
 Step 1. Open Data quality to find incomplete inventory fields.
 
-00:00:18.500 --> 00:00:25.000
+00:00:19.500 --> 00:00:26.000
 Step 1. A linked count identifies the CIs missing that field.
 
-00:00:25.000 --> 00:00:31.500
+00:00:26.000 --> 00:00:32.500
 Step 2. Open Assessment status to compare the four categories.
 
-00:00:31.500 --> 00:00:38.000
+00:00:32.500 --> 00:00:39.000
 Step 2. Inspect the link for CIs with coverage gaps.
 
-00:00:38.000 --> 00:00:44.500
+00:00:39.000 --> 00:00:45.500
 Step 3. Open Discovery tool gaps for the required checks.
 
-00:00:44.500 --> 00:00:51.000
+00:00:45.500 --> 00:00:52.000
 Step 3. Compare missing checks with each tool’s confirmed gaps.
 
-00:00:51.000 --> 00:00:57.500
+00:00:52.000 --> 00:00:58.500
 Step 4. Choose a tool’s confirmed gaps to see which CIs need checking.
 
-00:00:57.500 --> 00:01:04.000
+00:00:58.500 --> 00:01:05.000
 Step 4. Export these matching records to share the list with the discovery team.

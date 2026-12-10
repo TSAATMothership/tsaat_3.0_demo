@@ -3,35 +3,35 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:14.000
+00:00:04.000 --> 00:00:15.000
 We'll find endpoints with missing details, review discoveries over thirty days old, and follow unidentified addresses into Shadow IT Explorer.
 
-00:00:14.000 --> 00:00:20.500
+00:00:15.000 --> 00:00:22.500
 Step 1. Open End Point Insights and read the four evidence totals.
 
-00:00:20.500 --> 00:00:27.000
+00:00:22.500 --> 00:00:30.000
 Step 1. Check the snapshot: older discoveries and missing evidence have different meanings.
 
-00:00:27.000 --> 00:00:33.500
+00:00:30.000 --> 00:00:37.500
 Step 2. Open Missing details and inspect a field-level gap.
 
-00:00:33.500 --> 00:00:40.000
+00:00:37.500 --> 00:00:45.000
 Step 2. The linked explorer shows the affected rows. Missing-field counts can overlap.
 
-00:00:40.000 --> 00:00:46.500
+00:00:45.000 --> 00:00:52.500
 Step 3. Open Discovery evidence to check when records were observed and by which source.
 
-00:00:46.500 --> 00:00:53.000
+00:00:52.500 --> 00:01:00.000
 Step 3. Follow Older discoveries to review observations more than 30 days before the snapshot.
 
-00:00:53.000 --> 00:00:59.500
+00:01:00.000 --> 00:01:07.500
 Step 4. Read Coverage context and its required tool-check denominator.
 
-00:00:59.500 --> 00:01:06.000
+00:01:07.500 --> 00:01:15.000
 Step 4. One CI can require several checks; CIs without required mappings are outside the percentage.
 
-00:01:06.000 --> 00:01:12.500
+00:01:15.000 --> 00:01:22.500
 Step 5. Investigate unidentified nodes in Shadow IT Explorer.
 
-00:01:12.500 --> 00:01:19.000
+00:01:22.500 --> 00:01:30.000
 Step 5. Return to the briefing and Generate PDF to share the evidence and next steps.

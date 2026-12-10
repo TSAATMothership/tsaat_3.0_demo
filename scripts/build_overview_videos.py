@@ -1,7 +1,7 @@
 """Render the narrated TSAAT Overview motion-graphics videos.
 
 Usage: python scripts/build_overview_videos.py [SECTION ...] [--ffmpeg PATH]
-Requires Pillow, FFmpeg and the walkthroughs' local Australian English Piper voice.
+Requires Pillow, FFmpeg and the walkthroughs' local Kokoro Alice blend.
 Each film starts with its first scene. Captions and narration use the displayed
 explanation. Normal guide builds use the published MP4s, posters and captions.
 """
@@ -766,7 +766,8 @@ def render_film(section,encoder,preview=False):
         (staging/poster.name).replace(poster)
         return
 
-    from guide_voice import VOICE_NAME
+    from build_video_audio import BITRATE, checked_audio
+    from guide_voice import narration_metadata
     from narrate_overview import overview_narration
     audio,durations=overview_narration(section,[scene[2] for scene in film['scenes']],film['seconds'],FPS,encoder)
     captions=['WEBVTT','']
@@ -782,7 +783,7 @@ def render_film(section,encoder,preview=False):
     command=[encoder,'-y','-loglevel','error','-f','rawvideo','-pixel_format','rgb24',
              '-video_size',f'{WIDTH}x{HEIGHT}','-framerate',str(FPS),'-i','pipe:0','-i',str(audio),
              '-map','0:v:0','-map','1:a:0','-c:v','libx264','-preset','fast','-crf','21',
-             '-threads:v','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-ar','48000','-ac','1',
+             '-threads:v','2','-pix_fmt','yuv420p','-c:a','aac','-profile:a','aac_low','-b:a',f'{BITRATE}k','-ar','48000','-ac','1',
              '-metadata:s:a:0','language=eng','-movflags','+faststart',str(pending)]
     with subprocess.Popen(command,stdin=subprocess.PIPE) as process:
         with process.stdin as pipe:
@@ -790,6 +791,7 @@ def render_film(section,encoder,preview=False):
                 for frame in range(round(seconds*FPS)):
                     pipe.write(render(section,index,frame/FPS,seconds).tobytes())
         if process.wait()!=0:raise RuntimeError('FFmpeg encoding failed: '+section)
+    delivery = checked_audio(encoder, pending, audio)
     # Require both streams and decode every frame before publishing the new film.
     subprocess.run([encoder,'-v','error','-xerror','-i',str(pending),'-map','0:v:0','-map','0:a:0',
                     '-f','null','-'],check=True,stdout=subprocess.DEVNULL)
@@ -799,7 +801,7 @@ def render_film(section,encoder,preview=False):
     result={'file':destination.name,'poster':poster.relative_to(ROOT).as_posix(),'captions':vtt.relative_to(ROOT).as_posix(),
             'duration':sum(durations),'label':film['label'],'width':WIDTH,'height':HEIGHT,'fps':FPS,'codec':'h264',
             'rendererSha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'audio':'AAC mono 48 kHz',
-            'narration':{'voice':VOICE_NAME,'locale':'en-AU','cueCount':len(scenes)},
+            'narration':narration_metadata(len(scenes),audio),'audioDelivery':delivery,
             'sha256':hashlib.sha256(destination.read_bytes()).hexdigest(),'bytes':destination.stat().st_size,'scenes':scenes}
     print(f'{section}: {result["duration"]}s, {destination.stat().st_size:,} bytes, audio and video decode passed',flush=True)
     return result

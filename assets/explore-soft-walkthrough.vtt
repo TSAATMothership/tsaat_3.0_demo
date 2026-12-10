@@ -3,29 +3,29 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:12.000
+00:00:04.000 --> 00:00:14.000
 We'll filter installations by product and version, compare file paths and host devices, then export the affected installations.
 
-00:00:12.000 --> 00:00:18.500
+00:00:14.000 --> 00:00:20.500
 Step 1. Choose a product from the chart, then open the Software Version column menu.
 
-00:00:18.500 --> 00:00:25.000
+00:00:20.500 --> 00:00:27.000
 Step 1. Select the exact recorded version and check the applied filter chips.
 
-00:00:25.000 --> 00:00:31.500
+00:00:27.000 --> 00:00:33.500
 Step 2. Compare the host operating systems and discovery sources.
 
-00:00:31.500 --> 00:00:38.000
+00:00:33.500 --> 00:00:40.000
 Step 2. Check Last discovered against the snapshot; each row is an installation record.
 
-00:00:38.000 --> 00:00:44.500
+00:00:40.000 --> 00:00:46.500
 Step 3. Read the installed version and file path alongside the host device.
 
-00:00:44.500 --> 00:00:51.000
+00:00:46.500 --> 00:00:53.000
 Step 3. Select the linked device name to inspect its CMDB details.
 
-00:00:51.000 --> 00:00:57.500
+00:00:53.000 --> 00:00:59.500
 Step 4. Close the host panel and confirm the matching installation count.
 
-00:00:57.500 --> 00:01:04.000
+00:00:59.500 --> 00:01:06.000
 Step 4. Export Excel and ask the owner to confirm the versions, paths and deployment context.

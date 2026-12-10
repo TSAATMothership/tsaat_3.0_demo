@@ -1,4 +1,4 @@
-"""After rendering, verify each overview scene against its timed Australian English narration."""
+"""After rendering, verify each overview scene against its timed British English narration."""
 import argparse
 from array import array
 import hashlib
@@ -11,7 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from build_overview_videos import FILMS, encoder_path
-from guide_voice import VOICE_NAME
+from guide_voice import LOCALE, VOICE_NAME, narration_metadata
 
 RATE = 8000
 WINDOW = RATE // 50
@@ -40,7 +40,8 @@ def check_film(encoder, name, film):
     audio = decode_audio(encoder, ROOT / 'guide' / film['file'])
     master = decode_audio(encoder, reference)
     assert timing['voice'] == film['narration']['voice'] == VOICE_NAME
-    assert timing['locale'] == film['narration']['locale'] == 'en-AU'
+    assert timing['locale'] == film['narration']['locale'] == LOCALE
+    assert film['narration'] == narration_metadata(len(film['scenes']), reference)
     assert len(master) == round(film['duration'] * RATE)
     assert abs(len(audio)-len(master)) <= RATE // 24, f'{name}: audio and picture length differ'
     cursor = 0

@@ -84,15 +84,30 @@
   "introTitle": "Find your way around TSAAT",
   "preview": {
     "text": "You'll see how a persona changes the sidebar, how to restore missing pages, and how network selections carry across workspaces.",
-    "durationSeconds": 9
+    "durationSeconds": 10
   },
-  "durationSeconds": 65,
+  "durationSeconds": 66,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "326eb450783333fe821feccaf8879cbdde3b98add798327a350ad855a4d3ba81"
   },
-  "videoSha256": "acdde1b4a79a6b4e4c0065270529d14c1c370079bae581416bfe299281a76cb1",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "f100122ad580577ebaaa1e16ac3c89bd5a0fa4d9699ae3b09f768ea2874fda4a",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.28,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }

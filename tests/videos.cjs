@@ -21,6 +21,12 @@ for(const topic of Object.keys(topics)){
   assert.equal(film.preview.text,previews[topic]);
   assert.equal(film.narration.voice,overviewNarrator.voice,topic+' narrator');
   assert.equal(film.narration.locale,overviewNarrator.locale,topic+' narration language');
+  assert.deepEqual(film.narration.blend,overviewNarrator.blend,topic+' voice blend');
+  assert.equal(film.narration.speed,overviewNarrator.speed,topic+' speaking pace');
+  assert.equal(film.narration.sentenceGapSeconds,overviewNarrator.sentenceGapSeconds,topic+' sentence pauses');
+  assert.match(film.narration.masterSha256,/^[a-f0-9]{64}$/,topic+' narration master');
+  assert.equal(film.audioDelivery.bitrateKbps,192,topic+' AAC target bitrate');
+  assert.ok(film.audioDelivery.truePeakDbtp<=-1,topic+' encoded audio headroom');
   assert.equal(film.narration.cueCount,1+film.scenes.reduce((n,scene)=>n+scene.captions.length,0),topic+' narration cues');
   execFileSync(process.execPath,[path.join(__dirname,topic==='scope'?'scope-video.cjs':'topic-video.cjs'),topic],{cwd:root,stdio:'inherit'});
 }

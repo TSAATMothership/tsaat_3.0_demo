@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 13,
+  "secondsPerStep": 15,
   "scenes": [
     {
       "captions": [
@@ -85,15 +85,30 @@
   "introTitle": "End Point Insights",
   "preview": {
     "text": "We'll find endpoints with missing details, review discoveries over thirty days old, and follow unidentified addresses into Shadow IT Explorer.",
-    "durationSeconds": 10
+    "durationSeconds": 11
   },
-  "durationSeconds": 79,
+  "durationSeconds": 90,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 11
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 11,
+    "masterSha256": "cec2e96430e3760f2a0baea2577dc8b974a897fb9f5438bc4b4d74b27c733661"
   },
-  "videoSha256": "02974e26abb33c3c412ae5227e908f4173b45af097a8e026bb79a9858303fee7",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "73acd09152633306f18f0131001617564d7fd4ef0133a89448e305c5fe1b1f9c",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.24,
+    "truePeakDbtp": -1.73,
+    "gainDb": 0.0
+  }
 }

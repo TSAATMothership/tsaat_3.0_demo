@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 13,
+  "secondsPerStep": 14,
   "scenes": [
     {
       "captions": [
@@ -78,15 +78,30 @@
   "introTitle": "Risk Profile",
   "preview": {
     "text": "We'll compare security posture and discovery coverage, check how critical findings trend, then examine a remediation priority and the networks in scope.",
-    "durationSeconds": 10
+    "durationSeconds": 11
   },
-  "durationSeconds": 66,
+  "durationSeconds": 71,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "e1039485f423fc176429493fcb3bc6d2aeff7ce59a5e12475c00953297b06c7e"
   },
-  "videoSha256": "3236fc509fc0ad0a48a07da915ff55db58701b7f1e0753aeac905f20e077d1f8",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "e97b91348f366126d7bb97a2f50a4c590246eb5263ed454cde56e8a5261465c6",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.29,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }

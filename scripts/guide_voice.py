@@ -1,10 +1,7 @@
-"""Generate speech locally with the Australian English Kirra voice from Piper.
-
-Model: DataCraftsmanAustralia/en_AU-librivox-medium (CC BY 4.0), speaker 3
-(magdalena, LibriVox), based on Jenny (Dioco). See README for installation.
-"""
+"""Generate the selected British English Alice / Heart narration with Kokoro v1.0."""
 from functools import lru_cache
 import hashlib
+from importlib.metadata import version
 import json
 from pathlib import Path
 import re
@@ -12,11 +9,31 @@ import sys
 import wave
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = ROOT / 'build/voice-model/en_AU-librivox-medium.onnx'
-CONFIG = MODEL.with_suffix('.onnx.json')
-VOICE_NAME = 'Piper Kirra'
-MODEL_SHA256 = 'f34849bce64d803d0fe90087766d5d6f2a8215a12edad43e486d77072df7dd41'
-CONFIG_SHA256 = 'e0d8d381bf3eedeb7483cfa4ab5333d45284d30822bbc93f39fd10dc2935c1c1'
+ENGINE = ROOT / 'build/voice-auditions-engine'
+MODEL = ENGINE / 'kokoro-v1.0.onnx'
+PROFILES = ENGINE / 'voices-v1.0.bin'
+MODEL_SHA256 = '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5'
+PROFILES_SHA256 = 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d'
+RUNTIME_VERSION = '0.6.1'
+VOICE_NAME = 'Kokoro Alice blend'
+LOCALE = 'en-GB'
+BLEND = {'bf_alice': 0.75, 'af_heart': 0.25}
+SPEED = 0.87
+SENTENCE_GAP = 0.38
+RATE = 24000
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as source:
+        for block in iter(lambda: source.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def narration_metadata(count, master):
+    return {'voice': VOICE_NAME, 'locale': LOCALE, 'blend': BLEND, 'speed': SPEED,
+            'sentenceGapSeconds': SENTENCE_GAP, 'cueCount': count, 'masterSha256': sha256(master)}
 
 ACRONYMS = 'CMDB CVE PDF KPI SPI ICT DIIS ATO UTC ID IT IP CSV DPE DSE DSR HICTO OMWOW DSOC SW ARP CI'.split()
 
@@ -45,37 +62,53 @@ def spoken_text(text):
         return ' '.join(letters)
     text = re.sub(r'\b(' + '|'.join(ACRONYMS) + r')(s?)\b',
                   initials, text)
-    return text.replace(' / ', ', ').replace('/', ' or ')
+    return text.replace(' / ', ', ').replace('/', ' or ').replace('’', "'")
 
 
 @lru_cache(maxsize=1)
 def load_voice():
-    for path, expected in [(MODEL, MODEL_SHA256), (CONFIG, CONFIG_SHA256)]:
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+    for path, expected in [(MODEL, MODEL_SHA256), (PROFILES, PROFILES_SHA256)]:
+        if not path.is_file() or sha256(path) != expected:
             raise RuntimeError(f'Missing or incorrect voice file {path.name}. See the README voice setup.')
-    sys.path.insert(0, str(ROOT / 'build/voice-tools'))
+    sys.path.insert(0, str(ENGINE / 'lib'))
+    from kokoro_onnx import Kokoro
     from onnxruntime import InferenceSession, SessionOptions
-    from piper import PiperVoice, SynthesisConfig
-    from piper.config import PiperConfig
-
-    # Several lesson encoders can share a workstation without oversubscribing its CPU.
+    if version('kokoro-onnx') != RUNTIME_VERSION:
+        raise RuntimeError(f'The selected voice requires kokoro-onnx {RUNTIME_VERSION}.')
     options = SessionOptions()
-    options.intra_op_num_threads = 2
+    options.intra_op_num_threads = 3
     options.inter_op_num_threads = 1
     session = InferenceSession(str(MODEL), sess_options=options, providers=['CPUExecutionProvider'])
-    voice = PiperVoice(session=session, config=PiperConfig.from_dict(json.loads(CONFIG.read_text(encoding='utf-8'))))
-    return voice, SynthesisConfig(speaker_id=3, length_scale=1.0, volume=.9)
+    voice = Kokoro.from_session(session, str(PROFILES))
+    style = sum(voice.get_voice_style(name) * weight for name, weight in BLEND.items())
+    return voice, style
 
 
 def write_clip(text, path):
-    voice, settings = load_voice()
+    voice, style = load_voice()
+    import numpy as np
+
+    # Synthesize complete sentences with their punctuation. Short pauses are
+    # added only at sentence boundaries, preserving phrasing inside each one.
+    pieces = []
+    for sentence in re.split(r'(?<=[.?!])\s+', spoken_text(text).strip()):
+        phones = voice.tokenizer.phonemize(sentence, LOCALE.lower())
+        audio, rate = voice.create(phones, voice=style, speed=SPEED,
+                                   lang=LOCALE.lower(), is_phonemes=True)
+        if rate != RATE or not len(audio) or not np.isfinite(audio).all():
+            raise ValueError(f'Invalid speech output for {sentence!r}')
+        if pieces:
+            pieces.append(np.zeros(round(rate * SENTENCE_GAP), dtype=audio.dtype))
+        pieces.append(audio)
+    audio = np.concatenate(pieces) * .8
+    peak = float(np.max(np.abs(audio)))
+    if peak < .01:
+        raise ValueError(f'Silent speech output for {text!r}')
+    if peak > 1:
+        audio *= .99 / peak
     with wave.open(str(path), 'wb') as stream:
-        rate = voice.config.sample_rate
-        stream.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
-        for index, chunk in enumerate(voice.synthesize(spoken_text(text), syn_config=settings)):
-            if index:
-                stream.writeframes(b'\x00\x00' * round(rate * .18))
-            stream.writeframes(chunk.audio_int16_bytes)
+        stream.setparams((1, 2, RATE, 0, 'NONE', 'not compressed'))
+        stream.writeframes(np.rint(audio * 32767).astype('<i2').tobytes())
 
 
 if __name__ == '__main__':

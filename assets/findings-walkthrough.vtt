@@ -3,29 +3,29 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:13.000
+00:00:04.000 --> 00:00:14.000
 We'll compare open and closed findings, narrow the register by severity, then follow a finding to its affected devices and measure.
 
-00:00:13.000 --> 00:00:19.500
+00:00:14.000 --> 00:00:20.500
 Step 1. Switch to Closed to see findings closed by this date.
 
-00:00:19.500 --> 00:00:26.000
+00:00:20.500 --> 00:00:27.000
 Step 1. Return to Open to investigate outstanding findings.
 
-00:00:26.000 --> 00:00:32.500
+00:00:27.000 --> 00:00:33.500
 Step 2. Read the distributions by severity, priority and days open.
 
-00:00:32.500 --> 00:00:39.000
+00:00:33.500 --> 00:00:40.000
 Step 2. Choose a populated severity bar to filter the table.
 
-00:00:39.000 --> 00:00:45.500
+00:00:40.000 --> 00:00:46.500
 Step 3. Select an SPI code to open Affected CIs.
 
-00:00:45.500 --> 00:00:52.000
+00:00:46.500 --> 00:00:53.000
 Step 3. Open a device name and choose CMDB to see its recorded details.
 
-00:00:52.000 --> 00:00:58.500
+00:00:53.000 --> 00:00:59.500
 Step 4. Close the device details and the list. Select the SPI name to read the measure.
 
-00:00:58.500 --> 00:01:05.000
+00:00:59.500 --> 00:01:06.000
 Step 4. Return to the filtered register and export the matching evidence.

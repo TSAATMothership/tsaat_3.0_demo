@@ -80,15 +80,30 @@
   "introTitle": "Topology Explorer",
   "preview": {
     "text": "We'll choose a starting item, compare its business impact and dependencies, then capture the graph and its evidence in a report.",
-    "durationSeconds": 8
+    "durationSeconds": 9
   },
-  "durationSeconds": 102,
+  "durationSeconds": 103,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 13
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 13,
+    "masterSha256": "e534e3305e2d560037a494eef49007efb485afe49f5454847910751423cdfe9e"
   },
-  "videoSha256": "9f8d2ae1573cccd12f7b05690f78fc97f56a6feabc7464f87768766fc0f4f013",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "3d9c09a0c2e998756bf02a551956014051f9f4584b2e9870e311f4af9f3ab00a",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.27,
+    "truePeakDbtp": -1.77,
+    "gainDb": 0.0
+  }
 }

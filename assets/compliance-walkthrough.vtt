@@ -3,29 +3,29 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 [Intro music]
 
-00:00:04.000 --> 00:00:13.000
+00:00:04.000 --> 00:00:14.000
 We'll filter for discovery coverage gaps, inspect a device's missing tool evidence, and export the matching records for follow-up.
 
-00:00:13.000 --> 00:00:19.500
+00:00:14.000 --> 00:00:21.500
 Step 1. Check the scope and snapshot for these CIs.
 
-00:00:19.500 --> 00:00:26.000
+00:00:21.500 --> 00:00:29.000
 Step 1. The chart shows compliant CIs, coverage gaps and CIs with no required tools in this network.
 
-00:00:26.000 --> 00:00:32.500
+00:00:29.000 --> 00:00:36.500
 Step 2. Choose Coverage gaps to filter the CI records.
 
-00:00:32.500 --> 00:00:39.000
+00:00:36.500 --> 00:00:44.000
 Step 2. Review the missing required tools for those CIs.
 
-00:00:39.000 --> 00:00:45.500
+00:00:44.000 --> 00:00:51.500
 Step 3. Select a linked CI name in the filtered table.
 
-00:00:45.500 --> 00:00:52.000
+00:00:51.500 --> 00:00:59.000
 Step 3. Read its identity and discovery details at this snapshot.
 
-00:00:52.000 --> 00:00:58.500
+00:00:59.000 --> 00:01:06.500
 Step 4. Close the record and return to the matching rows.
 
-00:00:58.500 --> 00:01:05.000
+00:01:06.500 --> 00:01:14.000
 Step 4. Export the matching CIs to an Excel workbook.

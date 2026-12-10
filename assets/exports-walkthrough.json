@@ -66,15 +66,30 @@
   "introTitle": "Choose what to download",
   "preview": {
     "text": "You'll see how to download a briefing, export filtered inventory rows to Excel, and turn a topology graph into an impact report.",
-    "durationSeconds": 8
+    "durationSeconds": 10
   },
-  "durationSeconds": 64,
+  "durationSeconds": 66,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Piper Kirra",
-    "locale": "en-AU",
-    "cueCount": 9
+    "voice": "Kokoro Alice blend",
+    "locale": "en-GB",
+    "blend": {
+      "bf_alice": 0.75,
+      "af_heart": 0.25
+    },
+    "speed": 0.87,
+    "sentenceGapSeconds": 0.38,
+    "cueCount": 9,
+    "masterSha256": "3844b0edb31f99e3ff6016d1f02efbfb346d8b039ee4f14f34d93d7d050a30d9"
   },
-  "videoSha256": "906d9fa9cc7f7f5cae2005b163c8bc7ac015c7dec824b7bbfc7d1a651cf704de",
-  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
+  "videoSha256": "cc154396684f1a7ce2a9249f4fe5831091cde7c21b7d6c8d5e1d5ad8b3e0e411",
+  "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39",
+  "audioDelivery": {
+    "codec": "AAC-LC",
+    "bitrateKbps": 192,
+    "sampleRateHz": 48000,
+    "integratedLufs": -18.33,
+    "truePeakDbtp": -1.79,
+    "gainDb": 0.0
+  }
 }
