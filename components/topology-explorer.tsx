@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type Dispatch, type SetStateAction, type PointerEvent, type MutableRefObject } from "react";
+import { Fragment, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type Dispatch, type SetStateAction, type PointerEvent, type MutableRefObject } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { CmdbDeviceName } from "@/components/cmdb-drill-through";
@@ -9,10 +9,11 @@ import { FilterHeader } from "@/components/inventory-explorer-controls";
 import { WorkspaceTabs } from "@/components/workspace-tabs";
 import { useImpactGraphLayout } from "@/components/use-impact-graph-layout";
 import { ImpactGraphNodeVisual, impactGraphNodeRadius } from "@/components/impact-graph-node-visual";
-import { emptyTopologyLookup, layoutTopology, lookupTopology, traceTopology, traceTopologySelection, parseTopologyMode, TOPOLOGY_KINDS, TOPOLOGY_MODES,
+import { emptyTopologyLookup, layoutTopology, lookupTopology, topologyDependencyPaths, traceTopology, traceTopologySelection, parseTopologyMode, TOPOLOGY_KINDS, TOPOLOGY_MODES,
   type TopologyExplorerModel, type TopologyExplorerNode, type TopologyLookup, type TopologyMode, type TopologyExplorerEdge } from "@/lib/topology-explorer";
 import { TopologyImpactReportButton } from "@/components/topology-impact-report-button";
 import { topologyImpactReportJob } from "@/lib/topology-impact-report";
+import { topologyChartBranches } from "@/lib/topology-chart-branches";
 import type { ExplorerColumn } from "@/lib/explorer-table";
 import type { ImpactLayout, ImpactNodePosition } from "@/lib/topology-layout";
 import { TOPOLOGY_FILTER_COLUMNS, filterTopologyNodes, parseTopologyColumnFilters, serializeTopologyColumnFilters, topologyFacetCounts, topologyNameLabel,
@@ -63,6 +64,7 @@ export function TopologyExplorer({ model }: { model: TopologyExplorerModel }) {
   const valueLabel = (column: TopologyFilterColumn, value: string) => column === "name" ? names.get(value) ?? value : value;
   const [allResults, setAllResults] = useState(params.get("topologyAll") === "1");
   const [selectedId, setSelectedId] = useState(params.get("topologyCi") ?? "");
+  const inspectStartingCi = useRef<(() => void) | null>(null);
   const [page, setPage] = useState(1);
   const legacyRows = useMemo(() => lookupTopology(model.nodes, legacy), [model.nodes, legacy]);
   const matches = useMemo(() => filterTopologyNodes(legacyRows, filters), [legacyRows, filters]);
@@ -82,6 +84,7 @@ export function TopologyExplorer({ model }: { model: TopologyExplorerModel }) {
   const pageCount = Math.max(1, Math.ceil(matches.length / 50)), currentPage = Math.min(page, pageCount);
   const choose = (id: string) => {
     if (!lookupIds.has(id)) return;
+    if (!allResults && id === selectedId) inspectStartingCi.current?.();
     setAllResults(false); setSelectedId(id); saveLookup(legacy, filters, id, mode);
   };
   const showAll = () => { setAllResults(true); setSelectedId(""); saveLookup(legacy, filters, "", mode, true); };
@@ -91,7 +94,16 @@ export function TopologyExplorer({ model }: { model: TopologyExplorerModel }) {
     setFilters(next); setLegacy(nextLegacy); setPage(1); saveLookup(nextLegacy, next, selectedId, mode, allResults);
   };
   const clearLegacy = (key: TopologyFilterColumn) => { const next = { ...legacy, [key]: "" }; setLegacy(next); setPage(1); saveLookup(next, filters, selectedId, mode, allResults); };
-  const clearAll = () => { const next = emptyTopologyLookup(); setLegacy(next); setFilters({}); setPage(1); setOpenColumn(null); saveLookup(next, {}, selectedId, mode, allResults); };
+  const clearAll = () => {
+    const lookup = emptyTopologyLookup();
+    setLegacy(lookup);
+    setFilters({});
+    setPage(1);
+    setOpenColumn(null);
+    setSelectedId("");
+    setAllResults(false);
+    saveLookup(lookup, {}, "", mode);
+  };
   const activeFilters = TOPOLOGY_FILTER_COLUMNS.filter(({ key }) => filters[key]?.length || legacy[key]);
   return <article className="workspace-page topology-explorer" data-snapshot={model.snapshotDate} data-topology-mode={mode} data-topology-selection={allResults ? "all" : "single"}>
     <header className="topology-hero panel">
@@ -131,7 +143,7 @@ export function TopologyExplorer({ model }: { model: TopologyExplorerModel }) {
         {matches.length > 50 && <footer><button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>{currentPage} / {pageCount}</span><button type="button" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Next</button></footer>}
       </aside>
       <section className="topology-main topology-impact-graph panel" aria-label="Topology graph">
-        {root ? <TopologyGraph key={selectionKey} graph={trace} root={root} selectionLabel={selectionLabel} allResults={allResults} reportContext={reportContext} onExplore={choose} snapshotDate={model.snapshotDate} modeId={modeId} onModeChange={changeMode} />
+        {root ? <TopologyGraph key={selectionKey} graph={trace} root={root} selectionLabel={selectionLabel} allResults={allResults} reportContext={reportContext} onExplore={choose} inspectStartingCi={inspectStartingCi} snapshotDate={model.snapshotDate} modeId={modeId} onModeChange={changeMode} />
          : <><header className="impact-graph-header"><div><h2>Impact Topology</h2></div><div className="impact-graph-view-actions topology-graph-actions">
            <WorkspaceTabs id={modeId} label="Topology mode" tabs={TOPOLOGY_MODES} active={mode} onChange={changeMode} />
            <button type="button" className="endpoint-export" data-topology-impact-report disabled>Generate Impact Report</button>
@@ -158,10 +170,10 @@ export function TopologyExplorer({ model }: { model: TopologyExplorerModel }) {
 }
 
 type TopologyGraphProps = { graph: ReturnType<typeof traceTopology>; root: TopologyExplorerNode; selectionLabel: string; allResults: boolean; onExplore: (id: string) => void };
-type TopologyGraphView = { layout: ImpactLayout; selected: string; search: string; camera: { x: number; y: number; zoom: number }; moved: Map<string, ImpactNodePosition> };
-const initialTopologyView = (rootId: string): TopologyGraphView => ({ layout: "hierarchical", selected: rootId, search: "", camera: { x: 0, y: 0, zoom: 1 }, moved: new Map() });
+type TopologyGraphView = { layout: ImpactLayout; selected: string; search: string; camera: { x: number; y: number; zoom: number }; moved: Map<string, ImpactNodePosition>; collapsed: Set<string> };
+const initialTopologyView = (rootId: string): TopologyGraphView => ({ layout: "hierarchical", selected: rootId, search: "", camera: { x: 0, y: 0, zoom: 1 }, moved: new Map(), collapsed: new Set() });
 
-function TopologyGraph({ snapshotDate, modeId, onModeChange, reportContext, ...props }: TopologyGraphProps & { snapshotDate: string; modeId: string; onModeChange: (mode: TopologyMode) => void; reportContext: { model: TopologyExplorerModel; query: string; filters: string[] } }) {
+function TopologyGraph({ snapshotDate, modeId, onModeChange, reportContext, inspectStartingCi, ...props }: TopologyGraphProps & { snapshotDate: string; modeId: string; onModeChange: (mode: TopologyMode) => void; inspectStartingCi: MutableRefObject<(() => void) | null>; reportContext: { model: TopologyExplorerModel; query: string; filters: string[] } }) {
   const { root, graph, selectionLabel, allResults } = props, titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null), toggle = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
@@ -169,6 +181,11 @@ function TopologyGraph({ snapshotDate, modeId, onModeChange, reportContext, ...p
   const [fullScreen, setFullScreen] = useState(false);
   // Keep the user's graph view here while the canvas moves between inline and modal rendering.
   const [view, setView] = useState<TopologyGraphView>(() => initialTopologyView(root.id));
+  const chart = useMemo(() => topologyChartBranches(graph, view.collapsed), [graph, view.collapsed]);
+  useImperativeHandle(inspectStartingCi, () => () => {
+    const rootVisible = chart.nodes.some(item => item.id === root.id);
+    setView(current => ({ ...current, selected: root.id, collapsed: rootVisible ? current.collapsed : new Set() }));
+  }, [chart.nodes, root.id]);
   const changeMode = (next: TopologyMode) => {
     if (next !== graph.mode) setView(initialTopologyView(root.id));
     onModeChange(next);
@@ -197,9 +214,9 @@ function TopologyGraph({ snapshotDate, modeId, onModeChange, reportContext, ...p
         </svg>{fullScreen ? "Exit full screen" : "Full screen"}
       </button></div></header>
     <div className="topology-graph-mode-panel" id={`${modeId}-panel-${graph.mode}`} role="tabpanel" aria-labelledby={`${modeId}-tab-${graph.mode}`}>
-    <div className="impact-graph-summary" role="status"><span><strong>{number(graph.nodes.length)}</strong> CIs</span><span><strong>{number(graph.edges.length)}</strong> recorded relationships</span>
+    <div className="impact-graph-summary" role="status"><span><strong>{number(chart.nodes.length)}</strong>{chart.nodes.length < graph.nodes.length && ` of ${number(graph.nodes.length)}`} CIs</span><span><strong>{number(chart.edges.length)}</strong>{chart.edges.length < graph.edges.length && ` of ${number(graph.edges.length)}`} recorded relationships</span>
       {graph.mode === "dependencies" && (allResults || root.kind !== "asset") && <span><strong>{number(graph.memberCount)}</strong> member endpoints in scope</span>}</div>
-    <TopologyDiagram key={graph.mode} {...props} view={view} setView={setView} displayedPositions={displayedPositions} />
+    <TopologyDiagram key={graph.mode} {...props} chart={chart} view={view} setView={setView} displayedPositions={displayedPositions} />
     </div>
   </>;
   return fullScreen ? createPortal(<dialog ref={dialog} className="topology-main topology-impact-graph topology-fullscreen panel" aria-labelledby={titleId}
@@ -214,7 +231,7 @@ function TopologyGraph({ snapshotDate, modeId, onModeChange, reportContext, ...p
     }}>{content}</dialog>, document.body) : content;
 }
 
-function TopologyDiagram({ graph, root, selectionLabel, allResults, onExplore, view, setView, displayedPositions }: TopologyGraphProps & { view: TopologyGraphView; setView: Dispatch<SetStateAction<TopologyGraphView>>; displayedPositions: MutableRefObject<Map<string, ImpactNodePosition>> }) {
+function TopologyDiagram({ graph, chart, root, selectionLabel, allResults, onExplore, view, setView, displayedPositions }: TopologyGraphProps & { chart: ReturnType<typeof topologyChartBranches>; view: TopologyGraphView; setView: Dispatch<SetStateAction<TopologyGraphView>>; displayedPositions: MutableRefObject<Map<string, ImpactNodePosition>> }) {
   const startingIds = useMemo(() => new Set(graph.rootIds), [graph.rootIds]);
   const id = useId(), svg = useRef<SVGSVGElement>(null);
   const { layout, selected, search, camera, moved } = view;
@@ -271,16 +288,19 @@ function TopologyDiagram({ graph, root, selectionLabel, allResults, onExplore, v
       setMoved(current => new Map(current).set(active.id!, { x: point.x, y: point.y }));
     } else setCamera(current => ({ ...current, x: active.origin.x - (event.clientX - active.x) / matrix.a, y: active.origin.y - (event.clientY - active.y) / matrix.d }));
   };
-  const node = graph.nodes.find(item => item.id === selected) ?? root;
-  const connections = graph.edges.filter(edge => edge.source === node.id || edge.target === node.id);
+  const toggleDownstream = (ciId: string) => setView(current => {
+    const collapsed = new Set(current.collapsed);
+    if (collapsed.delete(ciId)) return { ...current, collapsed };
+    collapsed.add(ciId);
+    const selectionVisible = current.selected === ciId || topologyChartBranches(graph, collapsed).nodes.some(item => item.id === current.selected);
+    return { ...current, collapsed, selected: selectionVisible ? current.selected : ciId };
+  });
+  const node = chart.nodes.find(item => item.id === selected) ?? chart.nodes[0];
+  const paths = useMemo(() => topologyDependencyPaths(chart.edges, node), [chart.edges, node]);
+  const connections = chart.edges.filter(edge => edge.source === node.id || edge.target === node.id);
   const connected = new Set(connections.map(edge => edge.source === node.id ? edge.target : edge.source));
   const nodeById = useMemo(() => new Map(graph.nodes.map(item => [item.id, item])), [graph.nodes]);
-  const connectionCounts = useMemo(() => {
-    const peers = new Map(graph.nodes.map(item => [item.id, new Set<string>()]));
-    for (const edge of graph.edges) { peers.get(edge.source)?.add(edge.target); peers.get(edge.target)?.add(edge.source); }
-    return new Map([...peers].map(([key, values]) => [key, values.size]));
-  }, [graph.nodes, graph.edges]);
-  const searchMatches = search.trim() ? graph.nodes.filter(item => `${item.name} ${item.sourceId} ${item.type} ${item.ip}`.toLowerCase().includes(search.trim().toLowerCase())) : [];
+  const searchMatches = search.trim() ? chart.nodes.filter(item => `${item.name} ${item.sourceId} ${item.type} ${item.ip}`.toLowerCase().includes(search.trim().toLowerCase())) : [];
   const availableServices = graph.nodes.some(item => item.kind === "business" || item.kind === "mission");
   return <>
     <div className="impact-graph-controls topology-controls" role="group" aria-label="Layout and navigation">
@@ -300,34 +320,44 @@ function TopologyDiagram({ graph, root, selectionLabel, allResults, onExplore, v
         if (event.key === "0") fit(); else if (event.key === "+" || event.key === "=") zoom(1.25); else if (event.key === "-") zoom(1 / 1.25);
         else setCamera(current => ({ ...current, x: current.x + (event.key === "ArrowLeft" ? -40 : event.key === "ArrowRight" ? 40 : 0) / current.zoom, y: current.y + (event.key === "ArrowUp" ? -40 : event.key === "ArrowDown" ? 40 : 0) / current.zoom }));
       }}>
-      <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7893a8" /></marker></defs>
-      {graph.edges.map(edge => {
+      <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke" /></marker></defs>
+      {chart.edges.map(edge => {
         const a = positions.get(edge.source)!, b = positions.get(edge.target)!, length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-        const highlighted = edge.source === selected || edge.target === selected;
+        const highlighted = paths.edgeIds.has(edge.id);
         const sourceRadius = impactGraphNodeRadius(nodeById.get(edge.source)!.kind) + 8, targetRadius = impactGraphNodeRadius(nodeById.get(edge.target)!.kind) + 8;
         const x1 = a.x + (b.x - a.x) * sourceRadius / length, y1 = a.y + (b.y - a.y) * sourceRadius / length;
         const x2 = b.x - (b.x - a.x) * targetRadius / length, y2 = b.y - (b.y - a.y) * targetRadius / length;
         return <g key={edge.id} data-topology-edge-kind={edge.kind} data-source={edge.source} data-target={edge.target}
-          className={`impact-graph-edge topology-edge${highlighted ? " is-active is-selected" : ""}`} opacity={highlighted ? 1 : .2}>
-          <title>{`${graph.nodes.find(node => node.id === edge.source)?.name} → ${graph.nodes.find(node => node.id === edge.target)?.name}: ${edge.label}`}</title>
+          className={`impact-graph-edge topology-edge${highlighted ? " is-active" : ""}`} opacity={highlighted ? 1 : .2}>
+          <title>{`${nodeById.get(edge.source)?.name} → ${nodeById.get(edge.target)?.name}: ${edge.label}`}</title>
           <line x1={x1} y1={y1} x2={x2} y2={y2} markerEnd={`url(#${id}-arrow)`} />
-          {(highlighted || graph.edges.length <= 12) && <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 7}>{edge.label}</text>}
+          {(highlighted || chart.edges.length <= 12) && <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 7}>{edge.label}</text>}
         </g>;
       })}
-      {graph.nodes.map(item => {
+      {chart.nodes.map((item, index) => {
         const point = positions.get(item.id)!; const category = TOPOLOGY_KINDS[item.kind], r = impactGraphNodeRadius(item.kind);
-        return <g key={item.id} data-topology-node={item.id} transform={`translate(${point.x} ${point.y})`} role="button" tabIndex={0} aria-label={`${item.type}: ${item.name}`} aria-pressed={item.id === selected}
-          className={`impact-graph-node topology-node${item.id === selected ? " is-selected" : ""}${startingIds.has(item.id) ? " is-root" : ""}`} opacity={item.id === selected || connected.has(item.id) ? 1 : .28} onPointerDown={event => startDrag(event, item.id)}
+        const isSelected = item.id === node.id;
+        const highlight = nodeHighlight(item.id, node, paths);
+        const descriptionId = highlight.description ? `${id}-node-description-${index}` : undefined;
+        return <Fragment key={item.id}><g data-topology-node={item.id} transform={`translate(${point.x} ${point.y})`} role="button" tabIndex={0} aria-label={`${item.type}: ${item.name}`} aria-pressed={isSelected}
+          aria-describedby={descriptionId}
+          className={["impact-graph-node topology-node", highlight.className, startingIds.has(item.id) && "is-root"].filter(Boolean).join(" ")}
+          opacity={highlight.className ? 1 : .28} onPointerDown={event => startDrag(event, item.id)}
           onClick={() => { if (!suppressClick.current) setSelected(item.id); }} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); setSelected(item.id); } }}>
-          <title>{`${item.name} — ${item.type}`}</title>{startingIds.has(item.id) && <circle r={r + 11} className="topology-root-ring" />}
-          <ImpactGraphNodeVisual name={item.name} color={category.color} glyph={category.short} radius={r} badge={number(connectionCounts.get(item.id) ?? 0)} labelLines={compact ? compactLabel(item.name) : undefined} />
-        </g>;
+          <title>{`${item.name} — ${item.type}`}</title>
+          {descriptionId && <desc id={descriptionId}>{highlight.description}</desc>}
+          {startingIds.has(item.id) && <circle r={r + 11} className="topology-root-ring" />}
+          <ImpactGraphNodeVisual name={item.name} color={category.color} glyph={category.short} radius={r} labelLines={compact ? compactLabel(item.name) : undefined} />
+        </g>
+          <DownstreamBadge node={item} x={point.x + r - 1} y={point.y - r + 1} count={chart.downstreamCounts.get(item.id)!}
+            expanded={!view.collapsed.has(item.id)} onToggle={toggleDownstream} />
+        </Fragment>;
       })}
     </svg></div>
-    <div className="impact-graph-legend topology-legend">{Object.entries(TOPOLOGY_KINDS).filter(([kind]) => graph.nodes.some(item => item.kind === kind)).map(([kind, category]) => <span key={kind}><i style={{ background: category.color }} />{category.label}</span>)}
+    <div className="impact-graph-legend topology-legend">{Object.entries(TOPOLOGY_KINDS).filter(([kind]) => chart.nodes.some(item => item.kind === kind)).map(([kind, category]) => <span key={kind}><i style={{ background: category.color }} />{category.label}</span>)}
       {graph.mode === "dependencies" && <span><i className="topology-line-key" />Model relationship</span>}</div>
-    <p id={`${id}-help`} className="impact-graph-help">Scroll up to zoom in or down to zoom out. Drag to pan or move nodes. Focus the graph and use arrow keys to pan, +/− to zoom, 0 to fit. Select nodes to inspect their connections.</p>
-    <p className="impact-graph-status">Badges count connected CIs in this graph. Outer rings mark the starting CIs.</p>
+    <p id={`${id}-help`} className="impact-graph-help">Select a CI to highlight its upstream and downstream dependencies, including the mission and business services it supports. Scroll to zoom. Drag to pan or move nodes. Focus the graph and use arrow keys to pan, +/− to zoom, 0 to fit.</p>
+    <p className="impact-graph-status">Badges count direct downstream relationships. Select a numbered badge to hide or show its downstream CIs. Outer rings mark the starting CIs.</p>
     {!availableServices && <p className="topology-notice">No business service or mission service association is recorded within this scope for the displayed CIs.</p>}
     {!graph.edges.length && <p className="topology-notice">No recorded paths in this scope. The selected CI is shown on its own.</p>}
     </div><aside className="impact-graph-inspector topology-inspector">
@@ -342,9 +372,39 @@ function TopologyDiagram({ graph, root, selectionLabel, allResults, onExplore, v
       <h4>Connected nodes <span>{number(connected.size)}</span></h4>
       {!connections.length && <p>No recorded connections in this graph.</p>}
       <ul className="impact-graph-connections">{connections.map(edge => {
-        const other = graph.nodes.find(item => item.id === (edge.source === node.id ? edge.target : edge.source))!;
+        const other = nodeById.get(edge.source === node.id ? edge.target : edge.source)!;
         return <li key={edge.id}><button type="button" onClick={() => setSelected(other.id)}><i style={{ background: TOPOLOGY_KINDS[other.kind].color }} /><span>{other.name}<small>{edge.source === node.id ? edge.label : `${edge.label} ←`}</small></span><span aria-hidden="true">→</span></button></li>;
       })}</ul>
     </section></aside></div>
   </>;
+}
+
+function nodeHighlight(id: string, selected: TopologyExplorerNode, paths: ReturnType<typeof topologyDependencyPaths>) {
+  if (id === selected.id) return { className: "is-selected" };
+  const upstream = paths.upstreamIds.has(id), downstream = paths.downstreamIds.has(id);
+  if (upstream && downstream) return { className: "is-upstream is-downstream", description: `Upstream and downstream dependency of ${selected.name}` };
+  if (upstream) return { className: "is-upstream", description: `Upstream dependency of ${selected.name}` };
+  if (downstream) return { className: "is-downstream", description: `Downstream dependency of ${selected.name}` };
+  if (paths.supportedServiceIds.has(id)) return { className: "is-supported-service", description: `Service supported by ${selected.name} through a downstream ICT system` };
+  return { className: "" };
+}
+
+function DownstreamBadge({ node, x, y, count, expanded, onToggle }: {
+  node: TopologyExplorerNode; x: number; y: number; count: number; expanded: boolean; onToggle: (id: string) => void;
+}) {
+  const value = number(count), width = Math.max(24, value.length * 6 + 12);
+  const description = `${value} downstream relationship${count === 1 ? "" : "s"} for ${node.name}`;
+  const label = count ? `${expanded ? "Hide" : "Show"} downstream CIs · ${description}` : description;
+  return <g data-topology-downstream={node.id} transform={`translate(${x} ${y})`} role={count ? "button" : "img"}
+    aria-label={label} aria-expanded={count ? expanded : undefined} tabIndex={count ? 0 : undefined}
+    onPointerDown={event => event.stopPropagation()} onClick={count ? () => onToggle(node.id) : undefined}
+    onKeyDown={count ? event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault(); event.stopPropagation();
+      if (!event.repeat) onToggle(node.id);
+    } : undefined}>
+    <title>{label}</title>
+    <rect x={-width / 2} y={-12} width={width} height={24} rx={12} fill="#132a3a" stroke={TOPOLOGY_KINDS[node.kind].color} />
+    <text className="impact-graph-count" y={4}>{value}</text>
+  </g>;
 }

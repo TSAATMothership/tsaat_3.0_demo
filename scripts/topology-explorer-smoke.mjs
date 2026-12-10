@@ -55,7 +55,11 @@ export async function checkTopologyExplorer(page, { date, historicalDate, artifa
   assert(await page.$$eval('[data-topology-result]', nodes => nodes.length) === 50, 'All results remain paginated.');
   const firstPage = await page.$eval('[data-topology-result]', node => node.dataset.topologyResult);
   await page.click('.topology-results footer button:last-child');
-  assert.notEqual(await page.$eval('[data-topology-result]', node => node.dataset.topologyResult), firstPage);
+  const secondPage = await page.$eval('[data-topology-result]', node => node.dataset.topologyResult);
+  assert.notEqual(secondPage, firstPage);
+  await choose(secondPage);
+  await clearTopologyFilters(page);
+  assert.equal(await page.$eval('[data-topology-result]', node => node.dataset.topologyResult), firstPage, 'Clearing a chart without lookup filters returns to the first results page');
   await openFilter('CI name or ID');
   const allCount = await page.$eval('.topology-results header span', node => Number(node.textContent.replace(/[^0-9]/g, '')));
   await page.$$eval('.endpoint-filter-actions button', nodes => nodes.find(node => node.textContent === 'Select matches').click());
@@ -84,6 +88,24 @@ export async function checkTopologyExplorer(page, { date, historicalDate, artifa
   await choose('asset:' + asset.id);
   assert.match(await page.$eval('.topology-trace-heading', node => node.textContent), /Upstream/);
   for (const kind of ['business', 'mission', 'system', 'network']) assert(await page.$(`[data-topology-node^="${kind}:"]`), `Upstream ${kind}`);
+  await checkDependencyHighlight(page, 'asset:' + asset.id, { servicePaths: true });
+  const parentLink = '.topology-inspector .impact-graph-connections button';
+  await page.focus(parentLink); await page.keyboard.press('Enter');
+  const inspectedParent = await page.$eval('[data-topology-node][aria-pressed=true]', node => node.dataset.topologyNode);
+  assert.notEqual(inspectedParent, 'asset:' + asset.id);
+  await checkDependencyHighlight(page, inspectedParent);
+  await choose('asset:' + asset.id);
+  await checkDependencyHighlight(page, 'asset:' + asset.id, { servicePaths: true });
+  const serviceId = await page.$eval('[data-topology-node^="business:"]', node => node.dataset.topologyNode);
+  await page.click(`[data-topology-node="${serviceId}"] .impact-graph-disc`);
+  await checkDependencyHighlight(page, serviceId);
+  await choose('asset:' + asset.id);
+  const upstreamBadge = '[data-topology-downstream^="business:"][role=button]';
+  await page.$eval(upstreamBadge, node => node.focus()); await page.keyboard.press('Enter');
+  await page.waitForSelector(upstreamBadge + '[aria-expanded=false]');
+  assert(await page.$(`[data-topology-node="asset:${asset.id}"][aria-pressed=true]`), 'Using an upstream badge preserves inspection of the visible endpoint');
+  await checkDependencyHighlight(page, 'asset:' + asset.id);
+  await page.keyboard.press('Space'); await page.waitForSelector(upstreamBadge + '[aria-expanded=true]');
   await page.reload({ waitUntil: 'networkidle0' }); await page.waitForSelector('.topology-canvas');
   assert(JSON.parse(new URL(page.url()).searchParams.get('topology_filters')).ip.includes(asset.ipAddress));
   assert(await page.$('[aria-label="Clear IP address filter"]'));
@@ -93,9 +115,13 @@ export async function checkTopologyExplorer(page, { date, historicalDate, artifa
   await closeFilter('IP address');
   assert(!JSON.parse(new URL(page.url()).searchParams.get('topology_filters')).ip);
   assert(await page.$('[aria-label="Clear Installed software filter"]'), 'Clearing one field keeps other selections');
-  await page.click('.topology-section-heading button');
-  assert.equal(new URL(page.url()).searchParams.has('topology_filters'), false);
-  assert.equal(new URL(page.url()).searchParams.get('topologyCi'), 'asset:' + asset.id, 'Clear filters retains the graph root');
+  assert(await page.$(`[data-topology-node="asset:${asset.id}"][aria-pressed="true"]`), 'Clearing one field keeps the chart');
+  await clearTopologyFilters(page);
+  assert.equal(await page.$eval('[data-topology-result]', node => node.dataset.topologyResult), firstPage);
+  assert.equal(await page.$eval('.topology-results header span', node => Number(node.textContent.replace(/[^0-9]/g, ''))), allCount);
+  await selectFilter('CI name or ID', asset.hostname);
+  await choose('asset:' + asset.id);
+  await page.click('[aria-label="Clear CI name or ID filter"]');
   await page.click(`[data-cmdb-asset-id="${asset.id}"]`);
   await page.waitForSelector('[data-cmdb-drill-through][open]');
   await page.waitForFunction(() => document.querySelector('[data-cmdb-drill-through]')?.textContent.includes('Security Domain'));
@@ -118,6 +144,8 @@ export async function checkTopologyExplorer(page, { date, historicalDate, artifa
   await checkTopologyFullscreen(page, { artifacts });
   const systemNode = await page.$('[data-topology-node^="system:"]');
   await systemNode.evaluate(node => node.focus()); await page.keyboard.press('Enter');
+  const inspectedSystem = await systemNode.evaluate(node => node.dataset.topologyNode);
+  await checkDependencyHighlight(page, inspectedSystem);
   assert.match(await page.$eval('.topology-inspector', node => node.textContent), /ICT System/);
   assert(new URL(page.url()).searchParams.get('topologyCi').startsWith('asset:'), 'Inspecting a node retains the root.');
   const inspectionUrl = page.url(), inspectionCamera = await page.$eval('.topology-canvas', node => node.getAttribute('viewBox'));
@@ -130,6 +158,7 @@ export async function checkTopologyExplorer(page, { date, historicalDate, artifa
   assert.equal(page.url(), inspectionUrl, 'Graph-local inspection preserves lookup, starting CI, mode, date and scope');
   assert.equal(await page.$eval('.topology-canvas', node => node.getAttribute('viewBox')), inspectionCamera, 'Graph search preserves the camera');
   assert.deepEqual(await page.$$eval('[data-topology-node]', nodes => nodes.map(node => node.dataset.topologyNode).sort()), inspectionNodes, 'Graph search does not filter the traced paths');
+  await checkDependencyHighlight(page, 'asset:' + asset.id, { servicePaths: true });
   await page.focus(graphSearch); await page.keyboard.down('Control'); await page.keyboard.press('A'); await page.keyboard.up('Control'); await page.type(graphSearch, 'no-such-topology-ci');
   assert.match(await page.$eval('.topology-inspector .impact-graph-search-results', node => node.textContent), /0 matching CIs/);
   await page.keyboard.down('Control'); await page.keyboard.press('A'); await page.keyboard.up('Control'); await page.keyboard.press('Backspace');
@@ -143,10 +172,16 @@ export async function checkTopologyExplorer(page, { date, historicalDate, artifa
   for (const kind of ['system', 'network', 'business', 'mission']) {
     await visit(`network=net-1&topology_kind=${kind}`);
     const id = await page.$eval('[data-topology-result]', node => node.dataset.topologyResult); await choose(id);
+    await checkDependencyHighlight(page, id);
     assert.match(await page.$eval('.topology-trace-heading', node => node.textContent), /Business Impact/);
     assert.equal(await page.$('[data-topology-node^="asset:"]'), null);
     assert(await page.$('[data-topology-node^="network:"]')); assert(await page.$('[data-topology-node^="system:"]'));
   }
+  const observed = sample.assets.find(row => row.networkId === asset.networkId && row.arpOwnerAssetId);
+  assert(observed, 'Sample includes an ARP observation');
+  await visit('network=' + observed.networkId + '&topologyCi=asset:' + observed.id);
+  assert(await page.$('[data-topology-edge-kind="observation"]'));
+  await checkDependencyHighlight(page, 'asset:' + observed.id);
   await visit(`network=net-1&topologyCi=asset:${asset.id}&topology_kind=system`);
   assert(await page.$('[aria-label="Clear CI type bookmark search"]'));
   await openFilter('CI type');
@@ -203,21 +238,38 @@ export async function checkTopologyExplorer(page, { date, historicalDate, artifa
   const members = [...new Set([...system.environments.flatMap(row => row.assetIds), ...sample.assets.filter(row => row.systemContext?.systemId === system.id).map(row => row.id)])].sort();
   for (const root of ['system:' + system.id, 'business:' + system.businessServices[0].id, 'mission:' + system.missionCapabilities[0].id]) {
     await visit('system=' + system.id + '&topologyCi=' + root + '&topologyMode=dependencies');
+    await checkDependencyHighlight(page, root);
+    assert(await page.$(`[data-topology-node="asset:${asset.id}"].is-downstream`), 'Member endpoint downstream of ' + root);
+    if (root.startsWith('system:')) {
+      const networkId = 'network:' + asset.networkId;
+      await page.$eval(`[data-topology-node="${networkId}"]`, node => node.focus()); await page.keyboard.press('Enter');
+      await checkDependencyHighlight(page, networkId);
+      assert(await page.$(`[data-topology-node="${root}"].is-downstream`), 'The selected network highlights its hosted system');
+      for (const kind of ['mission', 'business']) assert(await page.$(`[data-topology-node^="${kind}:"].is-supported-service`), 'Hosted system supports a ' + kind + ' service');
+    }
     assert.deepEqual(await page.$$eval('[data-topology-node^="asset:"]', nodes => nodes.map(node => node.dataset.topologyNode.slice(6)).sort()), members);
     assert.match(await page.$eval('.impact-graph-summary', node => node.textContent), new RegExp(members.length + ' member endpoints in scope'));
     assert.equal(await page.$('[data-topology-edge-kind=communication]'), null);
     assert.equal(await page.$('[data-topology-edge-kind=observation]'), null);
     await page.focus('[role=tab][id$="-dependencies"]'); await page.keyboard.press('Home');
     assert.equal(await page.$$eval('[data-topology-node^="asset:"]', nodes => nodes.length), 0, 'Business Impact keeps the higher-level view');
+    await checkDependencyHighlight(page, root);
   }
   await visit('system=' + system.id + '&topologyCi=system:' + system.id + '&topologyMode=dependencies');
   await page.$eval('[data-topology-node="asset:' + asset.id + '"]', node => node.focus()); await page.keyboard.press('Enter');
+  assert(members.length > 1, 'Dependencies fixture includes sibling endpoints');
+  await checkDependencyHighlight(page, 'asset:' + asset.id, { servicePaths: true });
+  if (artifacts) {
+    fs.mkdirSync(artifacts, { recursive: true });
+    await (await page.$('.topology-graph-canvas')).screenshot({ path: path.join(artifacts, `topology-${provider}-upstream-selection.png`) });
+  }
   await page.focus('.topology-inspector-actions button.endpoint-export'); await page.keyboard.press('Enter');
   assert.equal(new URL(page.url()).searchParams.get('topologyCi'), 'asset:' + asset.id);
   assert.equal(new URL(page.url()).searchParams.get('system'), system.id);
   assert.equal(new URL(page.url()).searchParams.get('dataDate'), date);
   await visit('network=net-1&topologyCi=network:net-1&topologyMode=dependencies');
   assert.deepEqual(await page.$$eval('[data-topology-node^="asset:"]', nodes => nodes.map(node => node.dataset.topologyNode.slice(6)).sort()), sample.assets.filter(row => row.networkId === 'net-1').map(row => row.id).sort());
+  await checkDownstreamBadges(page, 'network:net-1', { sharedTargets: true });
   await visit('system=' + system.id + '&topologyCi=system:' + system.id + '&topologyMode=dependencies');
   await new Promise(resolve => setTimeout(resolve, 750));
   if (artifacts) { await page.$eval('.topology-main', node => node.scrollIntoView({ block: 'start' })); await page.screenshot({ path: path.join(artifacts, 'topology-' + provider + '-dependencies.png') }); }
@@ -227,8 +279,7 @@ export async function checkTopologyExplorer(page, { date, historicalDate, artifa
   assert.equal(await page.$$eval('[data-topology-result]', nodes => nodes.length), 0, 'Unassigned scope never widens to all model CIs.');
   await visit(`network=net-1&topologyCi=asset:${asset.id}&topologyMode=dependencies&topology_name=${encodeURIComponent(asset.hostname)}`);
   await page.setViewport({ width: 390, height: 844 });
-  if (await page.$('[aria-label="Hide sidebar"]')) await page.click('[aria-label="Hide sidebar"]');
-  await page.waitForFunction(() => document.querySelector('.workspace-sidebar')?.getBoundingClientRect().width < 50);
+  await closePhoneSidebar(page);
   await openFilter('Installed software');
   for (const width of [320, 390]) {
     await page.setViewport({ width, height: 844 });
@@ -241,17 +292,174 @@ export async function checkTopologyExplorer(page, { date, historicalDate, artifa
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'No page-wide mobile overflow');
   assert(await page.$eval('.topology-trace-heading', node => node.getBoundingClientRect().height < 250), 'Narrow graph header fits its title, mode tabs and actions without excess space');
   await page.focus(`[data-topology-result="asset:${asset.id}"]`); await page.keyboard.press('Enter');
+  await checkDependencyHighlight(page, 'asset:' + asset.id);
+  await checkPhoneInlineDependencies(page, 'system:' + system.id, 'asset:' + asset.id);
   if (artifacts) {
     await page.$eval('.topology-explorer', node => node.scrollIntoView({ block: 'start' })); await page.screenshot({ path: path.join(artifacts, `topology-${provider}-phone.png`) });
     await page.$eval('.topology-main', node => node.scrollIntoView({ block: 'start' })); await page.screenshot({ path: path.join(artifacts, `topology-${provider}-phone-graph.png`) });
     await (await page.$('.topology-graph-canvas')).screenshot({ path: path.join(artifacts, `topology-${provider}-phone-canvas.png`) });
   }
+  await visit('network=net-1&securityDomain=PROTECTED&topologyCi=network:net-1&topologyMode=dependencies', historicalDate);
+  await checkDownstreamBadges(page, 'network:net-1');
+  await visit('network=net-1&securityDomain=PROTECTED&topology_kind=network&topologyMode=dependencies', historicalDate);
+  await closePhoneSidebar(page);
+  await page.focus('[data-topology-show-all]:enabled'); await page.keyboard.press('Enter');
+  await page.waitForSelector('.topology-canvas');
+  assert.equal(new URL(page.url()).searchParams.get('topologyAll'), '1');
+  await clearTopologyFilters(page);
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('.topology-welcome');
+  await closePhoneSidebar(page);
+  await checkPhoneTopologyWelcome(page);
   await page.goto(base + '/discovery-coverage?discoveryView=topology', { waitUntil: 'networkidle0' }); assert.equal(await page.$('.topology-explorer'), null);
   await page.setViewport({ width: 1600, height: 1000 });
   await checkModelCiCmdb(page, { date, historicalDate, artifacts });
   console.log('Topology Explorer browser checks passed: both modes, recorded model relationships and member CIs, lookup fields, layouts, keyboard, bookmarks, CMDB navigation, history, empty and mobile states.');
   await checkCmdbTopologyNavigation(page, { date, historicalDate, artifacts });
   await checkTopologyImpactReport(page, { date, historicalDate, artifacts, directory, provider });
+}
+
+async function closePhoneSidebar(page) {
+  if (await page.$('[aria-label="Hide sidebar"]')) await page.click('[aria-label="Hide sidebar"]');
+  await page.waitForFunction(() => document.querySelector('.workspace-sidebar')?.getBoundingClientRect().width < 50);
+}
+
+async function clearTopologyFilters(page) {
+  const expected = new URL(page.url()).searchParams;
+  for (const key of [...expected.keys()]) {
+    if (key.startsWith('topology_') || key === 'topologyCi' || key === 'topologyAll') expected.delete(key);
+  }
+  const mode = await page.$eval('.topology-explorer', node => node.dataset.topologyMode);
+  await page.focus('.topology-section-heading button');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.topology-welcome');
+  assert.deepEqual([...new URL(page.url()).searchParams].sort(), [...expected].sort(), 'Clearing the lookup retains the scope, snapshot and mode');
+  assert(await page.$(`[role=tab][id$="-${mode}"][aria-selected=true]`));
+  assert.equal(await page.$('.topology-canvas, .topology-evidence, .topology-filter-chips, [data-topology-result][aria-pressed=true]'), null);
+  assert(await page.$('[data-topology-show-all][aria-pressed=false]'));
+  assert(await page.$('[data-topology-impact-report]:disabled'));
+}
+
+/** Scroll an inline phone target into view and confirm a pointer can actually reach it. */
+async function reachablePoint(page, selector) {
+  return page.$eval(selector, element => {
+    element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const midX = x + width / 2, midY = y + height / 2;
+    const target = element.closest('[data-topology-node]') ?? element;
+    return { x: midX, y: midY, reachable: target.contains(document.elementFromPoint(midX, midY)) };
+  });
+}
+
+export async function checkPhoneInlineDependencies(page, systemId, endpointId) {
+  assert.equal(await page.$('dialog.topology-fullscreen[open]'), null);
+  for (const id of [systemId, endpointId]) {
+    const selector = `[data-topology-node="${id}"]`;
+    const point = await reachablePoint(page, selector + ' .impact-graph-disc');
+    assert(point.reachable, 'The inline chart exposes ' + id + ' for pointer selection');
+    await page.mouse.click(point.x, point.y);
+    await page.waitForSelector(selector + '[aria-pressed="true"]');
+    await checkDependencyHighlight(page, id);
+  }
+}
+
+export async function checkPhoneTopologyWelcome(page) {
+  const point = await reachablePoint(page, '.topology-welcome h2');
+  assert(point.reachable, 'The topology welcome panel is reachable by scrolling on a phone');
+}
+
+/** Check the rendered emphasis against the dependencies reachable on the visible chart. */
+async function checkDependencyHighlight(page, selectedId, { servicePaths = false } = {}) {
+  const { nodes, edges } = await page.$eval('.topology-canvas', canvas => ({
+    nodes: [...canvas.querySelectorAll('[data-topology-node]')].map(node => ({
+      id: node.dataset.topologyNode, selected: node.getAttribute('aria-pressed') === 'true',
+      upstream: node.classList.contains('is-upstream'), downstream: node.classList.contains('is-downstream'),
+      supportedService: node.classList.contains('is-supported-service'), opacity: Number(getComputedStyle(node).opacity),
+      description: document.getElementById(node.getAttribute('aria-describedby'))?.textContent ?? ''
+    })),
+    edges: [...canvas.querySelectorAll('[data-topology-edge-kind]')].map(edge => ({
+      source: edge.dataset.source, target: edge.dataset.target, kind: edge.dataset.topologyEdgeKind,
+      active: edge.classList.contains('is-active'), opacity: Number(getComputedStyle(edge).opacity)
+    }))
+  }));
+  assert.deepEqual(nodes.filter(node => node.selected).map(node => node.id), [selectedId]);
+  const dependencies = edges.filter(edge => edge.kind !== 'observation');
+  function reachable(from, to) {
+    const ids = new Set([selectedId]);
+    for (const id of ids) for (const edge of dependencies) if (edge[from] === id) ids.add(edge[to]);
+    return ids;
+  }
+  const ancestors = reachable('target', 'source'), descendants = reachable('source', 'target');
+  const serviceLinks = dependencies.filter(edge => /^(network|system):/.test(selectedId)
+    && edge.kind === 'association' && descendants.has(edge.target));
+  const services = new Set(serviceLinks.map(edge => edge.source));
+  for (const node of nodes) {
+    assert.equal(node.upstream, ancestors.has(node.id) && !node.selected, 'Upstream node ' + node.id);
+    assert.equal(node.downstream, descendants.has(node.id) && !node.selected, 'Downstream node ' + node.id);
+    assert.equal(node.supportedService, services.has(node.id) && !ancestors.has(node.id) && !descendants.has(node.id), 'Service supported by ' + selectedId + ': ' + node.id);
+    assert.equal(node.opacity === 1, ancestors.has(node.id) || descendants.has(node.id) || services.has(node.id), 'Prominence of ' + node.id);
+    if (node.upstream && node.downstream) assert.match(node.description, /^Upstream and downstream dependency of /);
+    else if (node.upstream) assert.match(node.description, /^Upstream dependency of /);
+    else if (node.downstream) assert.match(node.description, /^Downstream dependency of /);
+    else if (node.supportedService) assert.match(node.description, /^Service supported by .* through a downstream ICT system$/);
+  }
+  for (const edge of edges) {
+    const onPath = edge.kind !== 'observation' && (ancestors.has(edge.target) || descendants.has(edge.source) || serviceLinks.includes(edge));
+    assert.equal(edge.active, onPath, edge.source + ' → ' + edge.target);
+    assert.equal(edge.opacity === 1, onPath);
+  }
+  if (servicePaths) {
+    for (const kind of ['mission:', 'business:']) {
+      assert([...ancestors].some(id => id.startsWith(kind) && !edges.some(edge => edge.source === id && edge.target === selectedId)),
+        'A recorded multi-hop path highlights the ' + kind.slice(0, -1) + ' service');
+    }
+  }
+}
+
+async function checkDownstreamBadges(page, root, { sharedTargets = false } = {}) {
+  const badge = `[data-topology-downstream="${root}"]`;
+  const capture = () => page.$eval('.topology-canvas', canvas => ({
+    ids: [...canvas.querySelectorAll('[data-topology-node]')].map(node => node.dataset.topologyNode).sort(),
+    edges: [...canvas.querySelectorAll('[data-topology-edge-kind]')].map(edge =>
+      [edge.dataset.source, edge.dataset.target, edge.dataset.topologyEdgeKind]).sort(),
+    badges: [...canvas.querySelectorAll('[data-topology-downstream]')].map(node => ({
+      id: node.dataset.topologyDownstream,
+      count: Number(node.querySelector('text').textContent.replaceAll(',', '')),
+      expanded: node.getAttribute('aria-expanded'),
+      tabbable: node.tabIndex >= 0
+    }))
+  }));
+  const url = page.url(), before = await capture();
+  assert.deepEqual(before.badges.map(node => node.id).sort(), before.ids, 'Each CI has a downstream count');
+  for (const node of before.badges) {
+    const outgoing = before.edges.filter(([source]) => source === node.id).length;
+    assert.equal(node.count, outgoing, 'Direct outgoing relationships for ' + node.id);
+    assert.equal(node.tabbable, outgoing > 0);
+    if (outgoing) assert.equal(node.expanded, 'true');
+  }
+  const targets = before.edges.filter(([source]) => source === root).map(([, target]) => target);
+  const exclusive = targets.filter(id => !before.edges.some(([source, target]) => target === id && source !== root));
+  assert(exclusive.length > 0, 'Fixture includes an exclusive downstream CI');
+  await page.$eval(badge, node => node.focus()); await page.keyboard.press('Enter');
+  await page.waitForSelector(badge + '[aria-expanded="false"]');
+  const folded = await capture();
+  await checkDependencyHighlight(page, root);
+  assert(folded.ids.includes(root)); assert(exclusive.every(id => !folded.ids.includes(id)));
+  assert(folded.edges.every(([source]) => source !== root), 'Collapsed CI hides all outgoing links');
+  assert.equal(folded.badges.find(node => node.id === root).count, targets.length, 'Badge retains full relationship count');
+  if (sharedTargets) assert(targets.some(id => folded.ids.includes(id) && folded.edges.some(([, target]) => target === id)),
+    'A downstream CI with an open path from a different parent stays visible');
+  assert(await page.$eval(badge, node => document.activeElement === node), 'Badge keeps keyboard focus');
+  assert.equal(page.url(), url, 'Folding a chart branch preserves the selected CI, date, and scope');
+  if (sharedTargets) {
+    await page.click('[data-topology-fullscreen]'); await page.waitForSelector('dialog.topology-fullscreen[open]');
+    assert.deepEqual(await capture(), folded, 'Full screen opens with the same collapsed branches');
+    await page.keyboard.press('Escape'); await page.waitForSelector('dialog.topology-fullscreen[open]', { hidden: true });
+    assert.deepEqual(await capture(), folded, 'Returning inline preserves collapsed branches');
+    await page.$eval(badge, node => node.focus());
+  }
+  await page.keyboard.press('Space'); await page.waitForSelector(badge + '[aria-expanded="true"]');
+  assert.deepEqual(await capture(), before, 'Expansion restores the same CIs, relationships and counts');
 }
 
 /** Real wheel input must zoom without scrolling or changing topology state. */
@@ -309,6 +517,7 @@ export async function checkTopologyFullscreen(page, { artifacts } = {}) {
   assert.equal(await page.$eval(button, node => node === document.activeElement), true, 'Exit toggle receives focus');
   // Compact layout can adapt to the wider canvas, but returning inline must recover its exact view.
   const expanded = await capture();
+  await checkDependencyHighlight(page, before.nodes.find(([, , pressed]) => pressed === 'true')[0]);
   assert.equal(expanded.url, before.url); assert.equal(expanded.layout, before.layout); assert.equal(expanded.search, before.search);
   assert.deepEqual(expanded.nodes.map(([id, , selected]) => [id, selected]), before.nodes.map(([id, , selected]) => [id, selected]));
   await page.$eval('.topology-results button', node => node.focus());

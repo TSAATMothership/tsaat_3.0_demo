@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-10 - Topology Explorer dependency highlighting
+
+- Selecting an endpoint, network, ICT system, business service or mission service highlights its upstream and downstream paths. Selecting infrastructure also highlights the mission and business services supported by its downstream ICT systems.
+
+## 2026-12-10 - Topology Explorer filter reset
+
+- **Clear filters** now clears the lookup and returns Impact Topology to **Start with a CI**. The current scope, snapshot and graph mode stay selected.
+
+## 2026-12-10 - Topology Explorer upstream highlighting
+
+- Selecting a CI highlights all visible upstream dependency paths through networks and ICT systems to their recorded mission and business services.
+
+## 2026-12-10 - Topology Explorer downstream branches
+
+- Each CI badge shows its direct downstream relationship count. Select the badge to collapse or expand its branch. Shared CIs stay visible through other open paths.
+
 ## 2026-12-10 - SPI CI breakdown
 
 - Move the three outcome counts into each SPI's CI type breakdown. The table now shows Compliant, Non-compliant and Unknown in that order, with a Total row and endpoint drill-throughs for each count.

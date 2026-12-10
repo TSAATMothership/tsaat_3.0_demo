@@ -117,6 +117,14 @@ export async function checkTopologyImpactReport(page, { date, historicalDate, di
     await page.click('[data-topology-fullscreen]'); await page.waitForSelector('dialog.topology-fullscreen[open]');
     await page.select('[aria-label="Topology layout"]', 'circular'); await new Promise(resolve => setTimeout(resolve, 800));
     const radial = await capture();
+    // Both the system and its hosting network connect to the member endpoints.
+    const systemBadge = '[data-topology-downstream="system:sys-1"]';
+    await page.$eval(systemBadge, node => node.focus()); await page.keyboard.press('Enter');
+    await page.waitForSelector(systemBadge + '[aria-expanded="false"]');
+    const networkBadge = '[data-topology-downstream="network:net-1"]';
+    await page.click(networkBadge);
+    await page.waitForSelector(networkBadge + '[aria-expanded="false"]');
+    assert((await capture()).length < radial.length, 'The chart has hidden downstream CIs before exporting the full trace');
     fs.unlinkSync(path.join(downloads, `topology-impact-${date}.pdf`));
     await page.focus(button); await page.keyboard.press('Enter');
     const modalJob = await complete(date, 'impact-system'); assertCapture(modalJob, radial); assert.equal(modalJob.data.layout, 'circular');

@@ -87,6 +87,13 @@ html:has(.topology-fullscreen[open]) { scrollbar-gutter: auto; }
 .topology-type { font-size: .7rem; color: #a5eadc; background: #19413f; border-radius: 1rem; padding: .3rem .6rem; white-space: nowrap; }
 .topology-legend .topology-line-key { width: 1.2rem; height: 0; border-top: 2px solid #698b9e; border-radius: 0; }
 .topology-node:focus-visible { outline: none !important; }
+.topology-node:is(.is-upstream, .is-downstream, .is-supported-service) .impact-graph-halo { stroke: #9ed5eb; stroke-width: 3.5; }
+.topology-node.is-selected .impact-graph-halo { stroke: #e5f6ff; }
+.topology-node:not(.is-selected, .is-upstream, .is-downstream, .is-supported-service) + [data-topology-downstream]:not(:focus-visible, :hover) { opacity: .55; }
+.topology-canvas [data-topology-downstream][role="button"] { cursor: pointer; }
+.topology-canvas [data-topology-downstream][aria-expanded="false"] rect { fill: #26485f; stroke-dasharray: 4 2; }
+.topology-canvas [data-topology-downstream]:focus-visible { outline: none; }
+.topology-canvas [data-topology-downstream][role="button"]:is(:focus-visible, :hover) rect { stroke: white; stroke-width: 3; }
 .topology-root-ring { fill: none; stroke: #c6e9ef; stroke-width: 1.5; }
 .topology-notice { margin: .5rem 1rem; border-left: 2px solid #d4b278; padding: .6rem .8rem; background: #2a2c2b; color: #e8d7b4; font-size: .8rem; }
 .topology-inspector-actions { display: grid; gap: .6rem; margin: .7rem 0; font-size: .75rem; }
@@ -2034,6 +2041,7 @@ button[data-document-source]:disabled { opacity: .55; cursor: wait; }
 
   @media (max-width: 760px) {
     .topology-workspace { grid-auto-rows: max-content; overflow-y: auto; }
+    .topology-workspace:has(.topology-canvas) { flex: 1 0 auto; }
   }
 
   /* At short heights, scroll controls and rows together inside the anchored results panel. */

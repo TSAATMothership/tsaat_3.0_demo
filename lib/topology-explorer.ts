@@ -133,6 +133,22 @@ function walkTopology(seeds: Iterable<string>, edges: TopologyExplorerEdge[], re
   return visited;
 }
 
+/** Walk each direction from the inspected CI without branching sideways through shared CIs. */
+export function topologyDependencyPaths(edges: readonly TopologyExplorerEdge[], selected: Pick<TopologyExplorerNode, "id" | "kind">) {
+  const dependencies = edges.filter(edge => edge.kind !== "observation");
+  const upstreamIds = walkTopology([selected.id], dependencies, true);
+  const downstreamIds = walkTopology([selected.id], dependencies);
+  const supportedServiceIds = new Set<string>(), edgeIds = new Set<string>();
+  const showSupportedServices = selected.kind === "network" || selected.kind === "system";
+  for (const edge of dependencies) {
+    // A network hosts a system; a service points into that same system.
+    const serviceAssociation = showSupportedServices && edge.kind === "association" && downstreamIds.has(edge.target);
+    if (serviceAssociation && !upstreamIds.has(edge.source) && !downstreamIds.has(edge.source)) supportedServiceIds.add(edge.source);
+    if (serviceAssociation || upstreamIds.has(edge.target) || downstreamIds.has(edge.source)) edgeIds.add(edge.id);
+  }
+  return { upstreamIds, downstreamIds, supportedServiceIds, edgeIds };
+}
+
 /** All entered fields combine with AND. Inventory/IP/CVE filters match endpoint evidence only. */
 export function lookupTopology(nodes: TopologyExplorerNode[], filters: TopologyLookup) {
   const contains = (value: string, query: string) => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());

@@ -57,12 +57,43 @@ it("renders model relationship evidence with environment and no communication co
   ] } }));
   for (const value of ['Dependencies / Recorded model relationships', 'Relationship evidence', 'Recorded model relationships', 'Environment', 'Production, Test', 'contains CI']) expect(html).toContain(value);
   for (const value of ['Communication observations', 'Source port', 'Target port', 'Receives from', 'outside lookup scope']) expect(html).not.toContain(value);
-  expect(html.match(/class="impact-graph-count"[^>]*>1<\/text>/g)).toHaveLength(2);
+  expect(html.match(/class="impact-graph-count"[^>]*>1<\/text>/g)).toHaveLength(1);
+  expect(html.match(/class="impact-graph-count"[^>]*>0<\/text>/g)).toHaveLength(1);
+  expect(html).toMatch(/data-topology-downstream="system:s1"[^>]*role="button"[^>]*aria-expanded="true"[^>]*tabindex="0"/i);
+  expect(html).toMatch(/data-topology-downstream="asset:a"[^>]*role="img" aria-label="0 downstream relationships for Server A">/);
+  const descriptionId = html.match(/data-topology-node="system:s1"[^>]*aria-describedby="([^"]+)"/)?.[1];
+  expect(html).toContain(`<desc id="${descriptionId}">Upstream dependency of Server A</desc>`);
+  expect(html).toMatch(/data-topology-node="system:s1"[^>]*class="[^"]*is-upstream/);
+  expect(html).toMatch(/data-topology-node="asset:a"[^>]*aria-pressed="true"/);
   expect(html).toContain('<dt>Connected CIs</dt><dd>1</dd>');
-  expect(html).toContain('Badges count connected CIs in this graph');
+  expect(html).toContain('Badges count direct downstream relationships');
   expect(html).toContain('Find in this graph');
 });
 it("keeps stale selection and empty scope explicit", () => {
   const html = renderToStaticMarkup(React.createElement(TopologyExplorer, { model: { ...model, nodes: [] } }));
   expect(html).toContain("No CIs in this scope"); expect(html).toContain("previously selected CI is unavailable"); expect(html).not.toContain("data-topology-node");
+});
+
+it("identifies downstream CIs and the services supported through a selected network", () => {
+  const asset = model.nodes[0];
+  const network = { ...asset, id: "network:n", sourceId: "n", kind: "network" as const, type: "Managed Network", name: "North" };
+  const system = { ...asset, id: "system:s", sourceId: "s", kind: "system" as const, type: "ICT System", name: "Claims" };
+  const business = { ...asset, id: "business:b", sourceId: "b", kind: "business" as const, type: "Business Service", name: "Payments" };
+  const mission = { ...asset, id: "mission:m", sourceId: "m", kind: "mission" as const, type: "Mission Service", name: "Recovery" };
+  const scoped: TopologyExplorerModel = { ...model, nodes: [network, system, asset, business, mission], edges: [
+    { id: "host", source: network.id, target: system.id, kind: "hosting", label: "hosts" },
+    { id: "member", source: system.id, target: asset.id, kind: "membership", label: "contains CI" },
+    { id: "business", source: business.id, target: system.id, kind: "association", label: "depends on" },
+    { id: "mission", source: mission.id, target: system.id, kind: "association", label: "depends on" }
+  ] };
+  query.value = "network=n&topologyCi=network:n&topologyMode=dependencies";
+  const html = renderToStaticMarkup(React.createElement(TopologyExplorer, { model: scoped }));
+  expect(html.match(/>Downstream dependency of North<\/desc>/g)).toHaveLength(2);
+  expect(html.match(/>Service supported by North through a downstream ICT system<\/desc>/g)).toHaveLength(2);
+  expect(html.match(/topology-edge is-active/g)).toHaveLength(4);
+
+  query.value = "network=n&topologyCi=mission:m&topologyMode=dependencies";
+  const serviceHtml = renderToStaticMarkup(React.createElement(TopologyExplorer, { model: scoped }));
+  expect(serviceHtml.match(/>Downstream dependency of Recovery<\/desc>/g)).toHaveLength(2);
+  expect(serviceHtml).toMatch(/data-topology-node="business:b"[^>]*class="impact-graph-node topology-node" opacity="0.28"/);
 });

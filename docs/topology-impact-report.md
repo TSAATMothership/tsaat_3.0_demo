@@ -2,7 +2,7 @@
 
 In Topology Explorer, **Show all results in Impact Topology** includes every current lookup match across pagination. Shared CIs and relationships appear once. Filters update the starting set while this option is active; selecting an individual result restores single-CI behavior. The `topologyAll=1` bookmark retains this behavior alongside scope, snapshot, filters and graph mode.
 
-**Generate Impact Report** exports the complete presented graph as PDF, including evidence outside the camera viewport and first results page. The capture preserves starting/contextual CIs, directed relationships, environment labels, resolved snapshot, header selections, lookup filters, layout and actual node positions, including compact layouts and moved nodes. Inspection highlights and zoom/pan do not remove evidence. Empty graphs cannot be exported.
+**Generate Impact Report** exports the complete selected topology as PDF, including collapsed branches and evidence outside the camera viewport and first results page. The capture preserves starting/contextual CIs, directed relationships, environment labels, resolved snapshot, header selections, lookup filters, layout and actual node positions, including compact layouts and moved nodes. Inspection highlights and zoom/pan do not remove evidence. Empty graphs cannot be exported.
 
 ## Reading the report
 

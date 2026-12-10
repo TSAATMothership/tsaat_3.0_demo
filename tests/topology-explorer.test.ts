@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildTopologyExplorer, emptyTopologyLookup, layoutTopology, lookupTopology, traceTopology, parseTopologyMode } from "@/lib/topology-explorer";
+import { buildTopologyExplorer, emptyTopologyLookup, layoutTopology, lookupTopology, traceTopology, parseTopologyMode, topologyDependencyPaths } from "@/lib/topology-explorer";
 import { buildWorkspaceServiceOptions, resolveWorkspaceServiceScope } from "@/lib/workspace-service-scope";
 import { WORKSPACE_GROUPS, activeWorkspaceItem } from "@/lib/workspace-navigation";
 import { defaultPersonaSettings, personaAllowsHref } from "@/lib/personas";
@@ -45,6 +45,68 @@ function dependencyFixture(): Dataset {
     return data;
 }
 describe("Topology graph modes", () => {
+    it("highlights both service paths for a shared CI inside a larger network trace", () => {
+        const graph = traceTopology(buildTopologyExplorer(topologyFixture(), scope), "network:n1", "dependencies");
+        expect(ids(graph)).toContain("asset:b");
+        const path = topologyDependencyPaths(graph.edges, { id: "asset:a", kind: "asset" });
+        expect(path.upstreamIds).toEqual(new Set(["asset:a", "network:n1", "system:s1", "system:s2",
+            "business:bs-s1", "business:bs-s2", "mission:mc-s1", "mission:mc-s2"]));
+        expect(path.downstreamIds).toEqual(new Set(["asset:a"]));
+        const links = graph.edges.filter(edge => path.edgeIds.has(edge.id)).map(edge => `${edge.source} → ${edge.target}`);
+        expect(new Set(links)).toEqual(new Set([
+            "network:n1 → asset:a", "network:n1 → system:s1", "network:n1 → system:s2",
+            "system:s1 → asset:a", "system:s2 → asset:a", "business:bs-s1 → system:s1",
+            "business:bs-s2 → system:s2", "mission:mc-s1 → system:s1", "mission:mc-s2 → system:s2"
+        ]));
+    });
+    it.each([["business:bs-s1", "business"], ["mission:mc-s1", "mission"]] as const)("highlights the systems and endpoint CIs supporting %s", (service, kind) => {
+        const graph = traceTopology(buildTopologyExplorer(topologyFixture(), scope), "network:n1", "dependencies");
+        const path = topologyDependencyPaths(graph.edges, { id: service, kind });
+        expect(path.upstreamIds).toEqual(new Set([service]));
+        expect(path.downstreamIds).toEqual(new Set([service, "system:s1", "asset:a"]));
+        expect(path.supportedServiceIds.size).toBe(0);
+        expect(graph.edges.filter(edge => path.edgeIds.has(edge.id)).map(edge => edge.kind).sort()).toEqual(["association", "membership"]);
+    });
+    it("highlights a selected system's service dependencies and its own members", () => {
+        const graph = traceTopology(buildTopologyExplorer(topologyFixture(), scope), "network:n1", "dependencies");
+        const path = topologyDependencyPaths(graph.edges, { id: "system:s1", kind: "system" });
+        expect(path.upstreamIds).toEqual(new Set(["system:s1", "network:n1", "business:bs-s1", "mission:mc-s1"]));
+        expect(path.downstreamIds).toEqual(new Set(["system:s1", "asset:a"]));
+        expect(path.supportedServiceIds.size).toBe(0);
+        const shortcut = graph.edges.find(edge => edge.source === "network:n1" && edge.target === "asset:a")!;
+        expect(path.edgeIds.has(shortcut.id)).toBe(false);
+    });
+    it.each(["business-impact", "dependencies"] as const)("follows a network through hosted systems to their recorded services in %s", mode => {
+        const graph = traceTopology(buildTopologyExplorer(topologyFixture(), scope), "network:n1", mode);
+        const path = topologyDependencyPaths(graph.edges, { id: "network:n1", kind: "network" });
+        expect(path.upstreamIds).toEqual(new Set(["network:n1"]));
+        expect(path.downstreamIds).toEqual(new Set(graph.nodes.filter(node => node.kind !== "mission" && node.kind !== "business").map(node => node.id)));
+        expect(path.supportedServiceIds).toEqual(new Set(["business:bs-s1", "business:bs-s2", "mission:mc-s1", "mission:mc-s2"]));
+        expect(path.edgeIds).toEqual(new Set(graph.edges.filter(edge => edge.kind !== "observation").map(edge => edge.id)));
+    });
+    it("includes service associations on child systems and keeps a shared service's other branches dim", () => {
+        const data = topologyFixture();
+        data.ictSystems[0].childSystemIds = ["s2"];
+        data.ictSystems[1].businessServices.push(...data.ictSystems[0].businessServices);
+        data.ictSystems.push(system("s5", { businessServices: data.ictSystems[0].businessServices }));
+        const graph = traceTopology(buildTopologyExplorer(data, scope), "network:n1", "business-impact");
+        const serviceLinks = graph.edges.filter(edge => edge.source === "business:bs-s1");
+        const path = topologyDependencyPaths(graph.edges, { id: "system:s1", kind: "system" });
+        expect(path.downstreamIds).toEqual(new Set(["system:s1", "system:s2"]));
+        expect(path.supportedServiceIds).toEqual(new Set(["business:bs-s2", "mission:mc-s2"]));
+        expect(serviceLinks).toHaveLength(3);
+        expect(serviceLinks.filter(edge => path.edgeIds.has(edge.id)).map(edge => edge.target).sort()).toEqual(["system:s1", "system:s2"]);
+    });
+    it("keeps ARP observation context outside dependency paths from either end", () => {
+        const graph = traceTopology(buildTopologyExplorer(topologyFixture(), scope), "asset:arp", "business-impact");
+        const observation = graph.edges.find(edge => edge.kind === "observation")!;
+        const path = topologyDependencyPaths(graph.edges, { id: "asset:arp", kind: "asset" });
+        expect(path.upstreamIds).toEqual(new Set(["asset:arp", "network:n1"]));
+        expect(graph.edges.filter(edge => path.edgeIds.has(edge.id)).map(edge => edge.kind)).toEqual(["membership"]);
+        const owner = topologyDependencyPaths(graph.edges, { id: observation.source, kind: "asset" });
+        expect(owner.downstreamIds.has("asset:arp")).toBe(false);
+        expect(owner.edgeIds.has(observation.id)).toBe(false);
+    });
     it("retains mode bookmark compatibility", () => {
         for (const value of [undefined, null, "", "upstream", "unexpected"]) expect(parseTopologyMode(value)).toBe("business-impact");
         expect(parseTopologyMode("dependencies")).toBe("dependencies");

@@ -1,5 +1,33 @@
 # Validation records
 
+## Topology Explorer bidirectional dependency highlighting - 2026-12-10
+
+Selection highlights structural relationships already displayed in the current graph. The checks cover directional traversal, service associations on hosted and descendant systems, folded branches, accessible descriptions and rendered emphasis in both topology modes. Browser and practice lab checks exercise selection changes via the chart, keyboard and inspector. Lint, types and documentation checks apply. The existing scope, stored evidence, trace membership, report, dependency and build contracts are unaffected.
+
+All 83 focused tests, lint, type checking, documentation checks and the guarded No-SQL build passed. In compiled Chrome, Mission System 16 highlighted its network, three business services, two mission services and 36 member CIs. Selecting the network highlighted the same five supported services. The rebuilt offline guide passed all five selection types in both modes at 1440 and 390 pixels wide, including the accessible path descriptions. Its full practice regression passed across 16 workspaces, 13 snapshots and five personas.
+
+## Topology Explorer filter reset - 2026-12-10
+
+The global Clear filters action resets the lookup, result pagination and graph selection in the component and bookmark. Checks cover the welcome view, single-CI and all-results selection, keyboard use, reload and the offline practice lab. Lint, type checking, the lookup, render and route regressions, and documentation checks apply. Both providers share this component. The change uses existing data, scope, report and build contracts and keeps the current route inventory.
+
+All 27 focused tests, lint, type checking, documentation checks and the guarded No-SQL build passed. Compiled Chrome verified that clearing an unfiltered CI selected on page two returns the results to page one. At 390 pixels wide, clearing a filtered all-results chart restored the welcome view and disabled report generation. Reload kept the Dependencies tab, PROTECTED domain, network and 19 September snapshot. The rebuilt guide passed the single-CI and all-results checks and its full offline practice regression across 16 workspaces, 13 snapshots and five personas.
+
+## Topology Explorer upstream highlighting - 2026-12-10
+
+The highlight follows incoming structural relationships from the inspected CI using the edges visible in the active chart. This changes chart presentation and lookup reselection. It uses the existing trace, scope, snapshot, access rules, counts and report data. The applicable checks cover selection, branch visibility, rendering, keyboard use and documentation. Storage, dependency installation and route inventories retain their existing contracts.
+
+Lint, type checking, documentation checks and 73 focused tests passed. Cases include multiple systems leading to both service categories, a folded branch, a cycle, an isolated service and an ARP observation.
+
+The guarded No-SQL build and compiled Chrome topology checks passed on desktop and mobile using the 19 September and 5 December snapshots. Selecting Server 5 highlighted a network, an ICT system, three business services and two mission services. Server 13 and its incoming edges stayed dim. Pointer and keyboard selection, lookup reselection, search, the inspector, full screen, folding, CMDB navigation and PDF export passed. The rebuilt offline guide passed its practice regression across 16 workspaces, 13 snapshots and five personas. At 390 pixels wide, the app and practice lab both passed inline pointer selection after scrolling to the chart. The welcome panel also remained reachable in the app.
+
+## Topology Explorer downstream badges - 2026-12-10
+
+Each badge counts directed edges already present in the active trace. Folding a branch changes chart visibility, the inspector and chart search. The underlying trace, header scope, snapshot, report data and stored relationships retain their existing contracts. This change calls for focused graph, render, report, accessibility and browser checks. The provider, schema, dependency and inventory contracts require no migration or regeneration.
+
+Lint, type checking, documentation checks and 70 focused tests passed. The graph tests cover parallel relationships, zero counts, nested folds, shared descendants, cycles and isolated CIs.
+
+The guarded No-SQL build passed. Chrome checked the compiled chart at 1,440 and 390 pixels on the 28 November PROTECTED snapshot. A network badge kept its count when its endpoint was hidden, and Space restored the branch. Exporting with system and network branches collapsed kept the complete CI and relationship registers in the PDF. In the rebuilt practice lab, toggling the network's 34-relationship badge restored all 35 CIs and 34 relationships. Keyboard and full-screen pointer checks passed.
+
 ## SPI CI breakdown - 2026-12-10
 
 The explorer now counts compliant assessments in the same six CI groups as non-compliant and unknown assessments. The footer uses the indicator's existing scoped outcome totals. The change affects the explorer's summary data, table layout and links. Both providers supply the same assessment inputs through the existing data facade. The change uses the current schema, snapshot evidence, configurable rules and access model, so deployment requires no data migration or evidence refresh.
