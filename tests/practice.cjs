@@ -2,7 +2,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright'),JSZip=require('../vendor/jszip/jszip.min.js');
+const {checkSpiBreakdowns}=require('./practice-spi-breakdowns.cjs');
+const {checkTopologyBranches}=require('./practice-topology-branches.cjs');
+const {checkTopologyPaths}=require('./practice-topology-paths.cjs');
 const {checkPersonaWorkspaces}=require('./practice-personas.cjs');
+const {checkFindingDevice}=require('./practice-finding-device.cjs');
+const {checkDeviceMenu,openDeviceCmdb}=require('./practice-device-menu.cjs');
 const root=path.resolve(__dirname,'..'),results=path.join(root,'build/test-results');
 const guideUrl=pathToFileURL(path.join(root,'guide/TSAAT-User-Guide.html')).href;
 fs.mkdirSync(results,{recursive:true});
@@ -102,7 +107,8 @@ fs.mkdirSync(results,{recursive:true});
   assert.equal(await app.locator('iframe').count(),0);
   const search=app.getByRole('searchbox',{name:'Search all endpoint fields'});
   await search.fill('10.77.0.105');
-  await app.getByRole('button',{name:'Open CMDB Drill Through for Server 5',exact:true}).click();
+  const device=app.locator('.device-drill-trigger[data-asset-id="srv-0005"]');
+  await openDeviceCmdb(app,device);
   await app.getByRole('button',{name:'Close CMDB Drill Through'}).waitFor();
   await app.locator('dialog[aria-busy="false"]').waitFor();
   assert.match(await app.getByRole('dialog').innerText(),/srv-0005/);
@@ -112,12 +118,12 @@ fs.mkdirSync(results,{recursive:true});
   assert.equal(await record.evaluate(el=>getComputedStyle(el).cursor),'not-allowed');
   await app.keyboard.press('Escape');
   await app.getByRole('button',{name:'Close CMDB Drill Through'}).waitFor({state:'hidden'});
-  await app.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Open CMDB Drill Through for Server 5');
-  assert.equal(await app.getByRole('button',{name:'Open CMDB Drill Through for Server 5',exact:true}).evaluate(el=>el===document.activeElement),true);
+  await app.waitForFunction(el=>el===document.activeElement,await device.elementHandle());
+  await checkDeviceMenu(app,context,device,['End Point Explorer']);
   const workbook=await JSZip.loadAsync(await download(app.getByRole('button',{name:'Export Excel',exact:true}),'.xlsx'));
   const sheet=await workbook.file('xl/worksheets/sheet1.xml').async('string');
   assert.match(sheet,/10\.77\.0\.105/);assert.doesNotMatch(sheet,/10\.77\.0\.107/);
-  await app.getByRole('button',{name:'Open CMDB Drill Through for Server 5',exact:true}).click();
+  await openDeviceCmdb(app,device);
   await app.getByRole('button',{name:'Explore Impact Topology',exact:true}).click();await ready('Topology Explorer');
   assert.equal(await app.getByRole('dialog').count(),0);
   await app.locator('.topology-canvas').waitFor();assert.match(app.url(),/network=net-1/);
@@ -165,12 +171,65 @@ fs.mkdirSync(results,{recursive:true});
    await app.getByRole('link',{name:label,exact:true}).click();await ready(label);
    await download(app.getByRole('button',{name:'Export Excel',exact:true}),'.xlsx');
    assert.match(app.url(),new RegExp('discoveryView='+view));
+   if(view==='installed-software'){
+    const devices=app.locator('.device-drill-trigger');
+    const ids=await devices.evaluateAll(items=>items.map(item=>item.dataset.assetId));
+    const repeated=ids.findIndex((id,index)=>ids.indexOf(id)<index);
+    assert.ok(repeated>=0,'A host with multiple installations is present');
+    await checkDeviceMenu(app,context,devices.nth(repeated),['Discovery Compliance Explorer']);
+   }
+   if(view==='security-vulnerabilities') await checkDeviceMenu(app,context,app.locator('.device-drill-trigger').first(),['Security Vulnerability Explorer']);
+   if(view==='shadow-it'){
+    const results=app.getByRole('region',{name:'Shadow IT results'});
+    const search=results.getByRole('searchbox');
+    await search.fill('10.88.0.28');
+    const observation=results.getByRole('row').filter({has:app.getByText('10.88.0.28',{exact:true})});
+    const observer=observation.getByRole('button',{name:'Edge Device 22',exact:true});
+    assert.equal(await observer.getAttribute('data-asset-id'),'netd-0022');
+    await checkDeviceMenu(app,context,observer);
+    assert.equal(await search.inputValue(),'10.88.0.28');
+    await search.fill('');
+    await app.getByRole('button',{name:/^Discovery approach: IP Scan,/}).click();
+    const owners=results.locator('tbody .endpoint-name');
+    assert.ok(await owners.count()>0);
+    assert.deepEqual(await owners.locator('span[title="N/A"]').count(),await owners.count());
+    assert.equal(await owners.locator('button,a').count(),0);
+   }
   }
   await app.getByRole('link',{name:'Topology Explorer',exact:true}).click();await ready('Topology Explorer');
   await app.locator('[data-topology-result]').first().click();await app.locator('.topology-canvas').waitFor();
   await app.getByRole('tab',{name:'Dependencies',exact:true}).click();assert.match(app.url(),/topologyMode=dependencies/);assert.match(app.url(),/network=net-1/);
   await download(app.getByRole('button',{name:'Generate Impact Report',exact:true}),'.pdf');
   await app.screenshot({path:path.join(results,'practice-topology.png')});
+  await visitBookmark(app,'/discovery-coverage?discoveryView=topology&network=net-1&topologyCi=network%3Anet-1&topologyMode=dependencies&dataDate='+latest.snapshotDate);
+  await checkTopologyBranches(app,'network:net-1');
+  await checkTopologyPaths(app,visitBookmark,latest.snapshotDate);
+  const topologyScope='/discovery-coverage?discoveryView=topology&network=net-1&dataDate='+latest.snapshotDate;
+  const lookup=app.locator('.topology-lookup'), matching=app.getByRole('complementary',{name:'CI lookup results'});
+  const clearTopology=lookup.getByRole('button',{name:'Clear filters',exact:true});
+  for(const grouped of [false,true]){
+   const base=topologyScope+(grouped?'&topologyMode=dependencies':'');
+   const params=new URLSearchParams(grouped?{
+    topologyAll:'1',topology_name:'Server',topology_filters:JSON.stringify({name:['asset:srv-0005']})
+   }:{topologyCi:'network:net-1'});
+   await visitBookmark(app,base+'&'+params);
+   await matching.locator(grouped?'[data-topology-show-all][aria-pressed="true"]':'[data-topology-result="network:net-1"][aria-pressed="true"]').waitFor();
+   await app.locator('.topology-canvas').waitFor();
+   if(grouped){
+    await lookup.getByRole('button',{name:'Clear CI name or ID bookmark search'}).waitFor();
+    await lookup.getByRole('button',{name:'Clear CI name or ID filter'}).waitFor();
+    assert.equal(await matching.getByRole('status').innerText(),'1 results');
+    await clearTopology.press('Enter');
+   }else await clearTopology.click();
+   await app.locator('.topology-welcome').waitFor();
+   assert.equal(await app.locator('.topology-canvas,.topology-evidence,.topology-filter-chips').count(),0);
+   assert.equal(await matching.locator('button[aria-pressed="true"]').count(),0);
+   assert(await app.locator('[data-topology-impact-report]').isDisabled());
+   const total=(await app.locator('.topology-snapshot').innerText()).match(/([\d,]+) searchable CIs/)[1];
+   assert.equal(await matching.getByRole('status').innerText(),total+' results');
+   assert.equal(await app.getByRole('tab',{name:grouped?'Dependencies':'Business Impact',exact:true}).getAttribute('aria-selected'),'true');
+   assert.equal(decodeURIComponent(new URL(app.url()).hash.slice(1)),base);
+  }
   for(const label of ['Discovery Compliance Explorer','Discovery Tool Coverage','Risk Profile','Findings Register','Key Performance Indicators (KPIs)','Security Posture Indicators (SPIs)','Discovery Compliance Insights','Modelling Insights']){
    await app.locator('#workspace-navigation').getByRole('link',{name:label,exact:true}).click();await ready(label);
    assert.equal(await app.locator('#workspace [role="alert"]').count(),0,label+' could not load');
@@ -181,26 +240,37 @@ fs.mkdirSync(results,{recursive:true});
     assert.equal(await app.getByRole('tab',{name:'Remediation Priorities'}).evaluate(el=>document.activeElement===el),true);
     await download(app.getByRole('button',{name:/Remediation report/i}),'.pdf');
    }
+   if(label==='Findings Register') await checkFindingDevice(app, context);
+   if(label==='Discovery Compliance Explorer') await checkDeviceMenu(app,context,app.locator('.device-drill-trigger').first(),['End Point Explorer']);
    if(label==='Discovery Compliance Explorer'||label==='Findings Register'){
     await download(app.getByRole('button',{name:'Export Excel',exact:true}),'.xlsx');
    }
    if(label.includes('Indicators')){
+    const kpi=label.startsWith('Key Performance');
+    const expectedHeaders=['Indicator','ICT Systems','Networks','Observed result','Compliance','Assessed','Reports'];
+    const table=app.locator('.measures-results .endpoint-table').first();
+    const headers=await table.locator(':scope > thead > tr > th .endpoint-column-trigger > span:first-child').allTextContents();
+    assert.deepEqual(headers,expectedHeaders,label+' columns');
     await download(app.getByRole('button',{name:/^Generate .+ report$/}).first(),'.pdf');
+    if(kpi){
+      assert.equal(await table.locator('a.measure-assessment-link').count(),0);
+      await app.getByRole('button',{name:'View ICT systems in scope for KPI-2'}).click();
+      await app.getByRole('dialog').getByRole('table').waitFor();
+      await app.keyboard.press('Escape');
+      await download(app.getByRole('button',{name:'Generate KPI-2 non-compliance only report',exact:true}),'.pdf');
+    }
+   }
+   if(label==='Security Posture Indicators (SPIs)'){
     await app.getByLabel('Active persona').selectOption({label:'Analyst'});
-    const link=app.locator('a.measure-assessment-link').first();
-    const target=await link.getAttribute('href'),parent=app.url();
-    const opened=context.waitForEvent('page');await link.click();const assessment=await opened;
-    await assessment.getByRole('heading',{name:'End Point Explorer',exact:true}).waitFor();
-    await assessment.locator('select[aria-label="Active persona"]:enabled').waitFor();
-    assert.equal(new URL(assessment.url()).hash,target);
-    assert.equal(await assessment.getByLabel('Active persona').inputValue(),await app.getByLabel('Active persona').inputValue());
-    assert.equal(app.url(),parent);
-    await assessment.close();
+    await checkSpiBreakdowns(app,context);
     await app.getByLabel('Active persona').selectOption('');
    }
    if(label==='Discovery Tool Coverage'){
     await app.getByRole('button',{name:/^[1-9][\d,]* missing for /}).first().click();
-    await app.getByRole('dialog').getByRole('button',{name:'Export CSV'}).waitFor();await app.keyboard.press('Escape');
+    const missing=app.getByRole('dialog');
+    await missing.getByRole('button',{name:'Export CSV'}).waitFor();
+    await checkDeviceMenu(app,context,missing.locator('.device-drill-trigger').first(),['Topology Explorer']);
+    await app.keyboard.press('Escape');
    }
   }
   for(const label of ['Installed Software Insights','End Point Insights','Security Vulnerability Insights']){
@@ -235,6 +305,7 @@ fs.mkdirSync(results,{recursive:true});
   await resetButton.waitFor({state:'hidden'});
   await app.screenshot({path:path.join(results,'practice-mobile.png'),fullPage:true,animations:'disabled'});
   assert.ok(await app.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Practice layout overflows mobile viewport');
+  await checkTopologyPaths(app,visitBookmark,latest.snapshotDate);
   await app.getByRole('button',{name:'Show sidebar',exact:true}).click();
   await checkResetPosition();
   await app.setViewportSize({width:640,height:360});

@@ -5,10 +5,10 @@ exports.scenes=[
   {captions:['Choose Explore Impact Topology to use this CI as the starting point.','The topology uses the panel snapshot; inventory table filters do not carry across.']},
   {captions:['Return to the explorer and open the record again.','Press Escape or Close to return to the control that opened the panel.']},
 ];
-exports.run=async({app,ready,open,record,caption,point,click,assert})=>{
-  const link=app.getByRole('button',{name:'Open CMDB Drill Through for Server 5',exact:true});
+exports.run=async({app,ready,open,record,caption,point,click,openDeviceCmdb,assert})=>{
+  const link=app.locator('.device-drill-trigger[data-asset-id="srv-0005"]').first();
   await record(0,async at=>{
-    await at(1,()=>click(link));
+    await at(1,()=>openDeviceCmdb(link));
     await at(4,()=>point(app.getByRole('dialog').getByRole('row',{name:'Asset ID srv-0005',exact:true})));
     await at(6.5,()=>caption(0,1));
     await at(8,()=>point(app.getByRole('dialog').locator('p').filter({hasText:'Asset details for'})));
@@ -31,7 +31,7 @@ exports.run=async({app,ready,open,record,caption,point,click,assert})=>{
   });
   await record(3,async at=>{
     await at(.5,()=>open('End Point Explorer'));
-    await at(3,()=>click(link));
+    await at(3,()=>openDeviceCmdb(link));
     await at(6.5,()=>caption(3,1));
     await at(8,()=>app.keyboard.press('Escape'));
     await app.getByRole('dialog').waitFor({state:'hidden'});

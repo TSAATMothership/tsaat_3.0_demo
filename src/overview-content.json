@@ -521,7 +521,7 @@
             "label": "End Point Explorer",
             "question": "Which devices are recorded in this scope?",
             "evidence": "Each row is an endpoint CI in the snapshot. The charts show CI type, managed network, discovery source and age since last discovery. Use them to find, for example, servers last discovered over 90 days ago.",
-            "action": "Select chart values or search table columns, then open a device name for its configuration management database (CMDB) details. Review the source and date before interpreting a missing field. From the details dialog, open Topology to inspect the device’s model relationships.",
+            "action": "Select chart values or search table columns, then select a device name. Choose CMDB for its configuration management database details or choose an explorer to open a separate window filtered to the device. Review the source and date before interpreting a missing field. From the details dialog, open Topology to inspect the device’s model relationships.",
             "output": "Export Excel includes matching endpoints across every table page."
           },
           {
@@ -529,7 +529,7 @@
             "label": "Installed Software Explorer",
             "question": "Where is a particular product or version installed?",
             "evidence": "Each row is one installation. A device can contribute several rows. Compare product, endpoint operating system, discovery source and age. Inspect the recorded version, installation path and dates to distinguish similar records.",
-            "action": "Filter to a product and version, check the associated endpoint names and open a device’s CMDB details. Use Installed Software Insights to compare that subset with the wider software footprint.",
+            "action": "Filter to a product and version, then select an End Point Device Name and choose CMDB for host details or an explorer for that device. Use Installed Software Insights to compare that subset with the wider software footprint.",
             "output": "Export Excel includes every matching installation in the selected snapshot."
           },
           {
@@ -537,7 +537,7 @@
             "label": "Security Vulnerability Explorer",
             "question": "What evidence links a reported CVE to a device?",
             "evidence": "Rows represent vulnerability observations. One CVE can appear on several endpoints or in several observations. Read the recorded severity, CVE creation date, affected software, version, reporting source and remediation text together.",
-            "action": "Filter by severity, product, source or operating system. Open the linked endpoint record to inspect its context and follow its Topology link to services that may need review.",
+            "action": "Filter by severity, product, source or operating system. Select the End Point Device Name and choose CMDB for the endpoint record or Topology Explorer to trace its related services in a new window.",
             "output": "Export Excel contains matching observations. A CVE creation date describes the vulnerability record. It does not establish when the device was first observed."
           },
           {
@@ -545,7 +545,7 @@
             "label": "Discovery Compliance Explorer",
             "question": "Which CIs have missing discovery checks?",
             "evidence": "Each CI is assessed against the tools required for its type. Check whether it meets requirements, has coverage gaps, has unknown evidence or has no required tools. One CI can contribute to several missing-tool counts.",
-            "action": "Use the compliance, missing tools, source or UTC discovery date chart to filter the table. Examine the required-check coverage for a matching CI and open its name for CMDB details.",
+            "action": "Use the compliance, missing tools, source or UTC discovery date chart to filter the table. Examine the required-check coverage for a matching CI and select its name to choose CMDB or a device-filtered explorer.",
             "output": "Export Excel contains the matching CIs across pages. A CI with no required checks has no coverage percentage."
           },
           {
@@ -553,7 +553,7 @@
             "label": "Shadow IT Explorer",
             "question": "Which addresses still need an identity?",
             "evidence": "The IP Nodes table contains unclassified addresses. An ARP observation records the device whose table contained the address. An IP Scan observation identifies an address from discovery and has no ARP table owner.",
-            "action": "Filter Discovery approach to ARP or IP Scan. Compare the discovery source, owner CI type and last discovery. Inspect available CMDB details to distinguish the observer from the unknown address before following up with its owner.",
+            "action": "Filter Discovery approach to ARP or IP Scan. Compare the discovery source, owner CI type and last discovery. For an ARP row with an identified observer, select End Point Name. Choose CMDB to inspect the observer in the left panel, or choose an explorer to investigate it in a new window. Direct IP scans show N/A in the owner columns.",
             "output": "Export Excel contains the matching observations. An unknown address alone does not establish an unauthorised device."
           },
           {
@@ -569,7 +569,7 @@
             "label": "Discovery Tool Coverage",
             "question": "Which discovery tools are missing from the CIs that require them?",
             "evidence": "The coverage summary compares detected with missing required checks. A CI may need more than one tool. CIs with no required tools contribute no checks, and the rate reads N/A when no checks apply.",
-            "action": "Use Quick Drill Throughs to inspect CI compliance, or filter the tool table to narrow the radar. Select a radar tool to open the matching gap in Discovery Compliance Explorer. Open a missing count in the table to inspect the CIs and their CMDB records.",
+            "action": "Use Quick Drill Throughs to inspect CI compliance, or filter the tool table to narrow the radar. Select a radar tool to open the matching gap in Discovery Compliance Explorer. Open a missing count, then select a name in the Asset column for its CMDB record or a device-filtered explorer window.",
             "output": "Export CSV downloads matching tools from the table or missing CIs from the selected tool’s dialog."
           }
         ]
@@ -582,7 +582,7 @@
             "label": "Findings Register",
             "question": "What was open or closed on the selected date?",
             "evidence": "Choose Open or Closed. Severity, priority and days-open charts describe findings in that scope and status. Use chart selections or table filters to narrow the list. Check UTC opening and closure times when interpreting duration.",
-            "action": "Select an SPI code to see affected CIs, then a device name for its CMDB evidence. Select the SPI name for its definition, applicability, remediation and contacts. Follow the link into SPIs to examine assessment results for the same scope.",
+            "action": "Select an SPI code to see affected CIs, then select a device name. Choose CMDB to open the left panel or an explorer to investigate that device in a new window. Select the SPI name for its definition, applicability, remediation and contacts. Follow the link into SPIs to examine assessment results for the same scope.",
             "output": "Export Excel includes the matching sorted findings and a separate Affected CIs sheet. A historical finding keeps its recorded workflow independently of the current SPI evaluation."
           }
         ]
@@ -595,7 +595,7 @@
             "label": "Key Performance Indicators (KPIs)",
             "question": "Do the selected ICT systems have the expected governance records?",
             "evidence": "KPI-1 checks the recorded authority to operate (ATO) number. KPI-2 checks the DIIS registration flag. Each applicable system contributes one assessment per indicator, including directly selected systems with no infrastructure.",
-            "action": "Expand an indicator to read its definition, success measure, remediation and contacts. Open its network or system count to inspect scope. Select an outcome to open End Point Explorer for the matching systems. One system can contribute zero, one or many endpoints.",
+            "action": "Expand an indicator to read its definition, success measure, remediation and contacts. Open the ICT Systems or Networks count to inspect scope. Compare Observed result, Compliance and Assessed for the selected snapshot.",
             "output": "Generate report produces the selected indicator’s current scoped PDF. Non-Compliance Only produces its tasking report for non-compliant results."
           },
           {
@@ -603,7 +603,7 @@
             "label": "Security Posture Indicators (SPIs)",
             "question": "Which asset types have a recorded posture gap?",
             "evidence": "Each SPI applies a configured rule to eligible CI types. Compare compliant, non-compliant and unknown counts. A missing observation can yield an unknown result. Inspect the success measure before interpreting the percentage.",
-            "action": "Expand an indicator for its definition, applicability, remediation, contacts and CI breakdown. Select an outcome for a CI type to see the matching endpoints at the same snapshot. Use the scope counts to see the networks or systems included.",
+            "action": "Open the CI type breakdown in the indicator details. Select a compliant, non-compliant or unknown count beside a CI type to see its matching endpoints. Select a count in the Total row for all CI types at the same scope and snapshot.",
             "output": "Generate report produces the selected indicator’s current scoped PDF. Non-Compliance Only focuses on results requiring remediation."
           }
         ]

@@ -5,7 +5,7 @@ exports.scenes=[
   {captions:['Clear the earlier filters and select an observation-age category.','Open a linked endpoint name to inspect the CMDB record and its snapshot.']},
   {captions:['Close the record panel and confirm the matching-record count.','Export Excel preserves all matching rows for follow-up with the endpoint owner.']},
 ];
-exports.run=async({requireRows,app,open,record,caption,point,click,download,assert})=>{
+exports.run=async({requireRows,app,open,record,caption,point,click,openDeviceCmdb,download,assert})=>{
   await record(0,async at=>{
     await at(.5,()=>open('End Point Explorer'));
     await at(3,()=>point(app.locator('.endpoint-total')));
@@ -26,7 +26,7 @@ exports.run=async({requireRows,app,open,record,caption,point,click,download,asse
     await at(.5,()=>click(app.getByRole('button',{name:'Clear all filters',exact:true})));
     await at(3,()=>click(app.getByRole('button',{name:/^Last discovered: Over 90 days, [\d,]+ records?$/})));
     await at(6.5,()=>caption(2,1));
-    await at(8,()=>click(app.getByRole('button',{name:'Open CMDB Drill Through for Server 7',exact:true})));
+    await at(8,()=>openDeviceCmdb(app.locator('.device-drill-trigger[data-asset-id="srv-0007"]').first()));
     await at(10,()=>point(app.getByRole('row',{name:'Asset ID srv-0007',exact:true})));
   });
   await record(3,async at=>{

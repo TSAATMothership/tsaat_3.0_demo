@@ -42,7 +42,7 @@ function handbookContent(get, model) {
       'risk-profile': { question: 'Which priorities need a closer look?', tip: 'Use Scope to confirm which networks or ICT systems contribute to the profile before you brief a priority.' },
       'remediation-priorities': { question: 'Which open findings should the team take first?' },
       findings: { question: 'Which CIs and measure explain this finding?', tip: 'Use the SPI code for affected CIs and the SPI name for the rule and remediation contacts.' },
-      kpis: { question: 'Which systems meet the recorded governance check?', tip: 'KPI outcomes count systems. A linked endpoint list can have a different total.' },
+      kpis: { question: 'Which systems meet the recorded governance check?', tip: 'Assessed counts ICT systems. Open the ICT Systems count to see which systems contributed to the indicator.' },
       spis: { question: 'What was assessed on each applicable CI?', tip: 'Read the configured success measure and inspect the Unknown count when evidence is incomplete.' },
       compliance: { question: 'Which required tool checks are missing on this CI?', diagram: 'coverage' },
       'tool-coverage': { question: 'Which tool is missing detections across the scope?', diagram: 'coverage' },

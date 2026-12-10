@@ -138,6 +138,10 @@ fs.mkdirSync(out,{recursive:true});
       await focus(locator);await app.mouse.move(box.x+box.width/2,box.y+box.height/2,{steps:20});
     }
     async function click(locator){await point(locator);await app.waitForTimeout(220);await locator.click();await focus(null);}
+    async function openDeviceCmdb(trigger){
+      await click(trigger);
+      await click(app.locator('.device-drill-menu:popover-open').getByRole('button',{name:'CMDB',exact:true}));
+    }
     let showingTab=null,chapterStart=0,tabStart=0,recordingChapter=false;
     const tabCuts={};
     async function showOutcomeTab(link,index){
@@ -211,7 +215,7 @@ fs.mkdirSync(out,{recursive:true});
       return file.suggestedFilename();
     }
     try{
-      await workflow.run({app,context,ready,open,record,caption,focus,point,click,download,showOutcomeTab,requireRows,assert,out});
+      await workflow.run({app,context,ready,open,record,caption,focus,point,click,openDeviceCmdb,download,showOutcomeTab,requireRows,assert,out});
     }catch(error){
       await app.screenshot({path:path.join(out,'failure.png')});
       fs.writeFileSync(path.join(out,'failure.txt'),await app.locator('body').ariaSnapshot());

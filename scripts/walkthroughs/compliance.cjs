@@ -17,7 +17,7 @@ module.exports = workspaceTour("Discovery Compliance Explorer", [
   [
     "Select a linked CI name in the filtered table.",
     "Read its identity and discovery details at this snapshot.",
-    ({choose})=>choose('button',/^Open CMDB Drill Through for /),
+    ({app,openDeviceCmdb})=>openDeviceCmdb(app.locator('.device-drill-trigger').first()),
     async({app,show,requireRows})=>{await requireRows(app.getByRole('dialog').locator('table'));await show('row',/^Asset ID /);}
   ],
   [

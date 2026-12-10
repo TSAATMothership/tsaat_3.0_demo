@@ -1,6 +1,6 @@
 {
   "source": "DSMR_TSAAT",
-  "commit": "7c4338d863cecf5abd6dec588ac7e0f0300eb6d1",
+  "commit": "f3ba6275cb61172704184547480d68176428df4e",
   "snapshots": [
     {
       "id": 1,
@@ -208,7 +208,7 @@
     },
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/navigation.tsx",
-      "sha256": "cf8596ef10d6ace5058f7602e8f5242147e3fac60d4962a789b9f71beba8f1c1"
+      "sha256": "7bbeeff6940ac989e365cd560aee4242b909a0ab8c36f292ede72fb2f8ad8193"
     },
     {
       "file": "../DSMR_TSAAT_User_Guide/practice-lab/browser/pages.tsx",
@@ -360,7 +360,7 @@
     },
     {
       "file": "app/discovery-coverage/page.tsx",
-      "sha256": "e4e51e1f462caf712df1d63b88b79a3417e3c27fe5ba0a4804bc5ea09d330462"
+      "sha256": "f1f7b15f6824de7c09113329ec51a6f65f4a359697f9689fba6d2eac524be5bc"
     },
     {
       "file": "app/documents/generate/page.tsx",
@@ -460,7 +460,7 @@
     },
     {
       "file": "components/cmdb-drill-through.tsx",
-      "sha256": "359adaeb6d4a4ffdfc3fd9b8ba6f5f5c85cfc5b2d8b215cd1e2c27e2f5df0096"
+      "sha256": "84680d345c441a9c63f0be297aed9f6ea8e383429ed0aca2e78a5cf9ee5fe00f"
     },
     {
       "file": "components/coverage-by-tool-radar.tsx",
@@ -471,8 +471,12 @@
       "sha256": "7c6800f61f82a1ed186c2e5c898ecfb061b05ffd70e3ceee9cb718f753787fd1"
     },
     {
+      "file": "components/device-drill-through-menu.tsx",
+      "sha256": "e6949920f1dde9c42c7b57833c53e034f81120d51f808609ac61348c59f37efe"
+    },
+    {
       "file": "components/discovery-compliance-explorer.tsx",
-      "sha256": "f4a3872fd33cbfbd1dc2a21542715204e0f8a77fd9fcaaed8604da6fdacde725"
+      "sha256": "db0e0c6f2fbe697df183ec12a5592e5f1ade361aea98952413633bba366646b2"
     },
     {
       "file": "components/discovery-compliance-hero-art.module.css",
@@ -492,7 +496,7 @@
     },
     {
       "file": "components/discovery-tool-coverage.tsx",
-      "sha256": "8ea796437c8bcb9f95058ba26425a563db3ec2a095d555a434114d0161ad1941"
+      "sha256": "9f2d1bf4d3d8a5091e8df8d68a0f13af076ad000c86b8c03d6a2d611a971de73"
     },
     {
       "file": "components/document-download-button.tsx",
@@ -508,7 +512,7 @@
     },
     {
       "file": "components/endpoint-explorer.tsx",
-      "sha256": "50b621273aceeab95d36a9e05354fa68b119852d3e6fb014bc5277a35793be91"
+      "sha256": "7c7cb43ed2e97615ff0ae3a49694099a74f98d8cac0baaf44ce72a2a8ea37386"
     },
     {
       "file": "components/endpoint-insights.tsx",
@@ -524,7 +528,7 @@
     },
     {
       "file": "components/findings-data-table.tsx",
-      "sha256": "aa156594fa2ef157e6d1556cdde196c663abb47bc130561cc2488fd45b6071d1"
+      "sha256": "f6a6efa13d3f6d141fce614a75821d74c688c53f446c774bb8297b940f312f25"
     },
     {
       "file": "components/findings-duration-panel.tsx",
@@ -532,7 +536,7 @@
     },
     {
       "file": "components/findings-register.tsx",
-      "sha256": "5c2a87eea1508acac7c0b99251bef001bb38c1f56f590563f554d45060aa259a"
+      "sha256": "6085c995b2b25131fc9ab0aa921c8bb22f736af9a940b471026236e808c79724"
     },
     {
       "file": "components/fit-table-row.tsx",
@@ -540,7 +544,7 @@
     },
     {
       "file": "components/impact-graph-node-visual.tsx",
-      "sha256": "c5461d3ed992d76a201821f4bc2fedc0e0cde1fe676aab0211cac23ee4e95637"
+      "sha256": "a1f9b067c8a7731c9422854d10130564980748bd732d7c6851aff1e70144d0cf"
     },
     {
       "file": "components/insights-hero-image.tsx",
@@ -552,7 +556,7 @@
     },
     {
       "file": "components/installed-software-explorer.tsx",
-      "sha256": "5100a24d75beee065c80a90da8aa1fe402f424ec4244329c8f6ff4ba20c46478"
+      "sha256": "ba3c344aac252df13a2f93864b1ac7ed8b6abec3deed0274f87e6a2c2447d72d"
     },
     {
       "file": "components/installed-software-insights.tsx",
@@ -572,7 +576,7 @@
     },
     {
       "file": "components/measures-explorer.tsx",
-      "sha256": "8d48f636e1cab09ce751f1fba239fb9e0b61666e277dd30f5ff7324f16c70b05"
+      "sha256": "da41bb8982a7096f55a699bf2a99c70812af5680956c3484ce50ca1d85d8a4f7"
     },
     {
       "file": "components/modelling-hero-art.module.css",
@@ -648,11 +652,11 @@
     },
     {
       "file": "components/security-vulnerability-explorer.tsx",
-      "sha256": "93c1f4ce42f785eec7deddb7d1504cd026dab6a639b3b17d093d17aad46d9fb3"
+      "sha256": "0353a803ad560b0647a64ecbcc273c44ac155115b834ea93faab6ee0cb9ecbef"
     },
     {
       "file": "components/shadow-it-explorer.tsx",
-      "sha256": "ed4a88003a07e9f302e66dc6a6afe5f16d2fc3de182b6f7cefd694192aede6b8"
+      "sha256": "9ad7e0ee582c7c3df70641d6e910612cc70edd440aa822c47d8db85c7036d4a0"
     },
     {
       "file": "components/software-insights-briefing.tsx",
@@ -660,7 +664,7 @@
     },
     {
       "file": "components/topology-explorer.tsx",
-      "sha256": "2de8e1841b1a9233b10eb2a06912e56c978055c58711585e64ad32d6e03d7367"
+      "sha256": "759eff93e900b1cc32d6251fb4863a14bd193c4ced4a4375b9afa0f4f6539983"
     },
     {
       "file": "components/topology-impact-report-button.tsx",
@@ -756,7 +760,7 @@
     },
     {
       "file": "lib/discovery-compliance-explorer.ts",
-      "sha256": "343568720d0173f872578d3b134f96a40dff9ff7ac97380b47295765f5a1ad8c"
+      "sha256": "653d4d74978402db1f28c3bee3581be8573ff43853cace4df326b87e12ae2914"
     },
     {
       "file": "lib/discovery-compliance-insights-data.ts",
@@ -776,7 +780,7 @@
     },
     {
       "file": "lib/discovery-explorer-links.ts",
-      "sha256": "1ce237f508dc37fc8d5d25b213395086edfcb066c33bdf317e6e1763cc87f0c0"
+      "sha256": "d5f358b5bd863824a78a98f5212f23dc99b672669c083b0a590d9352b7d5a756"
     },
     {
       "file": "lib/discovery-filter-scope.ts",
@@ -828,11 +832,11 @@
     },
     {
       "file": "lib/endpoint-explorer.ts",
-      "sha256": "80ae4502b9cfbefc1b66ad71c3839294d8bfd1c9337d3f86584380aef8da24a6"
+      "sha256": "5e448658249e9a111f4727624aee2484c8dc2c9ad24bdceeead9b573451379dc"
     },
     {
       "file": "lib/explorer-table.ts",
-      "sha256": "d936cb30ffc6ef96fd357031ac38646107aefbb1638b3facea27538861ceb63b"
+      "sha256": "e18ee9243e9230cbfc7c1c6593d28e114a91d67cd453275f06171666082b7a1c"
     },
     {
       "file": "lib/finding-priority.ts",
@@ -988,11 +992,11 @@
     },
     {
       "file": "lib/measures-explorer-model.ts",
-      "sha256": "35f183cf5e496c4d6d29b38f1000f2aecef8a395cfcef41351350cddf9a1a171"
+      "sha256": "6c5be50174027b27ff2218bcb71593e17c7c0ca9f78997e236cba60cc08adb6d"
     },
     {
       "file": "lib/measures-explorer.ts",
-      "sha256": "b0df1be5c7049a363ef5e728ac6d887dd1e0239ce6f8e56ce7e7391d35e1c367"
+      "sha256": "c282330fdd7c4c83e6e1362cf76afbd92f58c5b265a2a53f24bca72964530469"
     },
     {
       "file": "lib/measures-settings.ts",
@@ -1084,7 +1088,7 @@
     },
     {
       "file": "lib/security-vulnerability-explorer.ts",
-      "sha256": "df95c2a2fdb817a7060f09f7db98719287adf1dc72429a9af1e6b0df7afb3c56"
+      "sha256": "02d1a5dd636e154b1e9f7d264e8299eaf20ee6396a7b92faa258aac02bad9d63"
     },
     {
       "file": "lib/security-vulnerability-workbook.ts",
@@ -1143,12 +1147,16 @@
       "sha256": "4832cb7d43772f3d0ee29bb8cc66f636189b5a6a8857c17ea0fd2a5f3fd08fa1"
     },
     {
+      "file": "lib/topology-chart-branches.ts",
+      "sha256": "dae8a4ffb67f022ac06cd6b831e11029558e6619d03a899c35f67b85c9de4b37"
+    },
+    {
       "file": "lib/topology-explorer-data.ts",
       "sha256": "ae51c3140200244d3a34f51702002d9351a8d9d7880487a8b663d9540324bf69"
     },
     {
       "file": "lib/topology-explorer.ts",
-      "sha256": "41aa76c320fb1848b7dc187cba6fe964f5310f89d77b4951586bc7e12b4fa6b9"
+      "sha256": "2fea09556a4f43604d352059d97759aa5815185841d00e0a02ccedbd63030db0"
     },
     {
       "file": "lib/topology-impact-pdf.ts",
@@ -1214,7 +1222,7 @@
     },
     {
       "file": "practice-lab/browser/navigation.tsx",
-      "sha256": "cf8596ef10d6ace5058f7602e8f5242147e3fac60d4962a789b9f71beba8f1c1"
+      "sha256": "7bbeeff6940ac989e365cd560aee4242b909a0ab8c36f292ede72fb2f8ad8193"
     },
     {
       "file": "practice-lab/browser/pages.tsx",
@@ -1246,11 +1254,11 @@
     },
     {
       "file": "../DSMR_TSAAT/app/globals.css",
-      "sha256": "26fa5c6e7451efb4ca575af06deb2a9a781cdbb2a79cc16d801a9b55cd282422"
+      "sha256": "21fb7a943febbdc5cca08d7ad3f3064b3148b0f1c233343e241cc7fc89ae4b59"
     },
     {
       "file": "../DSMR_TSAAT/app/workspace-table-layout.css",
-      "sha256": "bbc424cc76aa6e249f30d1a858bf3ad76521885a5e7765a5f688f89b1458bbb9"
+      "sha256": "61b012cce6d3ab90ccac47815fa72cc1987f6d9b874cdd6dd5128dc07c995904"
     },
     {
       "file": "../DSMR_TSAAT/app/workspace-responsive-layout.css",
@@ -1485,5 +1493,5 @@
     "node_modules/scheduler/cjs/scheduler.production.min.js",
     "node_modules/scheduler/index.js"
   ],
-  "htmlSha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c"
+  "htmlSha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1"
 }

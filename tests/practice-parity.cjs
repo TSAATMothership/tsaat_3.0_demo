@@ -174,8 +174,10 @@ async function check() {
           await Promise.all(pages.map(page => page.getByRole('button', {name: 'Show sidebar', exact: true}).click()));
         }
         if (width === 1440 && index >= 2 && item.label === 'End Point Explorer') {
-          await Promise.all(pages.map(page =>
-            page.getByRole('button', {name: 'Open CMDB Drill Through for Server 5', exact: true}).click()));
+          await Promise.all(pages.map(async page => {
+            await page.locator('.device-drill-trigger[data-asset-id="srv-0005"]').click();
+            await page.locator('.device-drill-menu:popover-open').getByRole('button', {name: 'CMDB', exact: true}).click();
+          }));
           await Promise.all(pages.map(page =>
             page.locator('dialog[aria-busy="false"] .cmdb-record-link').first().waitFor({state: 'attached'})));
           // The external CMDB record is intentionally disabled only in the lab.

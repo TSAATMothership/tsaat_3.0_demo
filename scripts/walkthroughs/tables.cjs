@@ -5,7 +5,7 @@ exports.scenes=[
   {captions:['Check the filter chips. Remove a chip or choose Clear all filters.','Use the search box to find a name, identifier or other recorded value.']},
   {captions:['Select a linked name to inspect its CMDB record, then close the panel.','Export Excel downloads every matching record, across all table pages.']},
 ];
-exports.run=async({requireRows,app,open,record,caption,point,click,download,assert})=>{
+exports.run=async({requireRows,app,open,record,caption,point,click,openDeviceCmdb,download,assert})=>{
   await record(0,async at=>{
     await at(1,()=>open('End Point Explorer'));
     await at(4,()=>point(app.locator('.endpoint-total')));
@@ -27,10 +27,10 @@ exports.run=async({requireRows,app,open,record,caption,point,click,download,asse
     await at(6.5,()=>caption(2,1));
     const search=app.getByRole('searchbox',{name:'Search all endpoint fields'});
     await at(7,async()=>{await click(search);await search.pressSequentially('10.77.0.105',{delay:90});});
-    await at(10,()=>point(app.getByRole('button',{name:'Open CMDB Drill Through for Server 5',exact:true})));
+    await at(10,()=>point(app.locator('.device-drill-trigger[data-asset-id="srv-0005"]').first()));
   });
   await record(3,async at=>{
-    await at(1,()=>click(app.getByRole('button',{name:'Open CMDB Drill Through for Server 5',exact:true})));
+    await at(1,()=>openDeviceCmdb(app.locator('.device-drill-trigger[data-asset-id="srv-0005"]').first()));
     await at(3,()=>point(app.getByRole('dialog')));
     await at(5.5,()=>click(app.getByRole('button',{name:'Close CMDB Drill Through'})));
     await at(6.5,()=>caption(3,1));

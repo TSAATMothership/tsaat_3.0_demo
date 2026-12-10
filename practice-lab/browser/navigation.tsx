@@ -84,7 +84,7 @@ export function installPracticeNavigation() {
   }
   window.addEventListener('hashchange', restoreSection);
   restoreSection();
-  const onLink = (event: MouseEvent) => {
+  const onLink = (event: MouseEvent, popup = false) => {
     if (event.defaultPrevented || event.altKey || (event.type === 'auxclick' ? event.button !== 1 : event.button !== 0)) return;
     const anchor = event.target instanceof Element ? event.target.closest('a') : null;
     const href = anchor?.getAttribute('href');
@@ -96,12 +96,12 @@ export function installPracticeNavigation() {
     event.preventDefault();
     const route = url.pathname + url.search + url.hash;
     if (event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey || anchor!.getAttribute('target') === '_blank') {
-      const child = window.open('about:blank', '_blank');
+      const child = window.open('about:blank', '_blank', popup ? 'popup' : undefined);
       if (!child) return;
+      child.opener = null;
       const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join('');
       const childMarker = marker.cloneNode(false) as HTMLScriptElement;
       childMarker.textContent = JSON.stringify({ windowToken: token });
-      child.opener = null;
       const persona = practiceStorage.getItem('');
       child.name = 'tsaat-practice:' + token + (persona ? ':' + persona : '');
       const childUrl = URL.createObjectURL(new Blob([template.replace(markerHtml, () => childMarker.outerHTML)], {type:'text/html'}));
@@ -114,6 +114,14 @@ export function installPracticeNavigation() {
     if (href.startsWith('/')) navigateDocument(route);
     else navigate(route, anchor!.hasAttribute('data-practice-replace'));
   };
+  // The app requests a separate window for device drill-throughs. Open its
+  // guide-authorized copy before the source click handler sees the Blob URL.
+  document.addEventListener('click', event => {
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey
+      && event.target instanceof Element && event.target.closest('a[data-explorer-window]')) {
+      onLink(event, true);
+    }
+  }, true);
   document.addEventListener('click', onLink);
   document.addEventListener('auxclick', onLink);
 }
