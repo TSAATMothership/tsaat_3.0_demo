@@ -6,11 +6,14 @@ import { emptySoftwareFilters, filterSoftwareRows, parseSoftwareFilters, type In
 import { WORKSPACE_GROUPS, activeWorkspaceItem } from "@/lib/workspace-navigation";
 import { defaultPersonaSettings, parsePersonaSettings, personaShowsPage, personaAllowsHref } from "@/lib/personas";
 import { PersonaProvider } from "@/components/persona-provider";
+import type { DeviceDrillThroughMenu } from "@/components/device-drill-through-menu";
 import { SoftwareInsightsBriefing } from "@/components/software-insights-briefing";
 import DiscoveryPage from "@/app/discovery-coverage/page";
 import GovernanceSoftwarePage from "@/app/governance/installed-software-insights/page";
 
 const readSoftware = vi.hoisted(() => vi.fn());
+const deviceMenu = vi.hoisted(() => vi.fn<(props: React.ComponentProps<typeof DeviceDrillThroughMenu>) => null>(() => null));
+vi.mock("@/components/device-drill-through-menu", () => ({ DeviceDrillThroughMenu: deviceMenu }));
 vi.mock("@/lib/data-loader", async importOriginal => ({ ...await importOriginal<typeof import("@/lib/data-loader")>(), loadInstalledSoftwareExplorerData: readSoftware }));
 const date = "2026-10-31";
 const row = (patch: Partial<InstalledSoftwareRecord> = {}): InstalledSoftwareRecord => ({
@@ -100,6 +103,18 @@ describe("Installed Software Insights", () => {
     const url = new URL(href, "http://localhost");
     expect(url.pathname).toBe('/api/discovery/installed-software-insights/report');
     expect(Object.fromEntries(url.searchParams)).toEqual({ network: 'net-1,net-2', system: 'sys-1', securityDomain: 'SECRET', dataDate: date });
+  });
+  it("links each matching installation to its exact device in the loaded snapshot", async () => {
+    const page = await DiscoveryPage({ searchParams: {
+      discoveryView: "installed-software", missionService: "mission-1", system: "sys-1", securityDomain: "SECRET",
+      dataDate: "2026-11-01", discoveryFilters: JSON.stringify({ ...emptySoftwareFilters(), columns: { softwareName: ["Alpha"] } })
+    } });
+    deviceMenu.mockClear();
+    renderToStaticMarkup(React.createElement(PersonaProvider, { children: page }));
+    const scope = { dataDate: date, system: ["sys-1"], missionService: ["mission-1"], network: [], businessService: [], securityDomain: "SECRET" };
+    expect(deviceMenu.mock.calls.map(call => call[0])).toEqual(
+      ["a1", "a1", "a2"].map(assetId => ({ assetId, name: "Endpoint", scope }))
+    );
   });
   it("keeps the Governance no-scope, empty and sanitized retry states distinct", async () => {
     expect(await renderGovernance()).not.toContain('<h1'); expect(readSoftware).not.toHaveBeenCalled();

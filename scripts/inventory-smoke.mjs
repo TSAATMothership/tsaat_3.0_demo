@@ -20,6 +20,7 @@ import { checkPersonas } from './personas-smoke.mjs';
 import { checkPersonaCatalogue } from './persona-catalogue-smoke.mjs';
 import { checkObservedMeasures } from './observed-measures-smoke.mjs';
 import { checkDiscoveryCoverage } from './discovery-coverage-smoke.mjs';
+import { checkDiscoveryDeviceMenus, openDeviceCmdb } from './device-drill-through-smoke.mjs';
 
 const explorerViews = ['endpoints', 'installed-software', 'security-vulnerabilities', 'shadow-it', 'topology'];
 const workspaceRoutes = [
@@ -165,7 +166,8 @@ export async function checkInventoryRuntime(provider) {
     assert.equal((await fetch(base+'/api/settings/personas',{method:'PUT',body:'not-json'})).status,405);
     for(const method of ['GET','PUT'])assert.equal((await fetch(base+'/api/discovery-tools/settings',{method})).status,410);
     await navigate('/discovery-coverage?discoveryView=endpoints');
-    const cmdb='[data-cmdb-asset-id]';await page.waitForSelector(cmdb);await page.focus(cmdb);await page.keyboard.press('Enter');
+    const cmdb = '.endpoint-results .device-drill-trigger';
+    await openDeviceCmdb(page, cmdb);
     await page.waitForSelector('dialog.cmdb-scope-panel[open]');await page.keyboard.press('Escape');await page.waitForSelector('dialog.cmdb-scope-panel[open]',{hidden:true});
     assert(await page.$eval(cmdb,node=>node===document.activeElement),'CMDB focus returns to its trigger');
     const downloads=path.join(directory,'workbooks');fs.mkdirSync(downloads);
@@ -191,7 +193,10 @@ export async function checkInventoryRuntime(provider) {
     if(selected.has('risk-profiles')) await checkRiskProfiles(page,{base,date,historicalDate,artifacts,directory:path.join(directory,'risk-profile-downloads')});
     if(selected.has('topology')) await checkTopologyExplorer(page,{date,historicalDate,artifacts,directory,provider});
     if(selected.has('measures')) await checkObservedMeasures(page,{base,date,historicalDate,artifacts,directory:path.join(directory,'measures-downloads')});
-    if(selected.has('discovery')) await checkDiscoveryCoverage(page,{base,date,historicalDate,artifacts,directory:path.join(directory,'discovery-downloads')});
+    if (selected.has('discovery')) {
+      await checkDiscoveryCoverage(page, { base, date, historicalDate, artifacts, directory: path.join(directory, 'discovery-downloads') });
+      await checkDiscoveryDeviceMenus(page, { base, date, historicalDate });
+    }
     await navigate('/discovery-coverage?discoveryView=endpoints');
     if(selected.has('settings')) {
       await checkSettingsRetirement(page,{date,historicalDate,artifacts});await checkPersonas(page,{artifacts});await checkPersonaCatalogue(page);

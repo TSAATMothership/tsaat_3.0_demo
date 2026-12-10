@@ -1,3 +1,5 @@
+import { parseExplorerAssetId } from "@/lib/explorer-table";
+
 export interface EndpointRecord {
   securityDomain: string;
   assetId: string;
@@ -27,6 +29,7 @@ export const NOT_RECORDED = "Not recorded";
 export const DISCOVERY_AGE_BUCKETS = ["Last 7 days", "8–30 days", "31–90 days", "Over 90 days", "After snapshot", NOT_RECORDED] as const;
 export type DiscoveryAge = typeof DISCOVERY_AGE_BUCKETS[number];
 export interface EndpointFilters {
+  assetId?: string;
   search: string;
   columns: Partial<Record<EndpointColumn, string[]>>;
   recency: DiscoveryAge[];
@@ -110,6 +113,7 @@ export function filterEndpointRows(
 ): EndpointRecord[] {
   const search = filters.search.trim().toLocaleLowerCase();
   return rows.filter((row) => {
+    if (filters.assetId !== undefined && row.assetId !== filters.assetId) return false;
     if (search && !ENDPOINT_COLUMNS.some(({ key }) => endpointValue(row, key).toLocaleLowerCase().includes(search))) return false;
     if (!ignoreRecency && filters.recency.length && !filters.recency.includes(discoveryAge(row, snapshotDate))) return false;
     return ENDPOINT_COLUMNS.every(({ key }) => key === exceptColumn || !filters.columns[key]?.length ||
@@ -141,5 +145,5 @@ export function parseEndpointFilters(value: unknown): EndpointFilters {
   if (!Array.isArray(input.recency) || !input.recency.every((age) => DISCOVERY_AGE_BUCKETS.includes(age))) {
     throw new Error("Invalid discovery age selection.");
   }
-  return { search: input.search, columns, recency: [...new Set(input.recency)] as DiscoveryAge[] };
+  return { assetId: parseExplorerAssetId(input.assetId), search: input.search, columns, recency: [...new Set(input.recency)] as DiscoveryAge[] };
 }

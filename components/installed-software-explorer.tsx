@@ -4,7 +4,7 @@ import { fitTableRow } from "@/components/fit-table-row";
 import { generateDocumentFromUrl } from "@/lib/documents/client";
 
 import { useMemo, useState } from "react";
-import { CmdbDeviceName } from "@/components/cmdb-drill-through";
+import { DeviceDrillThroughMenu } from "@/components/device-drill-through-menu";
 import { FilterHeader, SummaryChart } from "@/components/inventory-explorer-controls";
 import { DISCOVERY_AGE_BUCKETS, NOT_RECORDED, discoveryAge, type DiscoveryAge } from "@/lib/endpoint-explorer";
 import {
@@ -104,7 +104,7 @@ export function InstalledSoftwareExplorer({ rows, snapshotDate, scope, initialFi
           onOpen={(open) => setOpenColumn(open ? column.key : null)} onChange={(values) => changeColumn(column.key, values)} />
       </th>)}</tr></thead><tbody role="rowgroup">{filtered.slice(start, start + pageSize).map((row) => fitTableRow(<tr key={JSON.stringify([row.assetId, row.softwareOrdinal])}>
         {SOFTWARE_COLUMNS.map(({ key }) => <td key={key} className={`${key === "deviceName" ? "endpoint-name" : ""} ${key === "filePath" ? "software-file-path" : ""} ${endpointMissing(row, key) ? "endpoint-missing" : ""}`}>
-          {key === "deviceName" ? <><CmdbDeviceName assetId={row.assetId} name={row.deviceName} /><small>{row.assetId}</small></>
+          {key === "deviceName" ? <><DeviceDrillThroughMenu assetId={row.assetId} name={row.deviceName} scope={scope} /><small>{row.assetId}</small></>
             : key === "softwareName" ? <strong className="software-product-name">{softwareValue(row, key)}</strong>
             : <span title={softwareValue(row, key)}>{softwareValue(row, key)}</span>}
         </td>)}

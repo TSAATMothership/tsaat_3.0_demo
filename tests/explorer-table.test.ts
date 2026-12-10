@@ -14,6 +14,22 @@ const columns = [
 ];
 const prepared = prepareExplorerRows(rows, columns, (row) => `CI-${row.id}`);
 describe("findings explorer filtering", () => {
+  it("keeps observations and facet counts limited to the exact device across repeated names", () => {
+    const observations = [
+      { assetId: "ci-1", name: "East", status: "High" },
+      { assetId: "ci-1", name: "East", status: "Low" },
+      { assetId: "ci-10", name: "East", status: "High" }
+    ];
+    const fields = [{ key: "status", label: "Status", value: (row: typeof observations[number]) => row.status }];
+    const table = prepareExplorerRows(observations, fields);
+    const filters = { ...emptyExplorerTableFilters(), assetId: "ci-1" };
+    expect(queryExplorerRows(table, fields, filters).filtered).toEqual(observations.slice(0, 2));
+    const selected = queryExplorerRows(table, fields, { ...filters, columns: { status: ["High"] } });
+    expect(selected.filtered).toEqual([observations[0]]);
+    expect(selected.facets.status).toEqual([{ value: "High", count: 1 }, { value: "Low", count: 1 }]);
+    expect(queryExplorerRows(table, fields, { ...filters, assetId: "missing" }).filtered).toEqual([]);
+  });
+
   it("intersects columns while allowing multiple selected values within a column", () => {
     const result = queryExplorerRows(prepared, columns, { search: "", columns: { severity: ["High Risk", "Moderate"], status: ["Open"], priority: ["1"] } });
     expect(result.filtered.map((row) => row.id)).toEqual(["1"]);

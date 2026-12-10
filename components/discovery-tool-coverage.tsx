@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CmdbDeviceName } from "@/components/cmdb-drill-through";
+import { DeviceDrillThroughMenu } from "@/components/device-drill-through-menu";
 import { CoverageByToolRadar } from "@/components/coverage-by-tool-radar";
 import { CoverageDoughnut } from "@/components/coverage-doughnut";
 import { DiscoveryCoverageCiTotals } from "@/components/discovery-coverage-ci-totals";
@@ -116,7 +116,7 @@ function CoverageToolAssetsDialog({ tool, scope, close }: {
           actions={rows => <button type="button" className="endpoint-export" disabled={!rows.length} onClick={() => exportAssets(rows)}>Export CSV</button>}
           renderRow={row => <tr key={row.assetId}>{TOOL_ASSET_COLUMNS.map(({ key }) =>
             <td key={key} className={key === "hostname" ? "endpoint-name" : key === "ipAddress" ? "endpoint-address" : undefined}>
-              {key === "hostname" ? <><CmdbDeviceName assetId={row.assetId} name={row.hostname} /><small>{row.assetId}</small></> : toolAssetValue(row, key)}
+              {key === "hostname" ? <><DeviceDrillThroughMenu assetId={row.assetId} name={row.hostname} scope={scope} /><small>{row.assetId}</small></> : toolAssetValue(row, key)}
             </td>)}</tr>} />}
     </div>
   </dialog>, document.body);

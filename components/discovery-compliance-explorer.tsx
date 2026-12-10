@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CmdbDeviceName } from "@/components/cmdb-drill-through";
+import { DeviceDrillThroughMenu } from "@/components/device-drill-through-menu";
 import { FindingsDataTable } from "@/components/findings-data-table";
 import { DISCOVERY_COMPLIANCE_COLUMNS, discoveryComplianceColumns, discoveryComplianceSearch, discoveryComplianceValue, type DiscoveryComplianceRecord } from "@/lib/discovery-compliance-explorer";
 import { generateDocumentFromUrl } from "@/lib/documents/client";
@@ -20,7 +20,7 @@ const charts = [
 export function DiscoveryComplianceExplorer({ rows, snapshotDate, scope, initialFilters }: {
   rows: DiscoveryComplianceRecord[];
   snapshotDate: string;
-  scope: WorkspaceSearchParams;
+  scope: WorkspaceSearchParams & { dataDate: string };
   initialFilters: ExplorerTableFilters;
 }) {
   const [filters, setFilters] = useState(initialFilters);
@@ -68,7 +68,7 @@ export function DiscoveryComplianceExplorer({ rows, snapshotDate, scope, initial
       renderRow={row => <tr key={row.assetId}>{DISCOVERY_COMPLIANCE_COLUMNS.map(({ key }) => {
         const value = discoveryComplianceValue(row, key);
         return <td key={key} className={key === "hostname" ? "endpoint-name" : key === "ipAddress" ? "endpoint-address" : value === NOT_RECORDED ? "endpoint-missing" : undefined}>
-          {key === "hostname" ? <><CmdbDeviceName assetId={row.assetId} name={row.hostname} /><small>{row.assetId}</small></>
+          {key === "hostname" ? <><DeviceDrillThroughMenu assetId={row.assetId} name={row.hostname} scope={scope} /><small>{row.assetId}</small></>
             : key === "assetType" ? <span className="endpoint-type-badge">{value}</span>
             : key === "compliant" ? <span className={`coverage-status ${row.assessmentStatus === "compliant" ? "is-covered" : row.assessmentStatus === "nonCompliant" ? "has-gaps" : ""}`}>{value}</span> : value}
         </td>;

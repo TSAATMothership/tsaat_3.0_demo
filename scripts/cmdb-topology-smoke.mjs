@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { deviceMenu, openDeviceCmdb, openDeviceMenu } from './device-drill-through-smoke.mjs';
 
 /** Navigation-only acceptance checks against a compiled app and isolated sample store. */
 export async function checkCmdbTopologyNavigation(page, { date, historicalDate, artifacts }) {
@@ -12,8 +13,9 @@ export async function checkCmdbTopologyNavigation(page, { date, historicalDate, 
     await page.waitForSelector('dialog.loading-modal[open]', { hidden: true });
   };
   const openFirst = async () => {
-    const assetId = await page.$eval('[data-cmdb-asset-id]', node => node.dataset.cmdbAssetId);
-    await page.focus(`[data-cmdb-asset-id="${assetId}"]`); await page.keyboard.press('Enter');
+    const trigger = '.endpoint-results .device-drill-trigger';
+    const assetId = await page.$eval(trigger, node => node.dataset.assetId);
+    await openDeviceCmdb(page, trigger);
     await page.waitForSelector(`${popup}[data-load-state="ready"]`);
     await page.waitForFunction(selector => document.querySelector(selector)?.getBoundingClientRect().left >= -0.5, {}, popup);
     return assetId;
@@ -81,14 +83,21 @@ export async function checkCmdbTopologyNavigation(page, { date, historicalDate, 
   page.on('request', intercept);
   try {
     await visit(`discoveryView=endpoints&network=net-1&dataDate=${date}`);
-    await page.focus('[data-cmdb-asset-id]'); await page.keyboard.press('Enter'); await page.waitForSelector(`${popup}[data-load-state="loading"]`);
+    await openDeviceCmdb(page, '.endpoint-results .device-drill-trigger');
+    await page.waitForSelector(`${popup}[data-load-state="loading"]`);
     assert.equal(await page.$eval(button, node => node.disabled), true);
     assert(pending); await pending.respond({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Fixture unavailable' }) }); pending = null;
     await page.waitForSelector(`${popup}[data-load-state="error"]`); assert.equal(await page.$eval(button, node => node.disabled), true);
     await page.keyboard.press('Escape'); await page.waitForSelector(`${popup}[open]`, { hidden: true });
     failDetails = false;
     await page.evaluate(() => localStorage.setItem('tsaat.active-persona', 'analyst'));
-    await page.reload({ waitUntil: 'networkidle0' }); await openFirst();
+    await page.reload({ waitUntil: 'networkidle0' });
+    await openDeviceMenu(page, '.endpoint-results .device-drill-trigger');
+    const topologyAction = deviceMenu + ' [aria-label^="Topology Explorer"]';
+    assert(await page.$eval(topologyAction, link => link.getAttribute('aria-disabled') === 'true' && !link.hasAttribute('href')),
+      'Restricted explorer actions cannot open by click, keyboard or link context menu');
+    await page.keyboard.press('Escape');
+    await openFirst();
     assert.equal(await page.$eval(button, node => node.disabled), true); assert.equal(await page.$eval(button, node => node.title), 'Unavailable for the active persona');
     const before = page.url(); await page.$eval(button, node => node.click()); assert.equal(page.url(), before);
     await page.keyboard.press('Escape'); await page.waitForSelector(`${popup}[open]`, { hidden: true });

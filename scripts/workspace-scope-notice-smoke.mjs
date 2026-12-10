@@ -50,7 +50,7 @@ export async function checkWorkspaceScopeNotice(page, { date, historicalDate, ar
   const expectNotice = async context => {
     await page.waitForSelector(notice, { visible: true });
     assert.match(await page.$eval(notice, node => node.textContent), /Select a workspace scope/i, context);
-    assert.equal(await page.$('.workspace-content table, .workspace-content [data-cmdb-asset-id], .workspace-content button.endpoint-export'), null, `${context}: no data results are shown without scope.`);
+    assert.equal(await page.$('.workspace-content table, .workspace-content .device-drill-trigger, .workspace-content [data-cmdb-asset-id], .workspace-content button.endpoint-export'), null, `${context}: no data results are shown without scope.`);
     await noAnimation(context);
   };
   const capture = async name => {

@@ -44,8 +44,10 @@ interface CmdbSelection extends CmdbRequest {
   error: string | null;
 }
 
+type CmdbOpenOptions = Partial<Pick<CmdbRequest, "dataDate" | "topologyNetworkId" | "ciType" | "topologySystemIds">>;
+
 interface CmdbDrillThroughContextValue {
-  openCmdbDrillThrough: (assetId: string, assetName?: string, topologyNetworkId?: string, modelCi?: { ciType: ModelCiType; topologySystemIds?: string }) => void;
+  openCmdbDrillThrough: (assetId: string, assetName?: string, options?: CmdbOpenOptions) => void;
 }
 
 const CmdbDrillThroughContext = createContext<CmdbDrillThroughContextValue | null>(null);
@@ -130,7 +132,7 @@ export function CmdbDrillThroughProvider({ children }: { children: ReactNode }) 
   }, []);
 
   const openCmdbDrillThrough = useCallback(
-    (assetId: string, assetName?: string, topologyNetworkId?: string, modelCi?: { ciType: ModelCiType; topologySystemIds?: string }) => {
+    (assetId: string, assetName?: string, options?: CmdbOpenOptions) => {
       if (!cmdbAllowed) return;
       const normalizedAssetId = assetId.trim();
       if (!normalizedAssetId) {
@@ -144,11 +146,11 @@ export function CmdbDrillThroughProvider({ children }: { children: ReactNode }) 
         returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       }
       const request: CmdbRequest = {
+        ...options,
         assetId: normalizedAssetId,
         assetName: assetName?.trim() || normalizedAssetId,
-        dataDate: currentDataDate(),
-        workspaceSearch: browserWorkspaceSearch(window.location),
-        topologyNetworkId, ...modelCi
+        dataDate: options?.dataDate ?? currentDataDate(),
+        workspaceSearch: browserWorkspaceSearch(window.location)
       };
       loadDetails(request);
       window.requestAnimationFrame(() => setIsOpen(true));
@@ -386,7 +388,7 @@ export function CmdbDeviceName({
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        openCmdbDrillThrough(assetId, name, topologyNetworkId, ciType ? { ciType, topologySystemIds } : undefined);
+        openCmdbDrillThrough(assetId, name, { topologyNetworkId, ciType, topologySystemIds: ciType ? topologySystemIds : undefined });
       }}
       className={`cursor-pointer text-left ${className}`}
     >

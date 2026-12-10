@@ -13,6 +13,13 @@ const rows = [row({}), row({ securityDomain: "UNKNOWN", assetId: "a2", name: "La
   row({ securityDomain: "UNKNOWN", assetId: "a3", name: "Printer", ciType: "Printer", managedNetwork: "East", macAddress: null, deviceModel: null, lastDiscoveredDate: null })];
 
 describe("endpoint filtering", () => {
+  it("selects a single device by its ID even when another endpoint shares the name", () => {
+    const duplicateNames = [row({ assetId: "ci-1" }), row({ assetId: "ci-10" })];
+    const filters = { ...emptyEndpointFilters(), assetId: "ci-1" };
+    expect(filterEndpointRows(duplicateNames, filters, snapshot)).toEqual([duplicateNames[0]]);
+    expect(filterEndpointRows(duplicateNames, { ...filters, assetId: "missing" }, snapshot)).toEqual([]);
+  });
+
   it("combines OR selections within a column with AND across columns and search", () => {
     const filters = { ...emptyEndpointFilters(), columns: { ciType: ["Server", "Workstation"], managedNetwork: ["West"] } };
     expect(filterEndpointRows(rows, filters, snapshot).map((item) => item.assetId)).toEqual(["a2"]);

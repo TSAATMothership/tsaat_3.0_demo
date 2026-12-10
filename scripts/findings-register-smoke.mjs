@@ -1,6 +1,48 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { checkDeviceDrillThroughs, deviceMenu, openDeviceMenu } from "./device-drill-through-smoke.mjs";
+
+const affectedDialog = 'dialog[aria-labelledby="finding-affected-ci"][open]';
+const deviceTrigger = affectedDialog + " .device-drill-trigger";
+
+async function readDownload(file) {
+  const deadline = Date.now() + 45000;
+  while (!fs.existsSync(file) && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
+  return fs.readFileSync(file);
+}
+
+async function checkAffectedCiTable(page, date, directory) {
+  const filter = affectedDialog + ' button[aria-label="Filter Device Name"]';
+  const search = affectedDialog + ' .endpoint-toolbar input[type="search"]';
+  await page.waitForSelector(filter);
+  assert.deepEqual(await page.$$eval(affectedDialog + " thead th", cells => cells.map(cell => cell.innerText.trim())),
+    ["Device Name", "Device IP", "Device Model", "Last Discovered Date", "Asset Type"]);
+  await page.type(search, "no-such-fixture-device");
+  await page.waitForSelector(affectedDialog + " .endpoint-empty");
+  assert(await page.$eval(affectedDialog + " .endpoint-export", button => button.disabled), "Empty results disable CSV export");
+  await page.locator(affectedDialog + " .endpoint-clear-all").click();
+  await page.select(affectedDialog + " .endpoint-pagination select", "25");
+  await page.locator(filter).click();
+  const facet = affectedDialog + ' [role="dialog"][aria-label="Filter Device Name"]';
+  await page.locator(facet + ' input[type="checkbox"]').click();
+  await page.keyboard.press("Escape");
+  const deviceName = await page.$eval(deviceTrigger, button => button.firstChild.textContent.trim());
+  fs.mkdirSync(directory, { recursive: true });
+  const client = await page.createCDPSession();
+  try {
+    await client.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: directory });
+    await page.locator(affectedDialog + " .endpoint-export:enabled").click();
+    const csv = (await readDownload(path.join(directory, "finding-affected-ci.csv"))).toString("utf8").split("\r\n");
+    assert.equal(csv.length, 2, "The CSV contains the selected CI");
+    assert.equal(csv[0], '"Device Name","Device IP","Device Model","Last Discovered Date","Asset Type"');
+    assert(csv[1].startsWith('"' + deviceName.replaceAll('"', '""') + '",'), "The CSV names the selected device");
+  } finally {
+    await client.detach();
+  }
+  await page.locator(affectedDialog + ' button[aria-label="Clear Device Name table filter"]').click();
+  await checkDeviceDrillThroughs(page, deviceTrigger, date);
+}
 
 export async function checkFindingsRegister(page, { base, date, historicalDate, directory }) {
   const desktop = { width: 1600, height: 1000 };
@@ -20,14 +62,10 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
   await page.waitForSelector(`${trigger}:enabled`);
   await page.focus(trigger);
   await page.keyboard.press("Enter");
-  const dialog = 'dialog[aria-labelledby="finding-affected-ci"][open]';
-  await page.waitForSelector(dialog);
-  await page.locator(`${dialog} button[data-cmdb-asset-id]`).click();
-  await page.waitForSelector("dialog.cmdb-scope-panel[open]");
+  await page.waitForSelector(affectedDialog);
+  await checkAffectedCiTable(page, date, directory);
   await page.keyboard.press("Escape");
-  await page.waitForSelector("dialog.cmdb-scope-panel[open]", { hidden: true });
-  await page.keyboard.press("Escape");
-  await page.waitForSelector(dialog, { hidden: true });
+  await page.waitForSelector(affectedDialog, { hidden: true });
   assert(await page.$eval(trigger, button => button === document.activeElement), "Affected CIs returned focus");
 
   const spiNameTrigger = '#finding-status-panel-open button[data-persona-popup="measure-scope"]';
@@ -184,9 +222,7 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
     assert.deepEqual([...exportedIds].sort(), exported.findings.filter(finding => finding.priorityRank === 90).map(finding => finding.id).sort(),
       "Chart filtering also limits Excel to the matching findings");
     const file = path.join(directory, `dct-findings-${date}.xlsx`);
-    const deadline = Date.now() + 45000;
-    while (!fs.existsSync(file) && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
-    const bytes = fs.readFileSync(file);
+    const bytes = await readDownload(file);
     assert.equal(bytes.readUInt32LE(0), 0x04034b50);
     assert(bytes.includes(Buffer.from("Affected CIs")), "Workbook includes the Affected CIs sheet");
     assert(bytes.includes(Buffer.from("Open Timestamp (UTC)")));
@@ -210,6 +246,23 @@ export async function checkFindingsRegister(page, { base, date, historicalDate, 
   const hideSidebar = 'button[aria-label="Hide sidebar"]';
   if (await page.$(hideSidebar)) await page.locator(hideSidebar).click();
   await page.waitForFunction(() => document.querySelector(".workspace-sidebar")?.getBoundingClientRect().width <= 45);
+  await page.locator(trigger).click();
+  await page.waitForSelector(affectedDialog);
+  await page.$eval(affectedDialog, panel => Promise.all(panel.getAnimations().map(animation => animation.finished)));
+  await openDeviceMenu(page, deviceTrigger);
+  for (const size of [{ width: 390, height: 844 }, { width: 1024, height: 600 }, desktop]) {
+    await page.setViewport(size);
+    assert(await page.$eval(deviceMenu, menu => {
+      const bounds = menu.getBoundingClientRect();
+      return bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight;
+    }), "Device actions fit the " + size.width + "x" + size.height + " viewport");
+    assert(await page.$eval(affectedDialog + " .endpoint-table-scroll", panel =>
+      panel.scrollWidth <= panel.clientWidth + 1), "The affected CI table fits the panel width");
+  }
+  await page.setViewport({ width: 390, height: 844 });
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(affectedDialog, { hidden: true });
   await page.locator(`${spiNameTrigger}:enabled`).click();
   await page.waitForSelector(spiDetails);
   assert(await page.$eval(spiDetails, isCentred), "SPI details are centred on a narrow viewport");

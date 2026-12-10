@@ -16,10 +16,10 @@ type ExplorerFilters = {
   "shadow-it": ShadowFilters;
 };
 
+export type DeviceExplorerView = "endpoints" | "security-vulnerabilities" | "compliance" | "topology";
+
 /** Only carry the shared workspace scope; local filters belong to their destination. */
-export function discoveryExplorerHref<V extends keyof ExplorerFilters>(
-  view: V, scope: WorkspaceSearchParams, snapshotDate: string, filters?: ExplorerFilters[V]
-): string {
+function discoveryScopeQuery(view: keyof ExplorerFilters | "topology", scope: WorkspaceSearchParams, snapshotDate: string) {
   const query = new URLSearchParams({ discoveryView: view, dataDate: snapshotDate });
   const domain = securityDomainFilter(scope.securityDomain);
   if (domain) query.set("securityDomain", domain);
@@ -27,8 +27,28 @@ export function discoveryExplorerHref<V extends keyof ExplorerFilters>(
     const ids = scopeIds(scope[key]);
     if (ids.length) query.set(key, ids.join(","));
   }
+  return query;
+}
+
+export function discoveryExplorerHref<V extends keyof ExplorerFilters>(
+  view: V, scope: WorkspaceSearchParams, snapshotDate: string, filters?: ExplorerFilters[V]
+): string {
+  const query = discoveryScopeQuery(view, scope, snapshotDate);
   if (filters) query.set("discoveryFilters", JSON.stringify(filters));
   return `/discovery-coverage?${query}`;
+}
+
+export function deviceExplorerHref(view: DeviceExplorerView, scope: WorkspaceSearchParams, snapshotDate: string, assetId: string): string {
+  if (view === "topology") {
+    const query = discoveryScopeQuery(view, scope, snapshotDate);
+    const nodeId = `asset:${assetId}`;
+    query.set("topologyCi", nodeId);
+    query.set("topology_filters", JSON.stringify({ name: [nodeId] }));
+    return `/discovery-coverage?${query}`;
+  }
+  const filters = { search: "", columns: {}, assetId };
+  return view === "endpoints" ? discoveryExplorerHref(view, scope, snapshotDate, { ...filters, recency: [] })
+    : discoveryExplorerHref(view, scope, snapshotDate, filters);
 }
 
 export function discoveryComplianceHref(scope: WorkspaceSearchParams & { dataDate: string }, filters?: ExplorerTableFilters): string {

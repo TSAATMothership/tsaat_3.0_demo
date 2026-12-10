@@ -65,7 +65,6 @@ export default async function DiscoveryCoveragePage({ searchParams }: { searchPa
     missionService: scopeIds(searchParams.missionService), businessService: scopeIds(searchParams.businessService),
     securityDomain: securityDomainFilter(searchParams.securityDomain)
   };
-  const selectedDate = firstSearchParam(searchParams.dataDate);
   const assessment = searchParams.assessment === undefined ? undefined : readEndpointAssessment(searchParams);
   // Bookmarks from the previous chart links open the corresponding inventory filter.
   if (requestedView === "compliance" && assessment) redirect(discoveryWorkspaceHref(searchParams, "endpoints"));
@@ -119,7 +118,7 @@ export default async function DiscoveryCoveragePage({ searchParams }: { searchPa
     return <>
       <RouteReadyMarker pathname="/discovery-coverage" searchParams={searchParams} />
       <ShadowItExplorer initialFilters={initialFilters} key={JSON.stringify([data.snapshotDate, explorerScope, initialFilters])}
-        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ ...explorerScope, dataDate: selectedDate ?? data.snapshotDate }} />
+        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ ...explorerScope, dataDate: data.snapshotDate }} />
     </>;
   }
   if (requestedView === "installed-software") {
@@ -128,7 +127,7 @@ export default async function DiscoveryCoveragePage({ searchParams }: { searchPa
     return <>
       <RouteReadyMarker pathname="/discovery-coverage" searchParams={searchParams} />
       <InstalledSoftwareExplorer initialFilters={initialFilters} key={JSON.stringify([data.snapshotDate, explorerScope, initialFilters])}
-        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ ...explorerScope, dataDate: selectedDate ?? data.snapshotDate }} />
+        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ ...explorerScope, dataDate: data.snapshotDate }} />
     </>;
   }
   if (requestedView === "endpoints") {
@@ -138,7 +137,7 @@ export default async function DiscoveryCoveragePage({ searchParams }: { searchPa
       <RouteReadyMarker pathname="/discovery-coverage" searchParams={searchParams} />
       <EndpointExplorer initialFilters={initialFilters} assessment={assessment}
         key={JSON.stringify([data.snapshotDate, explorerScope, initialFilters, assessment])}
-        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ ...explorerScope, dataDate: selectedDate ?? data.snapshotDate }} />
+        rows={data.rows} snapshotDate={data.snapshotDate} scope={{ ...explorerScope, dataDate: data.snapshotDate }} />
     </>;
   }
   return <RetiredFeature pathname="/discovery-coverage" searchParams={searchParams} />;

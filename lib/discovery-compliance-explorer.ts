@@ -1,7 +1,7 @@
 import { formatAssetTypeLabel } from "@/lib/asset-taxonomy";
 import { discoveryAssessmentStatus, type DiscoveryAssessmentStatus } from "@/lib/discovery-coverage";
 import { NOT_RECORDED } from "@/lib/endpoint-explorer";
-import type { ExplorerColumn, ExplorerTableFilters } from "@/lib/explorer-table";
+import { parseExplorerAssetId, type ExplorerColumn, type ExplorerTableFilters } from "@/lib/explorer-table";
 import type { Asset, Dataset } from "@/lib/types";
 import type { ScopedDiscoveryToolCoverageModel } from "@/lib/scoped-discovery-tool-coverage";
 
@@ -66,7 +66,7 @@ export function parseDiscoveryComplianceFilters(input: unknown): ExplorerTableFi
       !values.every((item): item is string => typeof item === "string" && item.length <= 1024)) throw new Error("Invalid column selection.");
     columns[key] = [...new Set(values)];
   }
-  return { search: value.search, columns };
+  return { assetId: parseExplorerAssetId(value.assetId), search: value.search, columns };
 }
 
 export function buildDiscoveryComplianceRows(

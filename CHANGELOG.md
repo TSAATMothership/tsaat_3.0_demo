@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10 - Findings Register device drill-throughs
+
+- Enable search, column filters and pagination in the Affected CIs panel and remove the Discovered By column from its table and CSV.
+- Add a device-name menu that opens CMDB on the left or opens End Point, Security Vulnerability, Discovery Compliance or Topology Explorer in a new browser window filtered to the selected CI.
+- Extend the same menu to the device names in End Point, Installed Software, Security Vulnerability and Discovery Compliance Explorers and the Asset column in Discovery Tool Coverage's **Assets with missing coverage** panel.
+- Add the device menu to **End Point Name** in Shadow IT Explorer for observations with an identified ARP table owner.
+
 ## 2026-12-06 - Sample CI modelling gaps
 
 - Add a shared 5 December snapshot for SQL and No-SQL with an ICT-system-only printer and 80 of 1,602 CIs (about 5%) with neither model link.

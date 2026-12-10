@@ -4,7 +4,7 @@ import { fitTableRow } from "@/components/fit-table-row";
 import { generateDocumentFromUrl } from "@/lib/documents/client";
 
 import { useMemo, useState } from "react";
-import { CmdbDeviceName } from "@/components/cmdb-drill-through";
+import { DeviceDrillThroughMenu } from "@/components/device-drill-through-menu";
 import { FilterHeader, SummaryChart } from "@/components/inventory-explorer-controls";
 import { DISCOVERY_AGE_BUCKETS, NOT_RECORDED, discoveryAge, type DiscoveryAge } from "@/lib/endpoint-explorer";
 import {
@@ -104,7 +104,8 @@ export function ShadowItExplorer({ rows, snapshotDate, scope, initialFilters }: 
           onOpen={(open) => setOpenColumn(open ? column.key : null)} onChange={(values) => changeColumn(column.key, values)} />
       </th>)}</tr></thead><tbody role="rowgroup">{filtered.slice(start, start + pageSize).map((row) => fitTableRow(<tr key={row.assetId}>
         {SHADOW_COLUMNS.map(({ key }) => <td key={key} className={`${key === "endpointName" ? "endpoint-name" : ""} ${["ipAddress", "endpointIpAddress", "endpointMacAddress"].includes(key) ? "endpoint-address" : ""} ${shadowMissing(row, key) ? "endpoint-missing" : ""}`}>
-          {key === "endpointName" && row.discoveryApproach === "ARP Table" && row.ownerAssetId ? <><CmdbDeviceName assetId={row.ownerAssetId} name={shadowValue(row, key)} /><small>{row.ownerAssetId}</small></>
+          {key === "endpointName" && row.discoveryApproach === "ARP Table" && row.ownerAssetId
+            ? <><DeviceDrillThroughMenu assetId={row.ownerAssetId} name={shadowValue(row, key)} scope={scope} /><small>{row.ownerAssetId}</small></>
             : key === "ipAddress" ? <strong className="shadow-ip">{shadowValue(row, key)}</strong>
             : <span title={shadowValue(row, key)}>{shadowValue(row, key)}</span>}
         </td>)}

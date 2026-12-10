@@ -1,5 +1,25 @@
 # Validation records
 
+## Discovery device menus - 2026-12-10
+
+The four Discovery inventory tables and the missing-coverage asset panel now use the Findings device menu. The change affects row actions, keyboard focus and navigation. Validation targets the selected device ID, persona permissions, resolved snapshot, header scope and preservation of the source table or panel. Installed Software regression coverage includes multiple installations on one endpoint and separate endpoints with the same display name.
+
+Lint, type checking and focused tests passed. Chrome verified all 20 explorer launches across the five entry points using the 19 September and 5 December snapshots, including network, ICT system, mission service and business service scopes. The checks covered the CMDB panel, keyboard focus and a 390-pixel viewport. The rebuilt practice lab also passed the five entry points on the historical 28 November snapshot.
+
+The menu uses the existing scoped rows, window launcher, destination filters and CMDB provider. Its UI and documentation changes need lint, type checking, focused tests, browser checks and documentation validation. Database and JSON operations, calculations, dependencies, build settings and route inventories retain their existing contracts, so provider parity, migration, release builds and inventory regeneration are outside this change.
+
+Shadow IT Explorer uses the same menu for the recorded ARP table owner. Focused tests cover the owner ID, the observed IP node ID, a known owner with no display name, an unresolved owner, and an IP scan carrying stale owner fields. The route test also checks the resolved snapshot for a date between captures. The same UI and documentation checks apply because the change uses the existing owner mapping and destination filters.
+
+Chrome verified all four explorer windows and the CMDB panel for the reporting endpoint on desktop and at 390 pixels. In the offline practice lab, the 28 November observation of `10.88.0.28` opened device `netd-0022` in the selected network and security domain. IP Scan rows displayed N/A.
+
+## Findings Register device drill-throughs - 2026-12-10
+
+Validation covers the affected-CI table, nested CMDB panel, device-filtered explorer navigation and matching exports. Focused tests exercise exact ID matching with duplicate display names, a device with no matching rows, retained header scopes and Topology selection. Browser checks cover keyboard activation, focus return, separate explorer windows and narrow layouts.
+
+Lint, type checking, documentation checks and focused regressions passed. Chrome verified the five-column CSV, device selection and separate window IDs. The app smoke used the 5 December and 19 September snapshots and checked layouts at 1600 × 1000, 1024 × 600 and 390 × 844. The rebuilt offline practice lab passed its desktop regression and a 390-pixel historical drill-through on the 28 November snapshot.
+
+The new filter selects from the rows already loaded for the header scope and snapshot. Storage, provider queries, evidence, calculations and access rules use their existing contracts. This change therefore uses focused UI, export, lint, type and documentation checks. Data migration, SQL parity, dual builds, offline dependency installation and release validation are outside this change. The existing route and schema inventories cover the affected pages.
+
 ## Sample modelling proportions - 2026-12-06
 
 The latest sample has 80 of 1,602 CIs with neither model link, 2 of 100 managed network and ICT system model records with zero CIs, and 17 of 85 ICT systems with neither service type. The remaining 68 ICT systems have both service types. This is an inventory and model evidence change using the existing schema, access, dependency, and application layout contracts.

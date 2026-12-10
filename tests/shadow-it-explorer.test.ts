@@ -1,6 +1,16 @@
-import { describe, expect, it } from "vitest";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import DiscoveryPage from "@/app/discovery-coverage/page";
+import type { DeviceDrillThroughMenu } from "@/components/device-drill-through-menu";
 import { SHADOW_COLUMNS, emptyShadowFilters, filterShadowRows, shadowFacetCounts, shadowValue, parseShadowFilters, type ShadowItRecord } from "@/lib/shadow-it-explorer";
 import { formatAssetTypeLabel, isAssetType } from "@/lib/asset-taxonomy";
+
+const readShadow = vi.hoisted(() => vi.fn());
+const deviceMenu = vi.hoisted(() => vi.fn<(props: React.ComponentProps<typeof DeviceDrillThroughMenu>) => null>(() => null));
+vi.mock("@/lib/data-loader", () => ({ loadShadowItExplorerData: readShadow }));
+vi.mock("@/components/device-drill-through-menu", () => ({ DeviceDrillThroughMenu: deviceMenu }));
+afterEach(() => vi.unstubAllGlobals());
 
 export const arpRow: ShadowItRecord = { assetId: "node-1", ownerAssetId: "switch-1", ipAddress: "10.88.0.1", discoveryApproach: "ARP Table",
   lastDiscoveredDate: "2026-10-30T12:00:00Z", discoveredBy: "ARP Collector", endpointName: "Core switch", endpointCiType: "Network Device",
@@ -19,6 +29,27 @@ describe("Shadow IT records and filters", () => {
     expect(shadowValue(arpRow, "ipAddress")).not.toBe(shadowValue(arpRow, "endpointIpAddress"));
     expect(shadowValue(arpRow, "lastDiscoveredDate")).toBe("2026-10-30");
     expect(shadowValue(arpRow, "endpointLastDiscoveredDate")).toBe("2026-10-20");
+  });
+  it("offers a drill-through only for resolved ARP owners in the displayed snapshot", async () => {
+    vi.stubGlobal("React", React);
+    const snapshotDate = "2026-10-31";
+    readShadow.mockResolvedValueOnce({ snapshotDate, rows: [
+      arpRow,
+      { ...arpRow, assetId: "node-unresolved", ownerAssetId: null, endpointName: null },
+      { ...scan, ownerAssetId: "stale-owner" },
+      { ...arpRow, assetId: "node-nameless", ownerAssetId: "switch-2", endpointName: null }
+    ] });
+    const page = await DiscoveryPage({ searchParams: {
+      discoveryView: "shadow-it", businessService: "service-1", system: "sys-1", securityDomain: "SECRET", dataDate: "2026-11-01"
+    } });
+    const html = renderToStaticMarkup(page);
+    const scope = { dataDate: snapshotDate, network: [], system: ["sys-1"], missionService: [], businessService: ["service-1"], securityDomain: "SECRET" };
+    expect(deviceMenu.mock.calls.map(([props]) => props)).toEqual([
+      { assetId: "switch-1", name: "Core switch", scope },
+      { assetId: "switch-2", name: "Not recorded", scope }
+    ]);
+    expect(html).toContain('title="N/A">N/A</span>');
+    expect(html).toContain('title="Not recorded">Not recorded</span>');
   });
   it("combines multi-column OR selections with AND, global search and node discovery age", () => {
     const filters = { ...emptyShadowFilters(), columns: { discoveryApproach: ["ARP Table"], ipAddress: ["10.88.0.1", "10.88.0.3"] }, recency: ["Last 7 days" as const] };

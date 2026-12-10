@@ -6,10 +6,16 @@ export type ExplorerColumn<T> = {
   facetValues?: (row: T) => readonly string[];
   range?: { value: (row: T) => number | null | undefined; unit: string; min?: number; step?: number; sortable?: boolean };
 };
-export type ExplorerTableFilters = { search: string; columns: Record<string, string[]>; ranges?: Record<string, ExplorerNumberRange> };
+export type ExplorerTableFilters = { search: string; columns: Record<string, string[]>; ranges?: Record<string, ExplorerNumberRange>; assetId?: string };
 export type ExplorerTableRow<T> = { row: T; values: Record<string, readonly string[]>; rangeValues: Record<string, number | null | undefined>; search: string };
 export const hasExplorerNumberRange = (range?: ExplorerNumberRange) => range?.min !== undefined || range?.max !== undefined;
 export const emptyExplorerTableFilters = (): ExplorerTableFilters => ({ search: "", columns: {} });
+
+export function parseExplorerAssetId(value: unknown): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !value.trim() || value.length > 1024) throw new Error("Invalid device ID.");
+  return value;
+}
 
 export function prepareExplorerRows<T>(rows: T[], columns: ExplorerColumn<T>[], searchText?: (row: T) => string): ExplorerTableRow<T>[] {
   return rows.map((row) => {
@@ -30,6 +36,10 @@ export function queryExplorerRows<T>(rows: ExplorerTableRow<T>[], columns: Explo
   const counts = Object.fromEntries(columns.map(({ key }) => [key, new Map<string, number>()]));
   const matching: ExplorerTableRow<T>[] = [];
   for (const entry of rows) {
+    if (filters.assetId !== undefined) {
+      const row = entry.row;
+      if (!row || typeof row !== "object" || !("assetId" in row) || row.assetId !== filters.assetId) continue;
+    }
     if (search && !entry.search.includes(search)) continue;
     const misses = new Set(selections.filter(([key, values]) => !entry.values[key].some(value => values.includes(value))).map(([key]) => key));
     for (const [key, range] of ranges) {

@@ -1498,6 +1498,22 @@ a {
 .findings-register { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; gap: .6rem; }
 .findings-table-host { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
 .findings-page .findings-spi-code { min-width: 0; white-space: nowrap; }
+.finding-affected-panel { width: min(60rem, 96vw); }
+.device-drill-trigger { text-align: start; overflow-wrap: anywhere; color: #92d8e6; font-weight: 600; }
+.device-drill-trigger:focus-visible, .device-drill-menu :focus-visible { outline: 2px solid #92d8e6; outline-offset: 2px; }
+.device-drill-menu {
+  position: fixed; inset: auto; position-area: bottom span-right; justify-self: start;
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  margin: .3rem 0; width: min(16rem, calc(100vw - 1rem)); max-height: 100%; overflow-y: auto;
+  border: 1px solid #4b7187; border-radius: .5rem; padding: .35rem;
+  background: #0f2535; color: #d1e5f1; box-shadow: 0 10px 30px #0008;
+}
+.device-drill-menu :is(button, a) {
+  display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+  width: 100%; border-radius: .25rem; padding: .55rem .65rem; font-size: .8rem; text-align: start;
+}
+.device-drill-menu :is(button:enabled, a[href]):is(:hover, :focus-visible) { background: #1b3b4e; }
+.device-drill-menu a > span { color: #92d8e6; }
 .findings-summary { margin-top: .8rem; }
 .findings-summary-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .6rem; margin-top: .4rem;

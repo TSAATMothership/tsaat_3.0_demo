@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
-import { CmdbDeviceName } from "@/components/cmdb-drill-through";
+import { DeviceDrillThroughMenu } from "@/components/device-drill-through-menu";
 import { FindingSpiDetails } from "@/components/finding-spi-details";
 import { FindingsDataTable } from "@/components/findings-data-table";
 import { severityBarColors } from "@/components/findings-duration-panel";
@@ -19,6 +19,7 @@ import { findingDurationDays, findingsByDuration } from "@/lib/findings-duration
 import type { loadFindingsRegisterData } from "@/lib/findings-register-data";
 import { measuresHref } from "@/lib/measures-explorer";
 import type { Finding } from "@/lib/types";
+import type { ExplorerExportScope } from "@/lib/workspace-request-scope";
 
 const statuses = [{ id: "open", label: "Open" }, { id: "closed", label: "Closed" }] as const;
 const spiCode = (id: number) => `SPI ${id}`;
@@ -28,11 +29,10 @@ const assetColumns: ExplorerColumn<AssetDetailsRow>[] = [
   { key: "deviceIp", label: "Device IP", value: row => row.deviceIp },
   { key: "deviceModel", label: "Device Model", value: row => row.deviceModel },
   { key: "lastDiscoveredDate", label: "Last Discovered Date", value: row => row.lastDiscoveredDate },
-  { key: "discoveredBy", label: "Discovered By", value: row => row.discoveredBy },
   { key: "assetType", label: "Asset Type", value: row => row.assetType }
 ];
 
-function AffectedCiDialog({ row, onClose }: { row: AssetDetailsRow; onClose: () => void }) {
+function AffectedCiDialog({ row, scope, onClose }: { row: AssetDetailsRow; scope: ExplorerExportScope; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
@@ -43,8 +43,8 @@ function AffectedCiDialog({ row, onClose }: { row: AssetDetailsRow; onClose: () 
       if (trigger instanceof HTMLElement) trigger.focus();
     };
   }, []);
-  function exportAffectedCi() {
-    const rows = [assetColumns.map(column => column.label), assetColumns.map(column => column.value(row))];
+  function exportAffectedCi(matches: AssetDetailsRow[]) {
+    const rows = [assetColumns.map(column => column.label), ...matches.map(asset => assetColumns.map(column => column.value(asset)))];
     const csv = rows.map(values => values.map(csvCell).join(",")).join("\r\n");
     const download = document.createElement("a");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -54,15 +54,16 @@ function AffectedCiDialog({ row, onClose }: { row: AssetDetailsRow; onClose: () 
     setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
-  return createPortal(<dialog ref={dialog} className="measure-scope-panel measure-scope-panel-systems"
+  return createPortal(<dialog ref={dialog} className="measure-scope-panel finding-affected-panel"
     aria-labelledby="finding-affected-ci" onCancel={event => { event.preventDefault(); onClose(); }}
     onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="measure-scope-content">
       <header><h2 id="finding-affected-ci">Affected CIs</h2><button type="button" onClick={onClose}>Close</button></header>
-      <FindingsDataTable title="Affected CI" columns={assetColumns} rows={[row]} paginate={false} searchable={false} columnFilters={false}
-        actions={() => <button className="endpoint-export" type="button" onClick={exportAffectedCi}>Export CSV</button>}
+      <FindingsDataTable title="Affected CI" columns={assetColumns} rows={[row]}
+        actions={matches => <button className="endpoint-export" type="button" disabled={!matches.length}
+          onClick={() => exportAffectedCi(matches)}>Export CSV</button>}
         renderRow={asset => <tr key={asset.assetId}>
-          <td><CmdbDeviceName assetId={asset.assetId} name={asset.deviceName} /></td>
+          <td><DeviceDrillThroughMenu assetId={asset.assetId} name={asset.deviceName} scope={scope} /></td>
           {assetColumns.slice(1).map(column => <td key={column.key}>{column.value(asset)}</td>)}
         </tr>} />
     </div>
@@ -233,7 +234,7 @@ export function FindingsRegister(data: Awaited<ReturnType<typeof loadFindingsReg
           onClick={() => void exportRows(rows)}>{exporting ? "Generating Document..." : "Export Excel"}</button>}
         emptyMessage="No findings are available for the selected scope, status, and date."
         renderRow={row => <tr key={row.id}>
-          <td className="findings-spi-code"><PersonaPopupButton popup="affected-cis" className="text-left text-cyan-200" type="button"
+          <td className="findings-spi-code"><PersonaPopupButton popup="affected-cis" className="text-left text-cyan-200" type="button" aria-haspopup="dialog"
             aria-label={`View affected CIs for ${spiCode(row.spiId)}: ${spiName(row)}`}
             onClick={() => setActive({ kind: "ci", finding: row })}>{spiCode(row.spiId)}</PersonaPopupButton></td>
           <td><PersonaPopupButton popup="measure-scope" className="text-left text-cyan-200" type="button" aria-haspopup="dialog"
@@ -248,7 +249,7 @@ export function FindingsRegister(data: Awaited<ReturnType<typeof loadFindingsReg
           <td>{buildConfiguredEvidencePreview(row, configuration)}</td>
         </tr>} />}
     </div>)}
-    {active?.kind === "ci" && <AffectedCiDialog row={buildAssetDetailsRow(active.finding, data.assetDetailsByAssetId, configuration)}
+    {active?.kind === "ci" && <AffectedCiDialog scope={scope} row={buildAssetDetailsRow(active.finding, data.assetDetailsByAssetId, configuration)}
       onClose={() => setActive(null)} />}
     {active?.kind === "spi" && <FindingSpiDetails finding={active.finding} measure={data.spiMeasures[active.finding.spiId]}
       measuresHref={measuresHref("measures-spi", {

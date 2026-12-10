@@ -146,13 +146,11 @@ describe("CMDB drill through", () => {
         expect(route).toContain("loadCmdbDatasetForDate(dataDate, isModelCiType(ciType) ? undefined : assetId)");
     });
     it("wires every structured device-name table and nested panel surface", () => {
-        const expectedTriggerCounts: Array<[string, number]> = [
-          ['components/endpoint-explorer.tsx',1],['components/installed-software-explorer.tsx',1],
-          ['components/security-vulnerability-explorer.tsx',1],['components/shadow-it-explorer.tsx',1]
-        ];
-        for (const [relativePath, minimumCount] of expectedTriggerCounts) {
-            const source = readRepoFile(relativePath);
-            expect(source.match(/<CmdbDeviceName\b/g)?.length ?? 0, relativePath).toBeGreaterThanOrEqual(minimumCount);
+        for (const component of [
+            "endpoint-explorer", "installed-software-explorer", "security-vulnerability-explorer",
+            "discovery-compliance-explorer", "discovery-tool-coverage", "shadow-it-explorer", "findings-register"
+        ]) {
+            expect(readRepoFile(`components/${component}.tsx`), component).toContain("<DeviceDrillThroughMenu ");
         }
     });
 });

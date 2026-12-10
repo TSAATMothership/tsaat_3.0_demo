@@ -62,8 +62,11 @@ export function FindingsDataTable<T>({ title, rows, columns, renderRow, searchTe
         {actions?.(filtered)}
       </div>
     </header>
-    {(filters.search || activeColumns.length > 0 || activeRanges.length > 0) && <div className="endpoint-active-filters" aria-label={`Active ${title.toLowerCase()} table filters`}>
+    {(filters.assetId || filters.search || activeColumns.length > 0 || activeRanges.length > 0) && <div className="endpoint-active-filters" aria-label={`Active ${title.toLowerCase()} table filters`}>
       <span>Table filters</span>
+      {filters.assetId && <button type="button" aria-label="Clear device ID filter" onClick={() => {
+        setFilters(current => ({ ...current, assetId: undefined })); setPage(1);
+      }}>Device ID: {filters.assetId} <span aria-hidden="true">&times;</span></button>}
       {filters.search && <button type="button" onClick={() => { setFilters((current) => ({ ...current, search: "" })); setPage(1); }}>Search: {filters.search} <span aria-hidden="true">×</span></button>}
       {activeColumns.map(({ key, label }) => <button type="button" key={key} onClick={() => changeColumn(key, [])} aria-label={`Clear ${label} table filter`}>
         {label}: {filters.columns[key].length === 1 ? filters.columns[key][0] : `${filters.columns[key].length} selected`} <span aria-hidden="true">×</span>

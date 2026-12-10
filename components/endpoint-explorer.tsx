@@ -8,7 +8,7 @@ import { generateDocumentFromUrl } from "@/lib/documents/client";
 
 import { useMemo, useState } from "react";
 import { FilterHeader, SummaryChart } from "@/components/inventory-explorer-controls";
-import { CmdbDeviceName } from "@/components/cmdb-drill-through";
+import { DeviceDrillThroughMenu } from "@/components/device-drill-through-menu";
 import {
   DISCOVERY_AGE_BUCKETS, ENDPOINT_COLUMNS, NOT_RECORDED, discoveryAge, emptyEndpointFilters,
   endpointAssessmentStatuses, endpointFacetCounts, endpointValue, filterEndpointRows,
@@ -35,7 +35,7 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters, as
   const assessmentLabel = measureAssessment?.indicatorId ?? (assessment?.assessment === "spi" ? "SPI compliance" : "Discovery coverage");
   const assetGroupLabel = SPI_REPORT_ASSET_TYPE_GROUPS.find(group => group.id === measureAssessment?.assetGroup)?.label;
   const activeColumns = ENDPOINT_COLUMNS.filter(({ key }) => filters.columns[key]?.length);
-  const isFiltered = Boolean(filters.search || activeColumns.length || filters.recency.length);
+  const isFiltered = Boolean(filters.assetId || filters.search || activeColumns.length || filters.recency.length);
   const facets = useMemo(() => Object.fromEntries(ENDPOINT_COLUMNS.map(({ key }) => [key,
     endpointFacetCounts(filterEndpointRows(rows, filters, snapshotDate, key), key)
   ])) as Record<EndpointColumn, Count[]>, [rows, filters, snapshotDate]);
@@ -99,7 +99,11 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters, as
         </div>
       </div>
       {isFiltered && <div className="endpoint-active-filters" aria-label="Active endpoint filters">
-        <span>Filtered by</span>{activeColumns.map(({ key, label }) => <button type="button" key={key} onClick={() => changeColumn(key, [])} aria-label={`Clear ${label} filter`}>
+        <span>Filtered by</span>
+        {filters.assetId && <button type="button" aria-label="Clear device ID filter" onClick={() => {
+          setFilters(current => ({ ...current, assetId: undefined })); setPage(1);
+        }}>Device ID: {filters.assetId} <span aria-hidden="true">&times;</span></button>}
+        {activeColumns.map(({ key, label }) => <button type="button" key={key} onClick={() => changeColumn(key, [])} aria-label={`Clear ${label} filter`}>
           {label}: {filters.columns[key]!.length === 1 ? filters.columns[key]![0] : `${filters.columns[key]!.length} selected`} <span aria-hidden="true">×</span></button>)}
         {filters.recency.length > 0 && <button type="button" onClick={() => { setFilters((current) => ({ ...current, recency: [] })); setPage(1); }}>Discovery age: {filters.recency.join(", ")} <span aria-hidden="true">×</span></button>}
         <button type="button" className="endpoint-clear-all" onClick={() => { setFilters(emptyEndpointFilters()); setPage(1); }}>Clear all filters</button>
@@ -111,7 +115,7 @@ export function EndpointExplorer({ rows, snapshotDate, scope, initialFilters, as
           onOpen={(open) => setOpenColumn(open ? column.key : null)} onChange={(values) => changeColumn(column.key, values)} />
       </th>)}</tr></thead><tbody role="rowgroup">{filtered.slice(start, start + pageSize).map((row) => fitTableRow(<tr key={row.assetId}>
         {ENDPOINT_COLUMNS.map(({ key }) => <td key={key} className={`${key === "name" ? "endpoint-name" : ""} ${key === "ipAddress" || key === "macAddress" ? "endpoint-address" : ""} ${endpointValue(row, key) === NOT_RECORDED ? "endpoint-missing" : ""}`}>
-          {key === "name" ? <><CmdbDeviceName assetId={row.assetId} name={row.name} /><small>{row.assetId}</small></>
+          {key === "name" ? <><DeviceDrillThroughMenu assetId={row.assetId} name={row.name} scope={scope} /><small>{row.assetId}</small></>
             : key === "ciType" ? <span className="endpoint-type-badge">{row.ciType}</span> : endpointValue(row, key)}
         </td>)}
       </tr>, ENDPOINT_COLUMNS))}{!filtered.length && <tr role="row"><td role="cell" colSpan={ENDPOINT_COLUMNS.length}><div className="endpoint-empty"><strong>No endpoints found</strong><p>{rows.length ? "Clear or adjust your filters to see more records." : assessment ? "No endpoints match this assessment for the selected scope and date." : "No CMDB endpoints are available for this scope and date."}</p></div></td></tr>}</tbody></table></div>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { openDeviceCmdb } from './device-drill-through-smoke.mjs';
 
 const coverage = '.coverage-explorer';
 const compliance = '.discovery-compliance-page';
@@ -82,7 +83,7 @@ export async function checkDiscoveryCoverage(page, { base, date, historicalDate,
     await page.focus(gapTrigger);
     await page.keyboard.press('Enter');
     await page.waitForSelector(assetPanel);
-    await page.waitForSelector(`${assetPanel} [data-cmdb-asset-id]`);
+    await page.waitForSelector(`${assetPanel} .device-drill-trigger`);
     assert(await page.$eval(assetPanel, (node, snapshot) => node.querySelector('.measure-scope-content > p').textContent.includes(snapshot), date));
     const gapCsv = await download(page, directory, `${assetPanel} .endpoint-export`, `-${date}.csv`);
     assert(fs.readFileSync(gapCsv, 'utf8').includes('Coverage compliance'));
@@ -118,9 +119,8 @@ export async function checkDiscoveryCoverage(page, { base, date, historicalDate,
     assert.equal(fs.readFileSync(workbook).readUInt32LE(0), 0x04034b50);
     await page.waitForSelector('dialog.document-generation-dialog[open]', { hidden: true });
 
-    const cmdbTrigger = `${compliance} [data-cmdb-asset-id]`;
-    await page.focus(cmdbTrigger);
-    await page.keyboard.press('Enter');
+    const cmdbTrigger = `${compliance} .device-drill-trigger`;
+    await openDeviceCmdb(page, cmdbTrigger);
     await page.waitForSelector('dialog.cmdb-scope-panel[open][data-load-state="ready"]');
     assert(await page.$eval('dialog.cmdb-scope-panel[open]', (node, snapshot) => node.textContent.includes(snapshot), historicalDate));
     await page.keyboard.press('Escape');
