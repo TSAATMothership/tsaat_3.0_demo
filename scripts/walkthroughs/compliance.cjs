@@ -4,7 +4,7 @@ const workspaceTour = require('./workspace.cjs');
 module.exports = workspaceTour("Discovery Compliance Explorer", [
   [
     "Check the scope and snapshot for these CIs.",
-    "Read the four assessment categories in the compliance chart.",
+    "The chart shows compliant CIs, coverage gaps and CIs with no required tools in this network.",
     async({app,point,requireRows})=>{await requireRows();await point(app.locator('.endpoint-total'));},
     ({show})=>show('region','Discovery compliance summary chart')
   ],

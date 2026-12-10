@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 13,
+  "secondsPerStep": 14,
   "scenes": [
     {
       "captions": [
@@ -55,56 +55,57 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 1,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 2,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 1\nsrv-0001\n\tServer\tSECRET\t10.77.0.101\t02:77:00:00:00:65\tProLiant DL380 Gen10\t2026-10-11\tDemo: Endpoint Agent\tVanguard Grid West"
+      "example": "Server 1 \u25be\nsrv-0001\n\tServer\tSECRET\t10.77.0.101\t02:77:00:00:00:65\tProLiant DL380 Gen10\t2026-10-11\tDemo: Endpoint Agent\tVanguard Grid West"
     },
     {
       "chapter": 3,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 20\nsrv-0020\n\tServer\tUNKNOWN\t10.77.0.120\t02:77:00:00:00:78\tThinkSystem SR650\t2026-11-06\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 20 \u25be\nsrv-0020\n\tServer\tUNKNOWN\t10.77.0.120\t02:77:00:00:00:78\tThinkSystem SR650\t2026-11-06\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 4,
       "date": "2026-10-31",
       "rows": 50,
-      "example": "Server 20\nsrv-0020\n\tServer\tUNKNOWN\t10.77.0.120\t02:77:00:00:00:78\tThinkSystem SR650\t2026-10-30\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 20 \u25be\nsrv-0020\n\tServer\tUNKNOWN\t10.77.0.120\t02:77:00:00:00:78\tThinkSystem SR650\t2026-10-30\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 5,
       "date": "2026-10-31",
       "rows": 50,
-      "example": "Docker Engine\t26.0\t/opt/docker-engine/26.0/bin/docker-engine\t2026-10-30\tDemo: Package Inventory\tServer 20\nsrv-0020\n\tThinkSystem SR650\tRHEL\t9"
+      "example": "Docker Engine\t26.0\t/opt/docker-engine/26.0/bin/docker-engine\t2026-10-30\tDemo: Package Inventory\tServer 20 \u25be\nsrv-0020\n\tThinkSystem SR650\tRHEL"
     }
   ],
   "startingScope": {
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Choose what to include",
   "preview": {
     "text": "We'll select the Secure Email Gateway, change the security domains and snapshot, then follow that scope into the software inventory.",
-    "durationSeconds": 10
+    "durationSeconds": 9
   },
-  "durationSeconds": 79,
+  "durationSeconds": 83,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 11
   },
-  "videoSha256": "55f58469d06212030059ba9dda4073b6936c3ed63275e8b9f44aa13a858c4c56",
+  "videoSha256": "d507235a61f57900ebc89c7b0b812e4af053874dc74ec3dfb85021ca217a5cfb",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

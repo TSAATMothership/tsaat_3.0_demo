@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -48,7 +48,7 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 2,
@@ -67,19 +67,20 @@
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Remediation Priorities",
   "preview": {
     "text": "We'll compare priority and severity, choose which findings to work on first, then use the days-open bars to find work that has waited too long.",
-    "durationSeconds": 11
+    "durationSeconds": 10
   },
-  "durationSeconds": 67,
+  "durationSeconds": 66,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 9
   },
-  "videoSha256": "f9ac958567d30c16e788bb06a804138d19d85a09f1bdf5eb294231e72b0ae780",
+  "videoSha256": "a47380af2ff1350eaa73e387f2fd04e7e8b87ed7da0d060576bcea68ad20f5e3",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

@@ -10,15 +10,20 @@ module.exports = workspaceTour("Risk Profile", [
   ],
   [
     "Compare SPI compliance with discovery coverage.",
-    "The trend shows daily open critical and high findings from recorded opening and closure dates.",
+    "Expand the trend to see how many critical and high findings were open each day.",
     ({show})=>show('heading','Posture & coverage'),
-    ({show})=>show('heading','Open findings by severity')
+    ({choose})=>choose('button',/^Expand chart/)
   ],
   [
     "Open Remediation Priorities.",
     "Expand View exact counts to examine a priority’s severity and age breakdown.",
-    ({choose})=>choose('tab','Remediation Priorities'),
-    async({app,click,requireRows})=>{await click(app.locator('summary').filter({hasText:'View exact counts'}));await requireRows();}
+    async({choose})=>{await choose('button','Close chart');await choose('tab','Remediation Priorities');},
+    async({app,click,point,requireRows})=>{
+      await click(app.locator('summary').filter({hasText:'View exact counts'}));
+      const table=app.getByRole('table',{name:'Open findings by priority, severity and days open'});
+      const firstPriority=await requireRows(table);
+      await point(firstPriority);
+    }
   ],
   [
     "Open Scope for the selected networks and systems.",

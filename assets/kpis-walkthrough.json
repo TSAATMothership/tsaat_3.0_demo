@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -28,9 +28,9 @@
     {
       "captions": [
         "Select a network or system count to inspect its scope.",
-        "Open the non-compliant DIIS result to see endpoints in the affected system."
+        "Close the system list and locate the network count for this indicator."
       ],
-      "title": "Follow a scope or outcome count"
+      "title": "Inspect the systems and networks in scope"
     },
     {
       "captions": [
@@ -48,47 +48,39 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 143\nsrv-0143\n\tServer\tSECRET\t10.77.0.243\t02:77:00:00:00:F3\tThinkSystem SR650\t2026-10-27\tDemo: Configuration Manager\tDefence Coalition "
+      "example": "Server 143 \u25be\nsrv-0143\n\tServer\tSECRET\t10.77.0.243\t02:77:00:00:00:F3\tThinkSystem SR650\t2026-10-27\tDemo: Configuration Manager\tDefence Coalitio"
     },
     {
       "chapter": 1,
       "date": "2026-12-05",
       "rows": 2,
-      "example": "\u25be\nKPI-1 ICT Systems have an active ATO\n\t1\t1\t\nFully compliant\n\t100%\n\t1\t1 \u2197\t0 \u2197\t0 \u2197\t\nGenerate report \u2197\nNon-Compliance Only \u2197"
+      "example": "\u25be\nKPI-1 ICT Systems have an active ATO\n\t1\t1\t\nFully compliant\n\t100%\n\t1\t\nGenerate report \u2197\nNon-Compliance Only \u2197"
     },
     {
       "chapter": 3,
       "date": "2026-12-05",
       "rows": 1,
       "example": "Defence Coalition Gateway Ring Sample Operations\tsys-demo-kpi-net-new-7\tDEMO-ATO-12\tNot provided"
-    },
-    {
-      "chapter": 3,
-      "date": "2026-12-05",
-      "rows": 1,
-      "example": "Defence Coalition Gateway Ring Sample Production Workstation\nwks-demo-spi6-net-new-7\n\tWorkstation\tSECRET\t192.0.2.112\t02:54:53:41:00:0c\tSampl"
     }
   ],
   "startingScope": {
     "date": "2026-12-05",
     "managedNetwork": "Defence Coalition Gateway Ring"
   },
-  "tabCuts": {
-    "3": 8.68
-  },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Key Performance Indicators (KPIs)",
   "preview": {
-    "text": "We'll review the system indicators, trace a missing registration to the affected endpoints, and generate a report for follow-up.",
-    "durationSeconds": 10
+    "text": "Which systems need a registration check? Let\u2019s open the system list, read the indicator and download a report for the governance team.",
+    "durationSeconds": 9
   },
-  "durationSeconds": 66,
+  "durationSeconds": 65,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 9
   },
-  "videoSha256": "0e9c034efe09bf02279c5ca2d406a31e71e3b8fd6da198451eb54e32985e34bc",
+  "videoSha256": "0d77c94021f9980b07b30687a7c32fd25c34f7bb3dbbf4088c6c3e3f7ab1fafd",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

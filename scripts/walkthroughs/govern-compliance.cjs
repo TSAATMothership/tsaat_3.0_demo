@@ -21,9 +21,14 @@ module.exports = workspaceTour("Discovery Compliance Insights", [
     ({show})=>show('link',/^View [1-9][\d,]* confirmed gaps/)
   ],
   [
-    "Open Discovery Tool Coverage from the briefing.",
-    "Read Coverage comparison for the same scope and snapshot.",
-    async({app,click,ready})=>{await click(app.locator('#workspace').getByRole('link',{name:/Open Discovery Tool Coverage/}));await ready('Discovery Tool Coverage');},
-    async({show,requireRows})=>{await requireRows();await show('heading','Coverage comparison');}
+    "Choose a tool’s confirmed gaps to see which CIs need checking.",
+    "Export these matching records to share the list with the discovery team.",
+    async ({app, click, ready, requireRows}) => {
+      const tool = app.locator('#discovery-compliance-tools li').filter({has: app.getByRole('heading', {name:'Tenable', exact:true})});
+      await click(tool.getByRole('link', {name:/confirmed gaps/}));
+      await ready('Discovery Compliance Explorer');
+      await requireRows();
+    },
+    ({download, role}) => download(role('button', 'Export Excel'))
   ]
 ]);

@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -48,7 +48,7 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 1,
@@ -60,26 +60,27 @@
       "chapter": 3,
       "date": "2026-12-05",
       "rows": 36,
-      "example": "netd-0033.dct.local\nnetd-0033\n\t10.77.0.33\tnetwork-device\tAegis Mesh North\t-\t-\t0\tNo"
+      "example": "netd-0033.dct.local \u25be\nnetd-0033\n\t10.77.0.33\tnetwork-device\tAegis Mesh North\t-\t-\t0\tNo"
     }
   ],
   "startingScope": {
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Discovery Tool Coverage",
   "preview": {
     "text": "We'll compare required discovery checks across tools, open a missing detection count, then export the list of affected devices.",
-    "durationSeconds": 10
+    "durationSeconds": 8
   },
-  "durationSeconds": 66,
+  "durationSeconds": 64,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 9
   },
-  "videoSha256": "6855058f6699e2c2e16bef7192ae6e173057514c83e2b00e22b5e5d14ea16695",
+  "videoSha256": "e9f8dc406e37d4b6d063ab0f8c06a13ca54791548aa8f5ab4e20eca8ad60a5ac",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

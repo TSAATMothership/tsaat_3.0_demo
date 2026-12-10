@@ -1,7 +1,7 @@
 """Render the narrated TSAAT Overview motion-graphics videos.
 
 Usage: python scripts/build_overview_videos.py [SECTION ...] [--ffmpeg PATH]
-Requires Pillow, FFmpeg and the walkthroughs' Microsoft Matilda voice on Windows.
+Requires Pillow, FFmpeg and the walkthroughs' local Australian English Piper voice.
 Each film starts with its first scene. Captions and narration use the displayed
 explanation. Normal guide builds use the published MP4s, posters and captions.
 """
@@ -42,9 +42,9 @@ FILMS = {
  'what': {
   'title':'What is TSAAT?', 'label':'Turn observations into context', 'seconds':6,
   'scenes':[
-   ['Turn observations\ninto context.', 'Threat Surface Area Assessment Tool (TSAAT)', 'TSAAT brings recorded observations about the cyber terrain together into a context aware data set.'],
+   ['Turn observations\ninto context.', 'Threat Surface Area Assessment Tool (TSAAT)', 'TSAAT brings device, software and discovery records together. Choose a network or ICT system to see what was recorded on a particular date.'],
    ['See the\nconnected terrain.', 'Devices. Software. Networks. Services.', 'Explore how configuration items and ICT systems connect to mission services and business services.'],
-   ['Govern the\ncyber posture.', 'Defence Cyber Terrain (DCT)', 'TSAAT assists cyber teams in governing the cyber posture of the Defence Cyber Terrain and reducing the threat surface area of networks and ICT systems.'],
+   ['Govern the\ncyber posture.', 'Defence Cyber Terrain (DCT)', 'Open Risk Profile to see the security measures and open findings for your selection. The priorities chart helps you decide which records to review first.'],
    ['Understand.\nInvestigate. Report.', 'Put the observations to work', 'Understand the cyber terrain, investigate an issue or finding, and turn insights into a report.']
   ]},
  'origins': {
@@ -52,10 +52,10 @@ FILMS = {
   'scenes':[
    ['2019', 'The foundation', 'OPORD/01-2019 starts CMDB and dynamic discovery. An enterprise platform reaches DPE and DSE by June 2022.'],
    ['Q3 2022', 'Make the connections', 'Configuration Management processes are established, including ICT System Modelling.'],
-   ['2023-24', 'Assess the critical systems', 'DSR: HICTO orders 66 and 67 assess about 87 critical ICT Systems against 28 compliance questions. TSAAT v1.0 reports the findings.'],
+   ['2023-24', 'Assess the critical systems', 'Under HICTO orders 66 and 67, teams assessed about 87 critical ICT systems against 28 compliance questions. They reported the findings in TSAAT version one.'],
    ['2024-25', 'Scale the inventory', 'DIIS captures ICT System inventory and ownership. OMWOW models about 3,000 systems. TSAAT v2.0 and training arrive in Q4 2025.'],
    ['Q1 2026', 'A wider conversation', 'TSAAT is presented to DSOC and Cyber Command as a reporting tool for visibility of the Cyber Terrain.'],
-   ['Jan 2027', 'The next chapter - planned', 'TSAAT v3.0 is designed in Q4 2026 for DSOC needs, with delivery planned for January 2027.']
+   ['Jan 2027', 'The next chapter - planned', 'Design work in late 2026 focused on DSOC needs. The programme timeline shows January 2027 as the planned delivery date for version three.']
   ]},
  'terrain': {
   'title':'What is the Cyber Terrain?', 'label':'Explore the connected cyber terrain', 'seconds':6,
@@ -69,8 +69,8 @@ FILMS = {
   'title':'Security vulnerabilities', 'label':'A signal to investigate', 'seconds':6,
   'scenes':[
    ['A finding is\na starting point.', 'Security vulnerabilities', 'A vulnerability observation records a potential weakness associated with a device or software.'],
-   ['Add the\ncontext.', 'Which device? Which software?', 'Examine the affected records, recorded CVE details and the source that reported the observation.'],
-   ['Separate\nsignal from proof.', 'Observation is not exploitation', 'A recorded finding is not proof that a weakness is exploitable or has been exploited.'],
+   ['Add the\ncontext.', 'Which device? Which software?', 'In Security Vulnerability Explorer, read the CVE, affected software and discovery source together. Select the device name and choose CMDB to check the endpoint.'],
+   ['Separate\nsignal from proof.', 'Observation is not exploitation', 'The CVE identifies a reported weakness. Check the device, software version and observation date before drawing a conclusion about exposure.'],
    ['Investigate.\nThen prioritise.', 'Evidence supports judgement', 'Trace D3 to System B, Mission service A and Business service B. Validate the evidence and service relevance before deciding on action.']
   ]},
  'shadow': {
@@ -79,7 +79,7 @@ FILMS = {
    ['An endpoint\nsees an address.', 'Scenario 1 / Current example', 'Known endpoint D3 reports communication with 192.0.2.87, which has no matching endpoint record.'],
    ['A network device\ncommunicates.', 'Scenario 2 / Network device', 'Known network device ND1 communicates with unmatched address 198.51.100.64. Keep the two endpoints separate.'],
    ['Discovery finds\nan unknown type.', 'Scenario 3 / CMDB discovery scan', 'CMDB discovery scans an IP range and detects 192.0.2.47, but cannot classify it as a Server, Computer, Printer or Router.'],
-   ['Investigate\nthe gap.', 'Identify. Classify. Validate.', 'Check the source and evidence, then establish identity, device type and ownership. An unknown address is not proof of malicious activity.']
+   ['Investigate\nthe gap.', 'Identify. Classify. Validate.', 'In Shadow IT Explorer, check the discovery method. An ARP record names the device that saw the address. An IP scan can leave the owner unknown.']
   ]},
  'services': {
   'title':'Service impacts', 'label':'Trace what depends on what', 'seconds':6,
@@ -87,14 +87,14 @@ FILMS = {
    ['A device issue.\nBusiness context.', 'D1 / ICT System A', 'D1 belongs to System A. Business services A and B depend on that system, so review both services.'],
    ['Shared mission\nsupport.', 'D5 / ICT System C', 'D5 belongs to System C, which supports Mission services A and B. Mission service A also depends on System B.'],
    ['A device link\nis unavailable.', 'D7 / D3', 'The link joins D7 in System A and D3 in System B. Review Business services A and B and Mission service A, and check alternative paths.'],
-   ['Review does not\nmean outage.', 'Validate with the service owner', 'Confirm the recorded dependencies, alternative paths and current service state before concluding that a service is affected.']
+   ['Review does not\nmean outage.', 'Validate with the service owner', 'In Topology Explorer, use Business Impact to trace the service links. Check the current service state and any alternative paths with the owner.']
   ]},
  'reporting': {
   'title':'Reporting and focused insights', 'label':'Watch observations become a focused report.', 'seconds':8,
   'scenes':[
-   ['Filter. Build.\nShare the rows.', 'Filtered Excel', 'Start with the header scope, apply Explorer search, then export every matching row across all pages. Here, searching for D5 includes D5.'],
-   ['Scope. Summarise.\nBrief the terrain.', 'Briefing PDF', 'Keep every device in the applied header scope and loaded snapshot. The briefing includes D5 and D6 in System C, even when Explorer search shows only D5.'],
-   ['Start. Trace.\nShare the evidence.', 'Impact PDF', 'Follow a starting CI through its ICT system to dependent services. Package the full traced graph and supporting evidence with the selected scope and snapshot.']
+   ['Filter. Build.\nShare the rows.', 'Filtered Excel', 'With System C selected, search the Explorer for D5. Choose Export Excel to download every matching row, including matches on later pages.'],
+   ['Scope. Summarise.\nBrief the terrain.', 'Briefing PDF', 'Open the briefing for System C and choose Generate PDF. The briefing includes D5 and D6 because both devices belong to the selected system on this date.'],
+   ['Start. Trace.\nShare the evidence.', 'Impact PDF', 'In Topology Explorer, choose a starting item and a graph mode. Generate Impact Report saves the full trace and its supporting evidence for this snapshot.']
   ]},
  'benefits': {
   'title':'TSAAT benefits', 'label':'A clearer picture. A better conversation.', 'seconds':6,
@@ -102,7 +102,7 @@ FILMS = {
    ['See what\nyou have.', 'Visibility', 'Bring recorded inventory, relationships and observations into a view people can explore.'],
    ['Find the\nquestions.', 'Investigation', 'Spot missing details and follow the evidence behind summaries and findings.'],
    ['Share the\nunderstanding.', 'Communication', 'Use consistent views, reports and exports to discuss the same evidence.'],
-   ['Know the terrain.\nTake the next step.', 'Explore the TSAAT User Guide', 'Choose a feature, learn how it works and practise using the guide.']
+   ['Know the terrain.\nTake the next step.', 'Explore the TSAAT User Guide', 'Open a walkthrough in the User Guide. Then launch the practice lab alongside it and try the same steps with the sample data.']
   ]}
 }
 
@@ -766,6 +766,7 @@ def render_film(section,encoder,preview=False):
         (staging/poster.name).replace(poster)
         return
 
+    from guide_voice import VOICE_NAME
     from narrate_overview import overview_narration
     audio,durations=overview_narration(section,[scene[2] for scene in film['scenes']],film['seconds'],FPS,encoder)
     captions=['WEBVTT','']
@@ -798,7 +799,7 @@ def render_film(section,encoder,preview=False):
     result={'file':destination.name,'poster':poster.relative_to(ROOT).as_posix(),'captions':vtt.relative_to(ROOT).as_posix(),
             'duration':sum(durations),'label':film['label'],'width':WIDTH,'height':HEIGHT,'fps':FPS,'codec':'h264',
             'rendererSha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'audio':'AAC mono 48 kHz',
-            'narration':{'voice':'Microsoft Matilda','locale':'en-AU','cueCount':len(scenes)},
+            'narration':{'voice':VOICE_NAME,'locale':'en-AU','cueCount':len(scenes)},
             'sha256':hashlib.sha256(destination.read_bytes()).hexdigest(),'bytes':destination.stat().st_size,'scenes':scenes}
     print(f'{section}: {result["duration"]}s, {destination.stat().st_size:,} bytes, audio and video decode passed',flush=True)
     return result

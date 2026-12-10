@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -13,7 +13,7 @@
   "scenes": [
     {
       "captions": [
-        "Read the compliant, non-compliant and unknown counts for the scoped CIs.",
+        "Compare the observed result and compliance percentage for the scoped CIs.",
         "Check the selected scope and resolved snapshot before comparing totals."
       ],
       "title": "Check the applicable indicators"
@@ -28,7 +28,7 @@
     {
       "captions": [
         "Select a network or system count to inspect its scope.",
-        "Open the non-compliant operating system result to see the endpoints needing review."
+        "In the CI type breakdown, open the Non-compliant count in the Total row to see the endpoints needing review."
       ],
       "title": "Inspect matching evidence"
     },
@@ -48,13 +48,13 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 1,
       "date": "2026-12-05",
-      "rows": 80,
-      "example": "\u25be\nSPI-1 Operating System Support\n\t4\t1\t\nNon-compliant\nUnknown\n\t57.3%\n\t143\t82 \u2197\t56 \u2197\t5 \u2197\t\nGenerate report \u2197\nNon-Compliance Only \u2197"
+      "rows": 90,
+      "example": "\u25be\nSPI-1 Operating System Support\n\t4\t1\t\nNon-compliant\nUnknown\n\t57.3%\n\t143\t\nGenerate report \u2197\nNon-Compliance Only \u2197"
     },
     {
       "chapter": 3,
@@ -66,7 +66,7 @@
       "chapter": 3,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 7\nsrv-0007\n\tServer\tPROTECTED\t10.77.0.107\t02:77:00:00:00:6B\tProLiant DL380 Gen10\t2026-07-20\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 7 \u25be\nsrv-0007\n\tServer\tPROTECTED\t10.77.0.107\t02:77:00:00:00:6B\tProLiant DL380 Gen10\t2026-07-20\tDemo: CMDB Import\tAegis Mesh North"
     }
   ],
   "startingScope": {
@@ -74,21 +74,22 @@
     "managedNetwork": "Aegis Mesh North"
   },
   "tabCuts": {
-    "3": 8.64
+    "3": 8.16
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Security Posture Indicators (SPIs)",
   "preview": {
     "text": "We'll read an indicator's rule, inspect the endpoints behind a non-compliant operating system result, and generate a report for remediation.",
-    "durationSeconds": 10
+    "durationSeconds": 9
   },
-  "durationSeconds": 66,
+  "durationSeconds": 65,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 9
   },
-  "videoSha256": "8a6227317fcbbae3fe4c9b509d3e4f875f84bd04484d1f397e3e7b93e4bee37c",
+  "videoSha256": "59e569d8853ace93d09235726a774647a7d07f967ade7bad8e79465e83c92851",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

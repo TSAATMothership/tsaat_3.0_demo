@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -48,32 +48,33 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 1,
       "date": "2026-12-05",
       "rows": 33,
-      "example": "Node.js Runtime\t20\t/opt/node.js-runtime/20/bin/node.js-runtime\t2026-11-01\tDemo: Endpoint Agent\tServer 5\nsrv-0005\n\tProLiant DL380 Gen10\tUbunt"
+      "example": "Node.js Runtime\t20\t/opt/node.js-runtime/20/bin/node.js-runtime\t2026-11-01\tDemo: Endpoint Agent\tServer 5 \u25be\nsrv-0005\n\tProLiant DL380 Gen10\tUbu"
     }
   ],
   "startingScope": {
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Installed Software Explorer",
   "preview": {
     "text": "We'll filter installations by product and version, compare file paths and host devices, then export the affected installations.",
-    "durationSeconds": 10
+    "durationSeconds": 8
   },
-  "durationSeconds": 66,
+  "durationSeconds": 64,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 9
   },
-  "videoSha256": "9370eed3af56090c9940dd5f2211fd7fd81707669afccdd83351b2f4f4632ac0",
+  "videoSha256": "c4cc3e207964f27fccfe3497458a8b3888dae863357072535bbce22e7e540320",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

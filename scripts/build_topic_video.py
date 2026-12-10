@@ -16,6 +16,7 @@ import sys
 import wave
 
 from build_guide import ROOT, read_copy
+from guide_voice import VOICE_NAME
 from narrate_walkthroughs import build_speech_track
 from walkthrough_intro import INTRO_SECONDS, build_intro, build_preview_card
 from walkthrough_presenter import PORTRAIT, build_presenter_overlay, presenter_filter
@@ -25,7 +26,8 @@ ASSETS = ROOT / 'assets'
 
 def published_presenter_inputs(topic, capture, output, title, chapter_titles, preview_text):
     manifest = json.loads((ASSETS / f'{topic}-walkthrough.json').read_text(encoding='utf-8'))
-    if (any(manifest.get(key) != value for key, value in capture.items())
+    recorded = {**manifest, 'secondsPerStep': manifest.get('recordedSecondsPerStep', manifest['secondsPerStep'])}
+    if (any(recorded.get(key) != value for key, value in capture.items())
             or manifest['videoSha256'] != hashlib.sha256(output.read_bytes()).hexdigest()
             or manifest['introTitle'] != title or manifest['preview']['text'] != preview_text
             or manifest['introSeconds'] != INTRO_SECONDS
@@ -34,7 +36,7 @@ def published_presenter_inputs(topic, capture, output, title, chapter_titles, pr
     speech = ROOT / 'build/narration' / topic / 'speech.wav'
     preview_seconds = manifest['preview']['durationSeconds']
     with wave.open(str(speech)) as track:
-        body_seconds = preview_seconds + capture['secondsPerStep'] * len(chapter_titles)
+        body_seconds = preview_seconds + manifest['secondsPerStep'] * len(chapter_titles)
         if (track.getnframes() != body_seconds * track.getframerate()
                 or body_seconds + INTRO_SECONDS != manifest['durationSeconds']):
             raise ValueError('Cached speech timing differs from the published walkthrough.')
@@ -49,9 +51,8 @@ def render_assets(topic, ffmpeg, reuse_recording=False, steps=None, presenter_on
     topic_details = json.loads((ROOT / 'src/structure.json').read_text())['topics'][TOPIC]
     count = topic_details['n']
     chapter_titles = [copy[f't.{TOPIC}.s{i+1}'] for i in range(count)]
-    if not presenter_only:
-        (CAPTURE / 'titles.json').write_text(json.dumps(chapter_titles), encoding='utf-8')
     if not reuse_recording and not presenter_only:
+        (CAPTURE / 'titles.json').write_text(json.dumps(chapter_titles), encoding='utf-8')
         env = os.environ.copy()
         local_modules = ROOT / 'build/node_modules'
         if local_modules.exists():
@@ -62,14 +63,15 @@ def render_assets(topic, ffmpeg, reuse_recording=False, steps=None, presenter_on
         subprocess.run(command, cwd=ROOT, env=env, check=True)
     capture_path = CAPTURE / 'recording.json'
     capture = json.loads(capture_path.read_text(encoding='utf-8'))
+    if reuse_recording and [scene['title'] for scene in capture['scenes']] != chapter_titles:
+        raise ValueError(f'{topic}: the workbook chapter titles changed. Record the walkthrough again.')
     digest = hashlib.sha256((ROOT / capture['source']).read_bytes()).hexdigest()
     if capture['sha256'] != digest:
         raise ValueError('Practice app changed after recording. Capture it again before encoding.')
     if capture['pageErrors'] or capture['networkRequests']:
         raise ValueError('Recording did not pass the offline app checks.')
-    seconds = capture['secondsPerStep']
+    recorded_seconds = capture['secondsPerStep']
     scenes = capture['scenes']
-    body_duration = seconds * len(scenes)
     group = topic_details['group']
     title = copy[f't.{TOPIC}.title']
     preview_text = json.loads((ROOT / 'src/walkthrough-previews.json').read_text(encoding='utf-8'))[topic]
@@ -78,10 +80,12 @@ def render_assets(topic, ffmpeg, reuse_recording=False, steps=None, presenter_on
     output = ROOT / 'guide' / f'{TOPIC}-walkthrough.mp4'
     if presenter_only:
         published, speech, preview_seconds = published_presenter_inputs(topic, capture, output, title, chapter_titles, preview_text)
+        seconds = published['secondsPerStep']
     else:
         build_intro(ffmpeg, intro, title, group, copy[f'ui.{group}'])
         build_preview_card(preview_card, preview_text, group)
-        speech, preview_seconds = build_speech_track(ffmpeg, capture_path)
+        speech, preview_seconds, seconds = build_speech_track(ffmpeg, capture_path)
+    body_duration = seconds * len(scenes)
     scenario_start = INTRO_SECONDS + preview_seconds
     presenter = CAPTURE / 'presenter.mov'
     build_presenter_overlay(ffmpeg, speech, presenter)
@@ -91,15 +95,15 @@ def render_assets(topic, ffmpeg, reuse_recording=False, steps=None, presenter_on
         # When the native app opens a tab, continue the chapter with the actual
         # recording of that window for the time remaining in the same chapter.
         cut = capture.get('tabCuts', {}).get(str(step))
-        clips.append((CAPTURE / f'step-{step}.webm', cut or seconds))
+        cut_frames = round((cut or recorded_seconds) * 25 * seconds / recorded_seconds)
+        clips.append((CAPTURE / f'step-{step}.webm', cut_frames))
         if cut is not None:
-            clips.append((CAPTURE / f'step-{step}-tab.webm', seconds-cut))
+            clips.append((CAPTURE / f'step-{step}-tab.webm', round(seconds * 25) - cut_frames))
     filters = []
-    for i, (clip, duration) in enumerate(clips):
+    for i, (clip, frames) in enumerate(clips):
         command += ['-i', str(clip)]
-        frames = round(duration * 25)
-        filters.append(f'[{i}:v]setpts=PTS-STARTPTS,fps=25:start_time=0,'
-                       f'tpad=stop_mode=clone:stop_duration={duration},trim=end_frame={frames},setpts=N/(25*TB)[v{i}]')
+        filters.append(f'[{i}:v]setpts=(PTS-STARTPTS)*{seconds}/{recorded_seconds},fps=25:start_time=0,'
+                       f'tpad=stop_mode=clone:stop_duration={seconds},trim=end_frame={frames},setpts=N/(25*TB)[v{i}]')
     intro_index = len(clips)
     preview_index = intro_index + 1
     presenter_index = preview_index + 1
@@ -138,14 +142,17 @@ def render_assets(topic, ffmpeg, reuse_recording=False, steps=None, presenter_on
                 f'{timestamp(INTRO_SECONDS)} --> {timestamp(scenario_start)}', preview_text, '']
         for i, scene in enumerate(scenes):
             for half, instruction in enumerate(scene['captions']):
-                start = scenario_start + i*seconds + half*seconds/2
-                cues += [f'{timestamp(start)} --> {timestamp(start+seconds/2)}', f'Step {i+1}. {instruction}', '']
+                length = seconds / len(scene['captions'])
+                start = scenario_start + i*seconds + half*length
+                cues += [f'{timestamp(start)} --> {timestamp(start+length)}', f'Step {i+1}. {instruction}', '']
+        capture['recordedSecondsPerStep'] = recorded_seconds
+        capture['secondsPerStep'] = seconds
         capture['introSeconds'] = INTRO_SECONDS
         capture['introTitle'] = title
         capture['preview'] = {'text': preview_text, 'durationSeconds': preview_seconds}
         capture['durationSeconds'] = scenario_start + body_duration
         capture['captureMethod'] = 'Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.'
-        capture['narration'] = {'voice': 'Microsoft Matilda', 'locale': 'en-AU',
+        capture['narration'] = {'voice': VOICE_NAME, 'locale': 'en-AU',
                                 'cueCount': 1 + sum(len(scene['captions']) for scene in scenes)}
         shutil.copyfile(poster, ASSETS / f'{TOPIC}-walkthrough.png')
         (ASSETS / f'{TOPIC}-walkthrough.vtt').write_text('\n'.join(cues), encoding='utf-8')

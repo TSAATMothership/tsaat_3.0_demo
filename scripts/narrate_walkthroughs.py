@@ -8,6 +8,8 @@ import subprocess
 import sys
 import wave
 
+from guide_voice import write_clip
+
 ROOT = Path(__file__).resolve().parents[1]
 VOICE_FILTER = 'highpass=f=65,equalizer=f=6200:t=q:w=1.1:g=-1.5,loudnorm=I=-19:LRA=7:TP=-2'
 
@@ -34,19 +36,19 @@ def build_speech_track(ffmpeg, capture_path):
     capture = json.loads(capture_path.read_text(encoding='utf-8'))
     topic = capture['topic']
     folder = ROOT / 'build/narration' / topic
-    subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'RemoteSigned',
-                    '-File', str(ROOT / 'scripts/speak_walkthroughs.ps1'),
-                    '-CapturePath', str(capture_path)], check=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    previews = json.loads((ROOT / 'src/walkthrough-previews.json').read_text(encoding='utf-8'))
+    write_clip(previews[topic], folder / 'preview.wav')
     command = [str(ffmpeg), '-v', 'error', '-y']
     filters = []
     labels = []
 
-    def add_clip(clip, start, end, length, speed=1):
+    def add_clip(clip, start, end, length):
         index = len(labels)
         command.extend(['-i', str(clip)])
         labels.append(f'[cue{index}]')
         filters.append(f'[{index}:a]atrim=start={start:.5f}:end={end:.5f},asetpts=PTS-STARTPTS,'
-                       f'atempo={speed:.5f},aresample=48000,adelay=120,apad,'
+                       f'aresample=48000,adelay=120,apad,'
                        f'atrim=end_sample={round(length*48000)},asetpts=N/SR/TB{labels[-1]}')
 
     preview_clip = folder / 'preview.wav'
@@ -54,24 +56,27 @@ def build_speech_track(ffmpeg, capture_path):
     # Allow the presenter to finish naturally before the scenario is revealed.
     preview_seconds = ceil(end - start + .60)
     add_clip(preview_clip, start, end, preview_seconds)
-    index = 0
+    # Keep the spoken caption and its recorded screen action together. If a
+    # technical term takes longer to say, give the picture more time as well.
+    seconds = capture['secondsPerStep']
+    cues = []
     for scene in capture['scenes']:
-        length = capture['secondsPerStep'] / len(scene['captions'])
         for caption in scene['captions']:
-            clip = folder / f'{index}.wav'
+            clip = folder / f'{len(cues)}.wav'
+            write_clip(caption, clip)
             start, end = speech_bounds(clip)
-            speed = max(1, (end - start) / (length - 0.24))
-            if speed > 1.09:
-                raise ValueError(f'Shorten the spoken cue for {topic}: {caption}')
-            add_clip(clip, start, end, length, speed)
-            index += 1
-    samples = round((preview_seconds + capture['secondsPerStep'] * len(capture['scenes'])) * 48000)
+            count = len(scene['captions'])
+            seconds = max(seconds, ceil((end - start + .40) * count))
+            cues.append((clip, start, end, count))
+    for clip, start, end, count in cues:
+        add_clip(clip, start, end, seconds / count)
+    samples = round((preview_seconds + seconds * len(capture['scenes'])) * 48000)
     filters.append(''.join(labels) + f'concat=n={len(labels)}:v=0:a=1,{VOICE_FILTER},'
                    f'aresample=48000,apad,atrim=end_sample={samples},asetpts=N/SR/TB[speech]')
     speech = folder / 'speech.wav'
     subprocess.run(command + ['-filter_complex', ';'.join(filters), '-map', '[speech]',
                               '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '1', str(speech)], check=True)
-    return speech, preview_seconds
+    return speech, preview_seconds, seconds
 
 
 if __name__ == '__main__':

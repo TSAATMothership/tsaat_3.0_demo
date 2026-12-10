@@ -17,8 +17,8 @@
   "findings": "We'll compare open and closed findings, narrow the register by severity, then follow a finding to its affected devices and measure.",
   "compliance": "We'll filter for discovery coverage gaps, inspect a device's missing tool evidence, and export the matching records for follow-up.",
   "tool-coverage": "We'll compare required discovery checks across tools, open a missing detection count, then export the list of affected devices.",
-  "kpis": "We'll review the system indicators, trace a missing registration to the affected endpoints, and generate a report for follow-up.",
+  "kpis": "Which systems need a registration check? Let’s open the system list, read the indicator and download a report for the governance team.",
   "spis": "We'll read an indicator's rule, inspect the endpoints behind a non-compliant operating system result, and generate a report for remediation.",
-  "govern-compliance": "We'll find missing inventory fields, compare assessment categories, and follow a tool coverage gap from the briefing into its supporting evidence.",
+  "govern-compliance": "We’ll check which inventory details are missing, then follow a tool’s confirmed gaps and download the list of devices to review.",
   "govern-modelling": "We'll find missing network and system memberships, compare model status with recorded links, and trace a relationship in Topology Explorer."
 }

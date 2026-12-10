@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 13,
+  "secondsPerStep": 14,
   "scenes": [
     {
       "captions": [
@@ -55,7 +55,7 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 1,
@@ -80,19 +80,20 @@
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Security Vulnerability Insights",
   "preview": {
     "text": "We'll follow a severity count to its observations, check what's missing, and use the evidence to prepare a vulnerability briefing.",
-    "durationSeconds": 10
+    "durationSeconds": 8
   },
-  "durationSeconds": 79,
+  "durationSeconds": 82,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 11
   },
-  "videoSha256": "b746507637075c756e49ff20275ad69b25f0b707afa48721d167068f7dc8cfc9",
+  "videoSha256": "bd7541c9b691678946303b9ca746ac31817f25f87376d6c6540ef801c8c96e31",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

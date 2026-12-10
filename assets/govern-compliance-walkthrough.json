@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -34,8 +34,8 @@
     },
     {
       "captions": [
-        "Open Discovery Tool Coverage from the briefing.",
-        "Read Coverage comparison for the same scope and snapshot."
+        "Choose a tool\u2019s confirmed gaps to see which CIs need checking.",
+        "Export these matching records to share the list with the discovery team."
       ],
       "title": "Follow a tool into the evidence"
     }
@@ -48,32 +48,33 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 4,
       "date": "2026-12-05",
-      "rows": 7,
-      "example": "Tenable\ntenable\n\tCoverage gaps\t151\nBy CI type\n\t115\t36\t\n76.2%"
+      "rows": 36,
+      "example": "netd-0033.dct.local \u25be\nnetd-0033\n\tNetwork Device\t10.77.0.33\t2026-10-13\tDemo: Configuration Manager\tAegis Mesh North\tUnassigned\tNot recorded\tC"
     }
   ],
   "startingScope": {
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Discovery Compliance Insights",
   "preview": {
-    "text": "We'll find missing inventory fields, compare assessment categories, and follow a tool coverage gap from the briefing into its supporting evidence.",
-    "durationSeconds": 10
+    "text": "We\u2019ll check which inventory details are missing, then follow a tool\u2019s confirmed gaps and download the list of devices to review.",
+    "durationSeconds": 8
   },
-  "durationSeconds": 66,
+  "durationSeconds": 64,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 9
   },
-  "videoSha256": "317f806c73adc70f2a36d6605eb3ede760d32f6090bf23cbb60b63b2e7472bc0",
+  "videoSha256": "5b50f3dfed9805db7707eab9ebdb3f3e78d84786bff87277fee2f5d5fd0860a8",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

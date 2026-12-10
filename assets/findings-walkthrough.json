@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -28,13 +28,13 @@
     {
       "captions": [
         "Select an SPI code to open Affected CIs.",
-        "Check the names, addresses and discovery evidence for those devices."
+        "Open a device name and choose CMDB to see its recorded details."
       ],
       "title": "Check the affected CIs"
     },
     {
       "captions": [
-        "Close the list and select SPI Name to read the measure.",
+        "Close the device details and the list. Select the SPI name to read the measure.",
         "Return to the filtered register and export the matching evidence."
       ],
       "title": "Read the measure and export"
@@ -48,7 +48,7 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 1,
@@ -66,26 +66,27 @@
       "chapter": 3,
       "date": "2026-12-05",
       "rows": 1,
-      "example": "Device Name\nServer 645\nDevice IP\n10.77.2.237\nDevice Model\nPowerEdge R750\nLast Discovered Date\n07-11-2026\nDiscovered By\nDemo: Endpoint Agent\n"
+      "example": "Server 645 \u25be\t10.77.2.237\tPowerEdge R750\t07-11-2026\tServer"
     }
   ],
   "startingScope": {
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Findings Register",
   "preview": {
     "text": "We'll compare open and closed findings, narrow the register by severity, then follow a finding to its affected devices and measure.",
-    "durationSeconds": 10
+    "durationSeconds": 9
   },
-  "durationSeconds": 66,
+  "durationSeconds": 65,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 9
   },
-  "videoSha256": "eda1c239d11a8016d8a33c9674b032a4f540b76a62ee75090d375852121d1984",
+  "videoSha256": "2494b6897255abf568bef6fda3efdaea7af660c756a2d25b6d1370fde5fbd72a",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

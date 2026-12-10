@@ -4,8 +4,8 @@ exports.scenes=[
   {captions:['Show all matching results together in Impact Topology.','Select one result to return to a graph with a single starting CI.']},
   {captions:['Use Business Impact to see the model relationships around the starting CI.','For a model, this view shows the higher-level context; member endpoints appear in Dependencies.']},
   {captions:['Switch to Dependencies to include recorded model dependencies and member endpoints.','Expand Relationship evidence to inspect each source, relationship, target and environment.']},
-  {captions:['Select a graph node to read its details and connections.','Explore from this CI changes the starting point. Choose a layout and use Fit graph.']},
-  {captions:['Generate Impact Report for the current mode and starting CI or group.','The report includes the full graph and evidence. Keep its scope, snapshot and starting point together.']},
+  {captions:['Select a service to highlight its connections. Its numbered badge hides or shows the downstream branch.','Choose Explore from this CI to start at the service. Then change the layout and fit the graph.']},
+  {captions:['Generate Impact Report to save the full graph and its supporting evidence.','Choose Clear filters to start a new lookup within the same scope and graph mode.']},
 ];
 exports.run=async({app,open,record,caption,point,click,download,assert,requireRows})=>{
   const graph=app.locator('.topology-canvas');
@@ -44,7 +44,9 @@ exports.run=async({app,open,record,caption,point,click,download,assert,requireRo
     await at(.3,()=>click(evidence));
     await at(1.5,()=>click(app.getByRole('tab',{name:'Business Impact',exact:true})));
     await at(3,()=>click(graph.getByRole('button',{name:'Business Service: Mission Planning Platform',exact:true})));
-    await at(4.5,()=>point(app.getByRole('region',{name:'Selected node details'}).getByRole('heading',{name:'Mission Planning Platform',exact:true})));
+    const branch=graph.locator('[data-topology-downstream="business:svc-mission-planning-platform"]');
+    await at(4.2,()=>click(branch));
+    await at(5.4,()=>click(branch));
     await at(6.5,()=>caption(4,1));
     await at(7,()=>click(app.getByRole('button',{name:'Explore from this CI',exact:true})));
     await at(9,async()=>{const layout=app.getByRole('combobox',{name:'Topology layout'});await point(layout);await layout.selectOption({label:'Radial'});});
@@ -53,7 +55,7 @@ exports.run=async({app,open,record,caption,point,click,download,assert,requireRo
   await record(5,async at=>{
     await at(1,async()=>{const file=await download(app.getByRole('button',{name:'Generate Impact Report',exact:true}));assert.match(file,/\.pdf$/i);});
     await at(6.5,()=>caption(5,1));
-    await at(8,()=>point(app.getByLabel('Data date')));
-    await at(10,()=>point(graph));
+    await at(8,()=>click(app.getByRole('button',{name:'Clear filters',exact:true})));
+    await at(10,()=>point(app.getByRole('heading',{name:'Find a configuration item',exact:true})));
   });
 };

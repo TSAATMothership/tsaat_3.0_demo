@@ -508,7 +508,7 @@
             "label": "Risk Profile",
             "question": "Which risks need attention first?",
             "evidence": "Compare SPI compliance, discovery coverage, finding severity and time open for the applied network or ICT systems. Change the critical and high findings trend between 30 days, 90 days and 12 months. A gap in a plotted severity series marks a day with no plotted findings.",
-            "action": "Use Quick Drill Throughs for critical findings, findings over 90 days old, discovery gaps or Shadow IT. In Remediation Priorities, select a column total for all open findings at that priority, a coloured segment for one severity, or a horizontal bar for one age band. Open Scope to inspect network and ICT system owners, identifiers and CI footprints.",
+            "action": "Use Quick Drill Throughs to investigate a finding, discovery gap or Shadow IT observation. Choose Expand chart in Critical & high findings over time to inspect the daily counts. In Remediation Priorities, select a column total for a priority, a coloured segment for one severity or a horizontal bar for one age band. Open Scope for the networks and ICT systems behind the profile.",
             "output": "The Remediation report PDF covers the full header scope. Local searches in the Scope tables affect only the lists."
           }
         ]
@@ -538,14 +538,14 @@
             "question": "What evidence links a reported CVE to a device?",
             "evidence": "Rows represent vulnerability observations. One CVE can appear on several endpoints or in several observations. Read the recorded severity, CVE creation date, affected software, version, reporting source and remediation text together.",
             "action": "Filter by severity, product, source or operating system. Select the End Point Device Name and choose CMDB for the endpoint record or Topology Explorer to trace its related services in a new window.",
-            "output": "Export Excel contains matching observations. A CVE creation date describes the vulnerability record. It does not establish when the device was first observed."
+            "output": "Export Excel contains matching observations. Date Detected records the observation on the device. Date CVE Code Created records when the identifier was reserved."
           },
           {
             "topic": "compliance",
             "label": "Discovery Compliance Explorer",
             "question": "Which CIs have missing discovery checks?",
             "evidence": "Each CI is assessed against the tools required for its type. Check whether it meets requirements, has coverage gaps, has unknown evidence or has no required tools. One CI can contribute to several missing-tool counts.",
-            "action": "Use the compliance, missing tools, source or UTC discovery date chart to filter the table. Examine the required-check coverage for a matching CI and select its name to choose CMDB or a device-filtered explorer.",
+            "action": "Filter by compliance, missing tool, discovery source or UTC discovery date. Read Compliance and Missing Tools on each matching row. The percentage above the table covers required checks across all matching CIs. Select a name to open CMDB or a device-filtered explorer.",
             "output": "Export Excel contains the matching CIs across pages. A CI with no required checks has no coverage percentage."
           },
           {
@@ -561,14 +561,14 @@
             "label": "Topology Explorer",
             "question": "How is a CI connected to a service?",
             "evidence": "Find a CI by name or ID, installed software, CVE code, IP address or CI type. Choose a starting CI or Show all results in Impact Topology to include matches across pages. Business Impact traces higher-level context. Dependencies follows recorded model links and membership down to member CIs.",
-            "action": "Select a node to inspect its relationships. Search the graph, switch between hierarchical, radial and available force-directed layouts, zoom, pan, fit or open full screen. In Dependencies, inspect the source, relationship, target and environment evidence. ARP ownership is labelled in Business Impact. Device-to-device traffic is outside the Dependencies trace.",
+            "action": "Select a node to highlight its upstream and downstream links. Select its numbered badge to hide or show a downstream branch. Search, zoom, pan or change the layout. Open Relationship evidence in Dependencies for each link’s source, target and environment. Choose Clear filters to start another lookup within the same scope and graph mode.",
             "output": "Generate Impact Report captures the complete traced graph and supporting evidence for the selected starting CIs, mode and layout."
           },
           {
             "topic": "tool-coverage",
             "label": "Discovery Tool Coverage",
             "question": "Which discovery tools are missing from the CIs that require them?",
-            "evidence": "The coverage summary compares detected with missing required checks. A CI may need more than one tool. CIs with no required tools contribute no checks, and the rate reads N/A when no checks apply.",
+            "evidence": "Coverage summary compares detected and missing required checks. One CI may need several tools. The CIs meeting requirements tile includes CIs with no required tools. Those CIs contribute no checks to the coverage rate, which reads N/A when no checks apply.",
             "action": "Use Quick Drill Throughs to inspect CI compliance, or filter the tool table to narrow the radar. Select a radar tool to open the matching gap in Discovery Compliance Explorer. Open a missing count, then select a name in the Asset column for its CMDB record or a device-filtered explorer window.",
             "output": "Export CSV downloads matching tools from the table or missing CIs from the selected tool’s dialog."
           }
@@ -583,7 +583,7 @@
             "question": "What was open or closed on the selected date?",
             "evidence": "Choose Open or Closed. Severity, priority and days-open charts describe findings in that scope and status. Use chart selections or table filters to narrow the list. Check UTC opening and closure times when interpreting duration.",
             "action": "Select an SPI code to see affected CIs, then select a device name. Choose CMDB to open the left panel or an explorer to investigate that device in a new window. Select the SPI name for its definition, applicability, remediation and contacts. Follow the link into SPIs to examine assessment results for the same scope.",
-            "output": "Export Excel includes the matching sorted findings and a separate Affected CIs sheet. A historical finding keeps its recorded workflow independently of the current SPI evaluation."
+            "output": "Export Excel in the register includes the matching findings and a separate Affected CIs sheet. For the devices linked to a single finding, filter its Affected CIs panel and choose Export CSV."
           }
         ]
       },
@@ -595,7 +595,7 @@
             "label": "Key Performance Indicators (KPIs)",
             "question": "Do the selected ICT systems have the expected governance records?",
             "evidence": "KPI-1 checks the recorded authority to operate (ATO) number. KPI-2 checks the DIIS registration flag. Each applicable system contributes one assessment per indicator, including directly selected systems with no infrastructure.",
-            "action": "Expand an indicator to read its definition, success measure, remediation and contacts. Open the ICT Systems or Networks count to inspect scope. Compare Observed result, Compliance and Assessed for the selected snapshot.",
+            "action": "Choose an Indicator results bar to filter the table. Expand an indicator for its rule and contacts. Open its ICT Systems count to check the ATO and DIIS records, or its Networks count to see which networks contribute.",
             "output": "Generate report produces the selected indicator’s current scoped PDF. Non-Compliance Only produces its tasking report for non-compliant results."
           },
           {
@@ -603,7 +603,7 @@
             "label": "Security Posture Indicators (SPIs)",
             "question": "Which asset types have a recorded posture gap?",
             "evidence": "Each SPI applies a configured rule to eligible CI types. Compare compliant, non-compliant and unknown counts. A missing observation can yield an unknown result. Inspect the success measure before interpreting the percentage.",
-            "action": "Open the CI type breakdown in the indicator details. Select a compliant, non-compliant or unknown count beside a CI type to see its matching endpoints. Select a count in the Total row for all CI types at the same scope and snapshot.",
+            "action": "Select an Indicator results bar to filter by outcome. Expand an indicator and select a count in its CI type breakdown. End Point Explorer opens in a new tab or window with the matching endpoints. The Total row includes all CI types for that outcome.",
             "output": "Generate report produces the selected indicator’s current scoped PDF. Non-Compliance Only focuses on results requiring remediation."
           }
         ]
@@ -615,7 +615,7 @@
             "topic": "govern-soft",
             "label": "Installed Software Insights",
             "question": "Where is the software footprint concentrated?",
-            "evidence": "Compare distinct named products, installations and endpoints with software evidence. Follow the footprint, concentration, version variation and evidence chapters. Concentration uses the three largest named products. Several recorded versions warrant a closer look.",
+            "evidence": "Compare distinct named products, installations and endpoints with software evidence. Concentration shows the leading named products as a share of all installations. Unnamed installations count towards the total. Use Inspect unnamed installations in Footprint to find them.",
             "action": "Use the evidence actions to investigate missing version, source, date or path information, stale discoveries or future-dated records in Installed Software Explorer. A single installation can appear in several evidence gaps.",
             "output": "Generate PDF prepares the software briefing from the applied header scope and resolved snapshot."
           },
@@ -623,8 +623,8 @@
             "topic": "govern-end",
             "label": "End Point Insights",
             "question": "How complete and recent are the endpoint records?",
-            "evidence": "Read the estate, identity, discovery evidence, coverage context and next steps chapters. Distinguish a count of CIs from a count of required discovery-tool checks. Review devices with incomplete identity fields or older discovery records.",
-            "action": "Open a count to inspect matching evidence under the same scope and snapshot. Check its CMDB context before assigning follow-up. Use the field and distribution details for the full breakdown.",
+            "evidence": "Use The estate to inspect the inventory by CI type or managed network. Missing details shows gaps by field. Discovery evidence shows when records were collected and by which source. Coverage context counts required discovery checks.",
+            "action": "Follow a field or discovery link into End Point Explorer for the matching records. Under Coverage context, choose Investigate unidentified nodes to follow unmatched addresses into Shadow IT Explorer.",
             "output": "Generate PDF includes the scoped endpoint briefing, field checks and distribution appendices."
           },
           {
@@ -632,7 +632,7 @@
             "label": "Security Vulnerability Insights",
             "question": "Which exposure observations need better evidence or action?",
             "evidence": "Compare observations, distinct CVEs and affected endpoints, then inspect critical/high observations, evidence gaps, distributions and discovery coverage. The coverage figure measures required discovery-tool checks. It does not measure completed vulnerability scans.",
-            "action": "Expand field checks and distributions to inspect missing or repeated values. Follow an evidence count into Security Vulnerability Explorer to examine the source, affected software and recorded remediation for individual observations.",
+            "action": "Select a severity, CVE or detection source to open matching observations in Security Vulnerability Explorer. The freshness links under Discovery coverage open End Point Explorer for the related inventory checks.",
             "output": "Generate PDF includes the scoped vulnerability briefing, all field checks and distribution appendices."
           },
           {
@@ -640,7 +640,7 @@
             "label": "Discovery Compliance Insights",
             "question": "Are discovery gaps caused by missing inventory fields or required tool checks?",
             "evidence": "Review missing source, date, IP address, environment and ICT system assignment, then compare CI assessment status with required tool checks. Each CI has a single status but can contribute several field gaps and tool checks.",
-            "action": "Follow a missing-field or CI-status count into Discovery Compliance Explorer. Review missing checks per tool and use the separate confirmed-gap link where available. Use Discovery Tool Coverage for the required-versus-detected comparison.",
+            "action": "Select a missing-field count, a populated assessment status or a tool’s confirmed-gap link to inspect its matching CIs in Discovery Compliance Explorer. Open Discovery Tool Coverage for the comparison across tools.",
             "output": "Open Compliance Explorer carries the selection into the detailed table, where Export Excel downloads matching CI evidence."
           },
           {
@@ -648,7 +648,7 @@
             "label": "Modelling Insights",
             "question": "Where does the recorded model have a gap?",
             "evidence": "Compare CIs with both network and system membership, only one membership or neither visible. Check saved Modelled and Not modelled statuses separately from counts of direct CI members and recorded service or hosting links.",
-            "action": "Use the gap inventory to select a CI, network or system and inspect its recorded relationships in Topology Explorer’s Dependencies view. In the 5 December 2026 sample, choose Sample Print Service under Business Service to find a printer linked to an ICT system with no managed network membership.",
+            "action": "Choose a CI in the membership gaps table, or a network or ICT system in the models table, to open Dependencies with that item selected. On 5 December 2026, select Sample Print Service under Business Service to find a printer with a recorded ICT system and no visible network.",
             "output": "Open Topology Explorer takes the same scope into the graph. Generate an impact report there after choosing a starting CI."
           }
         ]

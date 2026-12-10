@@ -144,18 +144,25 @@ def check_topic(ffmpeg, topic, compare_recordings):
     if compare_recordings:
         folder = ROOT / 'build' / f'{topic}-recording'
         check_framing(ffmpeg, video, intro + preview_duration / 2, folder / 'preview-card.png', 0, 'preview card')
-        check_framing(ffmpeg, video, intro + preview_duration + 1, folder / 'step-1.webm', 1, 'scenario workspace')
-        # Verify the new audio segment is the actual timed speech rather than
-        # a held intro, unrelated audio, or an early start to the first scenario.
+        step = capture['secondsPerStep']
+        reference_time = capture.get('recordedSecondsPerStep', step) / step
+        check_framing(ffmpeg, video, intro + preview_duration + 1, folder / 'step-1.webm', reference_time, 'scenario workspace')
+        # Check the actual encoded sound against the master for every caption.
         source = ROOT / 'build' / 'narration' / topic / 'speech.wav'
         reference = array('h')
-        reference.frombytes(decode(ffmpeg, source, 0, '-t', str(preview_duration), '-ac', '1',
+        reference.frombytes(decode(ffmpeg, source, 0, '-ac', '1',
                                    '-ar', str(AUDIO_RATE), '-f', 's16le'))
         if sys.byteorder != 'little':
             reference.byteswap()
-        assert len(reference) == preview_duration * AUDIO_RATE
+        assert len(reference) == (capture['durationSeconds'] - intro) * AUDIO_RATE
         reference_rms = [sqrt_mean_square(reference[i:i + samples]) for i in range(0, len(reference), samples)]
-        assert correlation(reference_rms, rms[:preview_frames]) > .97, f'{topic}: encoded preview differs from its timed narration'
+        boundaries = [0, preview_frames]
+        for scene_index, scene in enumerate(capture['scenes']):
+            count = len(scene['captions'])
+            for n in range(1, count + 1):
+                boundaries.append(round((preview_duration + (scene_index + n / count) * step) * FPS))
+        for cue, (a, b) in enumerate(zip(boundaries, boundaries[1:])):
+            assert correlation(reference_rms[a:b], rms[a:b]) > .97, f'{topic}: encoded narration differs in cue {cue}'
     print(f'{topic}: portrait matched in the preview and {len(capture["scenes"])} chapters, '
           f'{preview_duration}s narrated preview, {len(frames)} frames; median mouth change speaking {talking_level:.1f}, '
           f'paused {rest_level:.1f}; audio correlation {score:.2f} at {lag * 1000 // FPS} ms', flush=True)

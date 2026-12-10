@@ -1,7 +1,7 @@
 'use strict';
 exports.scenes=[
-  {captions:['Select a linked CI name in the inventory table.','Check the record name, Asset ID and snapshot before interpreting the details.']},
-  {captions:['Read the Field and Value pairs; search within the detail table if needed.','Available fields vary by CI type. Missing values need follow-up with the owner.']},
+  {captions:['Open the device name menu and choose CMDB.','Check the asset ID and snapshot. Here, the record belongs to Server 5.']},
+  {captions:['Search the details for Operating System to find the recorded value.','Clear the search to see the other fields for this device.']},
   {captions:['Choose Explore Impact Topology to use this CI as the starting point.','The topology uses the panel snapshot; inventory table filters do not carry across.']},
   {captions:['Return to the explorer and open the record again.','Press Escape or Close to return to the control that opened the panel.']},
 ];

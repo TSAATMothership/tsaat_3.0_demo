@@ -1,4 +1,4 @@
-"""After rendering, verify each overview scene against its timed Matilda narration."""
+"""After rendering, verify each overview scene against its timed Australian English narration."""
 import argparse
 from array import array
 import hashlib
@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from build_overview_videos import FILMS, encoder_path
+from guide_voice import VOICE_NAME
 
 RATE = 8000
 WINDOW = RATE // 50
@@ -38,7 +39,7 @@ def check_film(encoder, name, film):
     assert hashlib.sha256(reference.read_bytes()).hexdigest() == timing['audioSha256']
     audio = decode_audio(encoder, ROOT / 'guide' / film['file'])
     master = decode_audio(encoder, reference)
-    assert timing['voice'] == film['narration']['voice'] == 'Microsoft Matilda'
+    assert timing['voice'] == film['narration']['voice'] == VOICE_NAME
     assert timing['locale'] == film['narration']['locale'] == 'en-AU'
     assert len(master) == round(film['duration'] * RATE)
     assert abs(len(audio)-len(master)) <= RATE // 24, f'{name}: audio and picture length differ'

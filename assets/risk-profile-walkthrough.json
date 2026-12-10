@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -21,7 +21,7 @@
     {
       "captions": [
         "Compare SPI compliance with discovery coverage.",
-        "The trend shows daily open critical and high findings from recorded opening and closure dates."
+        "Expand the trend to see how many critical and high findings were open each day."
       ],
       "title": "Read posture and trends"
     },
@@ -48,7 +48,7 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 3,
@@ -73,19 +73,20 @@
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Risk Profile",
   "preview": {
     "text": "We'll compare security posture and discovery coverage, check how critical findings trend, then examine a remediation priority and the networks in scope.",
-    "durationSeconds": 12
+    "durationSeconds": 10
   },
-  "durationSeconds": 68,
+  "durationSeconds": 66,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 9
   },
-  "videoSha256": "89709933ae5f470442e08566898e16e050e67a71a9e8c93669da8bda371cc8d8",
+  "videoSha256": "3236fc509fc0ad0a48a07da915ff55db58701b7f1e0753aeac905f20e077d1f8",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

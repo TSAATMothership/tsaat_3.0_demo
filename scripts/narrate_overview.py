@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import wave
 
 from narrate_walkthroughs import ROOT, VOICE_FILTER, speech_bounds
+import guide_voice
 
 SAMPLE_RATE = 48000
 LEAD = .12
@@ -20,9 +21,8 @@ def overview_narration(section, bodies, base_scene_seconds, fps, encoder):
     folder.mkdir(parents=True, exist_ok=True)
     speech = folder / 'speech.wav'
     timing = folder / 'timing.json'
-    speaker = ROOT / 'scripts/speak_walkthroughs.ps1'
     version = hashlib.sha256(json.dumps([bodies, base_scene_seconds, fps], ensure_ascii=False).encode('utf-8'))
-    for source in (speaker, Path(__file__), ROOT / 'scripts/narrate_walkthroughs.py'):
+    for source in (Path(guide_voice.__file__), Path(__file__), ROOT / 'scripts/narrate_walkthroughs.py'):
         version.update(source.read_bytes())
     key = version.hexdigest()
     if timing.is_file() and speech.is_file():
@@ -32,15 +32,12 @@ def overview_narration(section, bodies, base_scene_seconds, fps, encoder):
 
     with TemporaryDirectory(dir=folder) as scratch:
         work = Path(scratch)
-        cues = work / 'explanations.json'
-        cues.write_text(json.dumps(bodies, ensure_ascii=False), encoding='utf-8')
-        subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'RemoteSigned',
-                        '-File', str(speaker), '-OverviewCuesPath', str(cues)], check=True)
         command = [str(encoder), '-hide_banner', '-loglevel', 'error', '-y']
         graph = []
         durations, scenes = [], []
         for index, body in enumerate(bodies):
             clip = work / f'{index}.wav'
+            guide_voice.write_clip(body, clip)
             start, end = speech_bounds(clip)
             spoken_end = LEAD + end - start
             # Grow the shot to the full sentence instead of speeding up the speaker.
@@ -62,7 +59,7 @@ def overview_narration(section, bodies, base_scene_seconds, fps, encoder):
             if wav.getnframes() != samples or wav.getframerate() != SAMPLE_RATE:
                 raise ValueError(f'{section}: soundtrack duration does not match its scenes')
         metadata = work / 'timing.json'
-        metadata.write_text(json.dumps({'key': key, 'voice': 'Microsoft Matilda', 'locale': 'en-AU',
+        metadata.write_text(json.dumps({'key': key, 'voice': guide_voice.VOICE_NAME, 'locale': 'en-AU',
                                         'sceneDurations': durations, 'speech': scenes,
                                         'audioSha256': hashlib.sha256(completed.read_bytes()).hexdigest()},
                                        indent=2, ensure_ascii=False) + '\n', encoding='utf-8')

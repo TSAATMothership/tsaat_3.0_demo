@@ -3,46 +3,46 @@
     "file": "overview-what.mp4",
     "poster": "assets/overview-what-poster.jpg",
     "captions": "assets/overview-what.vtt",
-    "duration": 35,
+    "duration": 34,
     "label": "Turn observations into context",
     "width": 1280,
     "height": 720,
     "fps": 24,
     "codec": "h264",
-    "rendererSha256": "455f88aab9ae6b610fcd1bbf59a38bc6661f1cfd0f6d4a9acfc83ad80dc7d5a2",
+    "rendererSha256": "148a469c6ce59e66a78c89df9a83e2e1c007cc6cb32458b79d06268198f3231e",
     "audio": "AAC mono 48 kHz",
     "narration": {
-      "voice": "Microsoft Matilda",
+      "voice": "Piper Kirra",
       "locale": "en-AU",
       "cueCount": 4
     },
-    "sha256": "e141361bd80a8d8f8a5364cd9c3df6f8a2e09213f34cb1e3c91db0ccdb218c37",
-    "bytes": 925522,
+    "sha256": "3782137915d1992a097179150e6c5542e52ef89472a1caa2abab1915ca375772",
+    "bytes": 932233,
     "scenes": [
       {
         "start": 0,
-        "end": 8,
+        "end": 10,
         "headline": "Turn observations into context.",
         "subtitle": "Threat Surface Area Assessment Tool (TSAAT)",
-        "body": "TSAAT brings recorded observations about the cyber terrain together into a context aware data set."
+        "body": "TSAAT brings device, software and discovery records together. Choose a network or ICT system to see what was recorded on a particular date."
       },
       {
-        "start": 8,
-        "end": 16,
+        "start": 10,
+        "end": 17,
         "headline": "See the connected terrain.",
         "subtitle": "Devices. Software. Networks. Services.",
         "body": "Explore how configuration items and ICT systems connect to mission services and business services."
       },
       {
-        "start": 16,
+        "start": 17,
         "end": 27,
         "headline": "Govern the cyber posture.",
         "subtitle": "Defence Cyber Terrain (DCT)",
-        "body": "TSAAT assists cyber teams in governing the cyber posture of the Defence Cyber Terrain and reducing the threat surface area of networks and ICT systems."
+        "body": "Open Risk Profile to see the security measures and open findings for your selection. The priorities chart helps you decide which records to review first."
       },
       {
         "start": 27,
-        "end": 35,
+        "end": 34,
         "headline": "Understand. Investigate. Report.",
         "subtitle": "Put the observations to work",
         "body": "Understand the cyber terrain, investigate an issue or finding, and turn insights into a report."
@@ -53,63 +53,63 @@
     "file": "overview-origins.mp4",
     "poster": "assets/overview-origins-poster.jpg",
     "captions": "assets/overview-origins.vtt",
-    "duration": 76,
+    "duration": 68,
     "label": "From discovery to understanding",
     "width": 1280,
     "height": 720,
     "fps": 24,
     "codec": "h264",
-    "rendererSha256": "455f88aab9ae6b610fcd1bbf59a38bc6661f1cfd0f6d4a9acfc83ad80dc7d5a2",
+    "rendererSha256": "148a469c6ce59e66a78c89df9a83e2e1c007cc6cb32458b79d06268198f3231e",
     "audio": "AAC mono 48 kHz",
     "narration": {
-      "voice": "Microsoft Matilda",
+      "voice": "Piper Kirra",
       "locale": "en-AU",
       "cueCount": 6
     },
-    "sha256": "bcc0bbdd553e8c7f6b89774e4473d2585c5a9e279b77ec71c2185cedddc719f5",
-    "bytes": 1430841,
+    "sha256": "19ce7e00e01e69b832bd59ffa9b5f34b7b80a1753204510944f0f5e41e7c0746",
+    "bytes": 1390357,
     "scenes": [
       {
         "start": 0,
-        "end": 14,
+        "end": 13,
         "headline": "2019",
         "subtitle": "The foundation",
         "body": "OPORD/01-2019 starts CMDB and dynamic discovery. An enterprise platform reaches DPE and DSE by June 2022."
       },
       {
-        "start": 14,
-        "end": 21,
+        "start": 13,
+        "end": 19,
         "headline": "Q3 2022",
         "subtitle": "Make the connections",
         "body": "Configuration Management processes are established, including ICT System Modelling."
       },
       {
-        "start": 21,
-        "end": 38,
+        "start": 19,
+        "end": 33,
         "headline": "2023-24",
         "subtitle": "Assess the critical systems",
-        "body": "DSR: HICTO orders 66 and 67 assess about 87 critical ICT Systems against 28 compliance questions. TSAAT v1.0 reports the findings."
+        "body": "Under HICTO orders 66 and 67, teams assessed about 87 critical ICT systems against 28 compliance questions. They reported the findings in TSAAT version one."
       },
       {
-        "start": 38,
-        "end": 55,
+        "start": 33,
+        "end": 47,
         "headline": "2024-25",
         "subtitle": "Scale the inventory",
         "body": "DIIS captures ICT System inventory and ownership. OMWOW models about 3,000 systems. TSAAT v2.0 and training arrive in Q4 2025."
       },
       {
-        "start": 55,
-        "end": 63,
+        "start": 47,
+        "end": 55,
         "headline": "Q1 2026",
         "subtitle": "A wider conversation",
         "body": "TSAAT is presented to DSOC and Cyber Command as a reporting tool for visibility of the Cyber Terrain."
       },
       {
-        "start": 63,
-        "end": 76,
+        "start": 55,
+        "end": 68,
         "headline": "Jan 2027",
         "subtitle": "The next chapter - planned",
-        "body": "TSAAT v3.0 is designed in Q4 2026 for DSOC needs, with delivery planned for January 2027."
+        "body": "Design work in late 2026 focused on DSOC needs. The programme timeline shows January 2027 as the planned delivery date for version three."
       }
     ]
   },
@@ -117,46 +117,46 @@
     "file": "overview-terrain.mp4",
     "poster": "assets/overview-terrain-poster.jpg",
     "captions": "assets/overview-terrain.vtt",
-    "duration": 41,
+    "duration": 34,
     "label": "Explore the connected cyber terrain",
     "width": 1280,
     "height": 720,
     "fps": 24,
     "codec": "h264",
-    "rendererSha256": "455f88aab9ae6b610fcd1bbf59a38bc6661f1cfd0f6d4a9acfc83ad80dc7d5a2",
+    "rendererSha256": "148a469c6ce59e66a78c89df9a83e2e1c007cc6cb32458b79d06268198f3231e",
     "audio": "AAC mono 48 kHz",
     "narration": {
-      "voice": "Microsoft Matilda",
+      "voice": "Piper Kirra",
       "locale": "en-AU",
       "cueCount": 4
     },
-    "sha256": "1d6f3f627607a8a24aadd3601e54e12c136a9de7bf28d4d76d6b14bf57768882",
-    "bytes": 1140259,
+    "sha256": "74ea312200b85c8a78154157f4c019bcd9e60f376c9d241bda1cd9559967e271",
+    "bytes": 1111501,
     "scenes": [
       {
         "start": 0,
-        "end": 10,
+        "end": 9,
         "headline": "See the whole terrain.",
         "subtitle": "An illustrative topology",
         "body": "Mission services and business services depend on ICT systems, networks and configuration items, or CIs."
       },
       {
-        "start": 10,
-        "end": 21,
+        "start": 9,
+        "end": 18,
         "headline": "Inspect the building blocks.",
         "subtitle": "Devices + installed software",
         "body": "Servers, workstations and other CIs form the technical foundation. Blue SW icons identify software installed on servers."
       },
       {
-        "start": 21,
-        "end": 31,
+        "start": 18,
+        "end": 26,
         "headline": "Follow the connections.",
         "subtitle": "Multiple networks + ICT systems",
         "body": "Communication paths connect CIs across networks. Recorded system membership gives those components a shared purpose."
       },
       {
-        "start": 31,
-        "end": 41,
+        "start": 26,
+        "end": 34,
         "headline": "Connect to service purpose.",
         "subtitle": "Mission services + business services",
         "body": "Follow dependencies to see which systems support each service. Select a layer in the guide, or highlight all components."
@@ -167,21 +167,21 @@
     "file": "overview-vulnerabilities.mp4",
     "poster": "assets/overview-vulnerabilities-poster.jpg",
     "captions": "assets/overview-vulnerabilities.vtt",
-    "duration": 31,
+    "duration": 39,
     "label": "A signal to investigate",
     "width": 1280,
     "height": 720,
     "fps": 24,
     "codec": "h264",
-    "rendererSha256": "455f88aab9ae6b610fcd1bbf59a38bc6661f1cfd0f6d4a9acfc83ad80dc7d5a2",
+    "rendererSha256": "148a469c6ce59e66a78c89df9a83e2e1c007cc6cb32458b79d06268198f3231e",
     "audio": "AAC mono 48 kHz",
     "narration": {
-      "voice": "Microsoft Matilda",
+      "voice": "Piper Kirra",
       "locale": "en-AU",
       "cueCount": 4
     },
-    "sha256": "b7565d08200a90d63d4270b61fdf2f3a4de926d37e7fd4b3ef01cc1c1a5d8618",
-    "bytes": 935867,
+    "sha256": "fbbbf5e99961ff052a1d6f773b6de66a31bd611d284492fedd219a20df3bab0a",
+    "bytes": 1183907,
     "scenes": [
       {
         "start": 0,
@@ -192,21 +192,21 @@
       },
       {
         "start": 7,
-        "end": 15,
+        "end": 19,
         "headline": "Add the context.",
         "subtitle": "Which device? Which software?",
-        "body": "Examine the affected records, recorded CVE details and the source that reported the observation."
+        "body": "In Security Vulnerability Explorer, read the CVE, affected software and discovery source together. Select the device name and choose CMDB to check the endpoint."
       },
       {
-        "start": 15,
-        "end": 21,
+        "start": 19,
+        "end": 29,
         "headline": "Separate signal from proof.",
         "subtitle": "Observation is not exploitation",
-        "body": "A recorded finding is not proof that a weakness is exploitable or has been exploited."
+        "body": "The CVE identifies a reported weakness. Check the device, software version and observation date before drawing a conclusion about exposure."
       },
       {
-        "start": 21,
-        "end": 31,
+        "start": 29,
+        "end": 39,
         "headline": "Investigate. Then prioritise.",
         "subtitle": "Evidence supports judgement",
         "body": "Trace D3 to System B, Mission service A and Business service B. Validate the evidence and service relevance before deciding on action."
@@ -217,49 +217,49 @@
     "file": "overview-shadow.mp4",
     "poster": "assets/overview-shadow-poster.jpg",
     "captions": "assets/overview-shadow.vtt",
-    "duration": 50,
+    "duration": 43,
     "label": "Make the unknown visible",
     "width": 1280,
     "height": 720,
     "fps": 24,
     "codec": "h264",
-    "rendererSha256": "455f88aab9ae6b610fcd1bbf59a38bc6661f1cfd0f6d4a9acfc83ad80dc7d5a2",
+    "rendererSha256": "148a469c6ce59e66a78c89df9a83e2e1c007cc6cb32458b79d06268198f3231e",
     "audio": "AAC mono 48 kHz",
     "narration": {
-      "voice": "Microsoft Matilda",
+      "voice": "Piper Kirra",
       "locale": "en-AU",
       "cueCount": 4
     },
-    "sha256": "f1f1282a938251dc466cfb133d0e3c9a4a467519af25be29d260c476e200bc74",
-    "bytes": 1224836,
+    "sha256": "907da2ffd2a469e04f2859168c4812c7bb7ba4615e740816130c95567659b93e",
+    "bytes": 1163313,
     "scenes": [
       {
         "start": 0,
-        "end": 11,
+        "end": 9,
         "headline": "An endpoint sees an address.",
         "subtitle": "Scenario 1 / Current example",
         "body": "Known endpoint D3 reports communication with 192.0.2.87, which has no matching endpoint record."
       },
       {
-        "start": 11,
-        "end": 25,
+        "start": 9,
+        "end": 21,
         "headline": "A network device communicates.",
         "subtitle": "Scenario 2 / Network device",
         "body": "Known network device ND1 communicates with unmatched address 198.51.100.64. Keep the two endpoints separate."
       },
       {
-        "start": 25,
-        "end": 39,
+        "start": 21,
+        "end": 33,
         "headline": "Discovery finds an unknown type.",
         "subtitle": "Scenario 3 / CMDB discovery scan",
         "body": "CMDB discovery scans an IP range and detects 192.0.2.47, but cannot classify it as a Server, Computer, Printer or Router."
       },
       {
-        "start": 39,
-        "end": 50,
+        "start": 33,
+        "end": 43,
         "headline": "Investigate the gap.",
         "subtitle": "Identify. Classify. Validate.",
-        "body": "Check the source and evidence, then establish identity, device type and ownership. An unknown address is not proof of malicious activity."
+        "body": "In Shadow IT Explorer, check the discovery method. An ARP record names the device that saw the address. An IP scan can leave the owner unknown."
       }
     ]
   },
@@ -273,15 +273,15 @@
     "height": 720,
     "fps": 24,
     "codec": "h264",
-    "rendererSha256": "455f88aab9ae6b610fcd1bbf59a38bc6661f1cfd0f6d4a9acfc83ad80dc7d5a2",
+    "rendererSha256": "148a469c6ce59e66a78c89df9a83e2e1c007cc6cb32458b79d06268198f3231e",
     "audio": "AAC mono 48 kHz",
     "narration": {
-      "voice": "Microsoft Matilda",
+      "voice": "Piper Kirra",
       "locale": "en-AU",
       "cueCount": 4
     },
-    "sha256": "249f41bbbd42546df1839f925aec280b982be2aa19309f1a11a4187fc694e570",
-    "bytes": 1009931,
+    "sha256": "3a711c63bcb5b226092c011757b6f8ed489173fdcb4c3885a8fbf5f86efb5373",
+    "bytes": 1029512,
     "scenes": [
       {
         "start": 0,
@@ -292,13 +292,13 @@
       },
       {
         "start": 8,
-        "end": 17,
+        "end": 16,
         "headline": "Shared mission support.",
         "subtitle": "D5 / ICT System C",
         "body": "D5 belongs to System C, which supports Mission services A and B. Mission service A also depends on System B."
       },
       {
-        "start": 17,
+        "start": 16,
         "end": 27,
         "headline": "A device link is unavailable.",
         "subtitle": "D7 / D3",
@@ -309,7 +309,7 @@
         "end": 36,
         "headline": "Review does not mean outage.",
         "subtitle": "Validate with the service owner",
-        "body": "Confirm the recorded dependencies, alternative paths and current service state before concluding that a service is affected."
+        "body": "In Topology Explorer, use Business Impact to trace the service links. Check the current service state and any alternative paths with the owner."
       }
     ]
   },
@@ -317,42 +317,42 @@
     "file": "overview-reporting.mp4",
     "poster": "assets/overview-reporting-poster.jpg",
     "captions": "assets/overview-reporting.vtt",
-    "duration": 37,
+    "duration": 31,
     "label": "Watch observations become a focused report.",
     "width": 1280,
     "height": 720,
     "fps": 24,
     "codec": "h264",
-    "rendererSha256": "455f88aab9ae6b610fcd1bbf59a38bc6661f1cfd0f6d4a9acfc83ad80dc7d5a2",
+    "rendererSha256": "148a469c6ce59e66a78c89df9a83e2e1c007cc6cb32458b79d06268198f3231e",
     "audio": "AAC mono 48 kHz",
     "narration": {
-      "voice": "Microsoft Matilda",
+      "voice": "Piper Kirra",
       "locale": "en-AU",
       "cueCount": 3
     },
-    "sha256": "7e5196e4dd51863554afcaa1c8e9b905fd463cfb2d9237d0a9562e00025d7fbc",
-    "bytes": 934963,
+    "sha256": "11f306e64e595bed9162833e3f4432dcf1ec8644f553d3a3b772a4ab51a0d03a",
+    "bytes": 825467,
     "scenes": [
       {
         "start": 0,
-        "end": 12,
+        "end": 10,
         "headline": "Filter. Build. Share the rows.",
         "subtitle": "Filtered Excel",
-        "body": "Start with the header scope, apply Explorer search, then export every matching row across all pages. Here, searching for D5 includes D5."
+        "body": "With System C selected, search the Explorer for D5. Choose Export Excel to download every matching row, including matches on later pages."
       },
       {
-        "start": 12,
-        "end": 25,
+        "start": 10,
+        "end": 21,
         "headline": "Scope. Summarise. Brief the terrain.",
         "subtitle": "Briefing PDF",
-        "body": "Keep every device in the applied header scope and loaded snapshot. The briefing includes D5 and D6 in System C, even when Explorer search shows only D5."
+        "body": "Open the briefing for System C and choose Generate PDF. The briefing includes D5 and D6 because both devices belong to the selected system on this date."
       },
       {
-        "start": 25,
-        "end": 37,
+        "start": 21,
+        "end": 31,
         "headline": "Start. Trace. Share the evidence.",
         "subtitle": "Impact PDF",
-        "body": "Follow a starting CI through its ICT system to dependent services. Package the full traced graph and supporting evidence with the selected scope and snapshot."
+        "body": "In Topology Explorer, choose a starting item and a graph mode. Generate Impact Report saves the full trace and its supporting evidence for this snapshot."
       }
     ]
   },
@@ -360,21 +360,21 @@
     "file": "overview-benefits.mp4",
     "poster": "assets/overview-benefits-poster.jpg",
     "captions": "assets/overview-benefits.vtt",
-    "duration": 25,
+    "duration": 27,
     "label": "A clearer picture. A better conversation.",
     "width": 1280,
     "height": 720,
     "fps": 24,
     "codec": "h264",
-    "rendererSha256": "455f88aab9ae6b610fcd1bbf59a38bc6661f1cfd0f6d4a9acfc83ad80dc7d5a2",
+    "rendererSha256": "148a469c6ce59e66a78c89df9a83e2e1c007cc6cb32458b79d06268198f3231e",
     "audio": "AAC mono 48 kHz",
     "narration": {
-      "voice": "Microsoft Matilda",
+      "voice": "Piper Kirra",
       "locale": "en-AU",
       "cueCount": 4
     },
-    "sha256": "726b963918b526649d2da4d97097fc1b554193fd98153d4c3ea41d362d238207",
-    "bytes": 546840,
+    "sha256": "50bb43f3b97a0cb5d1d4d803095f7dc8e39094ff27994984d0b05071cd1cfa96",
+    "bytes": 590336,
     "scenes": [
       {
         "start": 0,
@@ -399,10 +399,10 @@
       },
       {
         "start": 19,
-        "end": 25,
+        "end": 27,
         "headline": "Know the terrain. Take the next step.",
         "subtitle": "Explore the TSAAT User Guide",
-        "body": "Choose a feature, learn how it works and practise using the guide."
+        "body": "Open a walkthrough in the User Guide. Then launch the practice lab alongside it and try the same steps with the sample data."
       }
     ]
   }

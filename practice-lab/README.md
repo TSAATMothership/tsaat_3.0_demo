@@ -8,15 +8,30 @@ Each HTML file includes the application code, styles, artwork, document worker, 
 
 The guide opens on **TSAAT v3.0 Phase 1 Overview**. Extract the complete ZIP into one folder. Keep its `overview-*.mp4` and `*-walkthrough.mp4` files alongside `TSAAT-User-Guide.html` when moving or saving a copy. Posters, captions and the interactive story are embedded.
 
-The sidebar opens 16 views across the five workspace groups in the companion application.
+## Workspace and guide audit
 
-| Workspace | Practice activities |
-| --- | --- |
-| Cyber Security | Read a network or ICT system risk profile, inspect scope and remediation priorities, follow links to findings and generate a remediation report. |
-| Discovery | In the endpoint, software, vulnerability and compliance tables, select a device name for CMDB or a device-filtered explorer window. The Asset column in Assets with missing coverage offers the same menu. In Shadow IT, End Point Name opens the menu for the recorded ARP observer. IP scans show N/A for the owner. Select a CI in Topology Explorer to highlight its upstream and downstream dependencies. Selecting a network or ICT system also highlights mission and business services that depend on its downstream systems. Choose **Clear filters** to clear the lookup and return the chart to its starting view within the current scope and graph mode. Inspect required and missing detections in Discovery Tool Coverage. |
-| Findings | Filter the Findings Register by status, search or filter affected CIs, select a device name to open CMDB in the left panel or a device-filtered explorer in a new window, follow a finding to its measure and export the matching evidence. |
-| Goverance Measures | Compare KPIs and SPIs, open definitions, inspect the networks and ICT systems in scope and generate current or non-compliance-only PDF reports. In each SPI's CI type breakdown, select an outcome count for a group or the Total row to open its matching endpoints. The group name follows the application sidebar. |
-| Governance Insights | Brief endpoint, software and vulnerability evidence with scoped PDFs. Use Discovery Compliance Insights to examine evidence gaps and Modelling Insights to examine CI membership and model relationships. |
+The 10 December 2026 audit covered all 16 sidebar pages in the bundled lab from TSAAT revision `f3ba627`. The guide also has a walkthrough for the Remediation Priorities tab. Five shared walkthroughs cover scope selection, navigation and personas, table filters, CMDB details and downloads. Each of the 22 walkthroughs opens from its topic in **TSAAT User Guide**.
+
+| Workspace | Page | Workflow checked in the lab |
+| --- | --- | --- |
+| Cyber Security | Risk Profile | Compare posture and discovery coverage, expand the findings trend, inspect scope, then follow a Remediation Priorities column, severity segment or age bar into the register. Generate the remediation PDF. |
+| Discovery | End Point Explorer | Filter by CI type or discovery age, open a device’s CMDB record and export matching endpoints. |
+| Discovery | Installed Software Explorer | Filter installations by product and version, compare host and path, then export the matching rows. |
+| Discovery | Security Vulnerability Explorer | Find a CVE, inspect the affected device and distinguish its detection date from the date the identifier was reserved. Export matching observations. |
+| Discovery | Discovery Compliance Explorer | Select a populated assessment category, inspect missing tools on the matching CIs and export them to Excel. |
+| Discovery | Shadow IT Explorer | Compare IP Scan and ARP Table observations. For an ARP record, use End Point Name to open the observer’s record. Export the filtered addresses. |
+| Discovery | Topology Explorer | Choose starting CIs, compare Business Impact and Dependencies, expand or collapse a downstream branch and generate an impact report. Clear filters resets the lookup within the active scope and mode. |
+| Discovery | Discovery Tool Coverage | Inspect required and missing checks by tool, open a gap or a missing-CI count, and export the tool or CI list as CSV. |
+| Findings | Findings Register | Choose Open or Closed, filter by severity and open an SPI code to inspect affected CIs. The panel exports its filtered devices as CSV. The register exports matching findings and affected CIs to Excel. |
+| Goverance Measures | Key Performance Indicators (KPIs) | Read the indicator definition, open the ICT Systems and Networks scope lists and generate a current or non-compliance-only PDF. |
+| Goverance Measures | Security Posture Indicators (SPIs) | Open an outcome count for a CI type or the Total row to see the matching endpoints. Generate the report for the selected indicator. |
+| Governance Insights | Installed Software Insights | Compare footprint, the top three named products and version variation. Follow an evidence gap into installations and generate a scoped PDF. |
+| Governance Insights | End Point Insights | Follow a missing identity or freshness measure to its devices. Under Coverage context, open Shadow IT Explorer. Generate the endpoint briefing. |
+| Governance Insights | Security Vulnerability Insights | Follow a severity or CVE to its observations. Follow discovery freshness links to End Point Explorer. Generate the vulnerability briefing. |
+| Governance Insights | Discovery Compliance Insights | Compare missing inventory fields, CI assessments and required tool checks. Follow a tool’s confirmed gaps into the filtered compliance explorer and export the rows. |
+| Governance Insights | Modelling Insights | Inspect network and ICT system membership gaps. Select an entity name to open Dependencies with that entity selected. |
+
+For a repeatable check, choose **Aegis Mesh North** and **5 December 2026** with all security domains selected. The lab shows 178 endpoints, 721 software installations, 507 vulnerability observations and 213 open findings. Shadow IT shows 27 unmatched addresses, with 15 ARP observations and 12 IP scans. The KPI walkthrough uses **Defence Coalition Gateway Ring**. Each video identifies its starting network and date.
 
 Apply a Managed Network, ICT System, Mission Services or Business Service selection in the header. Service scope resolves to its modelled ICT systems for the selected date and security domains. The browser adapters use the companion application's No-SQL loaders, calculations, screen components and report renderers against read-only sample evidence.
 

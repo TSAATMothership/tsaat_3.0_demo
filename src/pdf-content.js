@@ -51,7 +51,7 @@ function handbookContent(get, model) {
       scope: {
         eyebrow: 'Start with context',
         question: 'Which part of the cyber terrain does this result describe?',
-        tip: 'Before comparing two reports, line up their selected entities, security domains and snapshot dates. Different boundaries can explain different totals.',
+        tip: 'In End Point Explorer, select Aegis Mesh North and set Date to 30 November 2026. The page shows Snapshot 28 November. Use that snapshot date, the network and the selected domains when sharing the count.',
         tryIt: 'When sharing a finding, put its selection and snapshot beside the count so the reader can understand it without reopening TSAAT.',
         diagram: 'scope'
       },
@@ -93,7 +93,7 @@ function handbookContent(get, model) {
       shadow: {
         eyebrow: 'Follow an unfamiliar address',
         question: 'Which address was seen, and which device saw it?',
-        tip: 'For an ARP Table result, the named endpoint is the observer. Keep its identity separate from the unknown IP address when discussing ownership or system membership.',
+        tip: 'In that ARP row, Last Discovered Date is 20 July 2026 for the unknown address. End Point Last Discovered Date is 29 October for Edge Device 22. Use the July date to check who held the observed address at the time.',
         tryIt: 'Use the observation date when asking the network owner to compare an address with their records. The date helps them check the right point in time.',
         diagram: 'network'
       },

@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -9,7 +9,7 @@
     "width": 1440,
     "height": 810
   },
-  "secondsPerStep": 13,
+  "secondsPerStep": 15,
   "scenes": [
     {
       "captions": [
@@ -41,15 +41,15 @@
     },
     {
       "captions": [
-        "Select a graph node to read its details and connections.",
-        "Explore from this CI changes the starting point. Choose a layout and use Fit graph."
+        "Select a service to highlight its connections. Its numbered badge hides or shows the downstream branch.",
+        "Choose Explore from this CI to start at the service. Then change the layout and fit the graph."
       ],
       "title": "Inspect and navigate"
     },
     {
       "captions": [
-        "Generate Impact Report for the current mode and starting CI or group.",
-        "The report includes the full graph and evidence. Keep its scope, snapshot and starting point together."
+        "Generate Impact Report to save the full graph and its supporting evidence.",
+        "Choose Clear filters to start a new lookup within the same scope and graph mode."
       ],
       "title": "Capture the result"
     }
@@ -62,7 +62,7 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 4,
@@ -75,19 +75,20 @@
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Topology Explorer",
   "preview": {
     "text": "We'll choose a starting item, compare its business impact and dependencies, then capture the graph and its evidence in a report.",
-    "durationSeconds": 9
+    "durationSeconds": 8
   },
-  "durationSeconds": 91,
+  "durationSeconds": 102,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 13
   },
-  "videoSha256": "83c6f1dad2e349dba4785f97f21632c57f6d42cff477956ae1e6083a5415cc42",
+  "videoSha256": "9f8d2ae1573cccd12f7b05690f78fc97f56a6feabc7464f87768766fc0f4f013",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

@@ -1,5 +1,15 @@
 TSAAT browser practice lab — third-party notices
 
+Guide video narration
+---------------------
+The prerecorded English narration uses the Kirra voice (LibriVox reader
+magdalena), speaker 3 in Data Craftsman's en_AU-librivox-medium model.
+The model builds on Jenny (Dioco). The guide supplies the scripts and timing.
+Model: https://huggingface.co/DataCraftsmanAustralia/piper-en_AU-librivox-medium
+Attribution: https://huggingface.co/DataCraftsmanAustralia/piper-en_AU-librivox-medium/blob/7f35faf/ATTRIBUTION.md
+Model licence: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
 JSZip is dual licensed. At your choice you may use it under the MIT license *or* the GPLv3
 license.
 

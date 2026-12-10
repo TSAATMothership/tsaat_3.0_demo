@@ -105,10 +105,14 @@ fs.mkdirSync(out,{recursive:true});
         overlay.append(caption,pointer,focus,click);document.body.append(overlay);overlay.showPopover();
         // Native dialogs occupy the browser's top layer above ordinary z-index.
         // Raise the recording overlay after a dialog opens without changing the app.
-        let activeDialog=null;
+        let activeDialogs=[];
         new MutationObserver(()=>{
-          const dialog=document.querySelector('dialog[open]');
-          if(dialog!==activeDialog){activeDialog=dialog;overlay.hidePopover();overlay.showPopover();}
+          const dialogs=Array.from(document.querySelectorAll('dialog[open]'));
+          if(dialogs.length!==activeDialogs.length||dialogs.some((dialog,index)=>dialog!==activeDialogs[index])){
+            activeDialogs=dialogs;
+            overlay.hidePopover();
+            overlay.showPopover();
+          }
         }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
         document.addEventListener('mousemove',event=>{pointer.style.left=event.clientX+'px';pointer.style.top=event.clientY+'px';});
         document.addEventListener('mousedown',event=>{click.style.left=(event.clientX-17)+'px';click.style.top=(event.clientY-17)+'px';click.animate([{opacity:1,transform:'scale(.6)'},{opacity:0,transform:'scale(2)'}],{duration:650});});
@@ -146,10 +150,16 @@ fs.mkdirSync(out,{recursive:true});
     const tabCuts={};
     async function showOutcomeTab(link,index){
       const expected=new URLSearchParams((await link.getAttribute('href')).split('?')[1]);
+      await point(link);
+      await app.waitForTimeout(220);
+      // End the parent shot at the click. Waiting for Chrome to attach the
+      // child can put its temporary debugger banner into the source footage.
+      const clickTime=performance.now();
       const popup=context.waitForEvent('page');
-      await click(link);
+      await link.click();
+      await focus(null);
       if(recordingChapter){
-        tabCuts[index+1]=Math.round((performance.now()-chapterStart)/40)/25;
+        tabCuts[index+1]=Math.round((clickTime-chapterStart)/40)/25;
         assert.ok(tabCuts[index+1]<seconds-2,'Leave enough time to read the outcome tab');
         await app.screencast.stop();
       }
@@ -183,6 +193,8 @@ fs.mkdirSync(out,{recursive:true});
         console.log(`Verified practice lab step ${index+1}/${scenes.length}`);
         return;
       }
+      // Let the new chapter label paint before Chromium captures its first frame.
+      await app.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await app.screencast.start({path:path.join(out,`step-${index+1}.webm`),size,quality:100});
       const start=performance.now();chapterStart=start;recordingChapter=true;
       const at=async(time,action)=>{const wait=time*1000-(performance.now()-start);if(wait>0)await app.waitForTimeout(wait);if(action)await action();};

@@ -16,14 +16,19 @@ module.exports = workspaceTour("Findings Register", [
   ],
   [
     "Select an SPI code to open Affected CIs.",
-    "Check the names, addresses and discovery evidence for those devices.",
+    "Open a device name and choose CMDB to see its recorded details.",
     ({choose})=>choose('button',/^View affected CIs for /),
-    async({app,point,requireRows})=>{const row=await requireRows(app.getByRole('dialog').locator('table').first());await point(row);}
+    async({app,openDeviceCmdb,requireRows})=>{
+      const panel=app.getByRole('dialog',{name:'Affected CIs'});
+      const row=await requireRows(panel.locator('table'));
+      await openDeviceCmdb(row.locator('.device-drill-trigger').first());
+      await app.getByRole('dialog',{name:'CMDB Drill Through'}).locator('table').waitFor();
+    }
   ],
   [
-    "Close the list and select SPI Name to read the measure.",
+    "Close the device details and the list. Select the SPI name to read the measure.",
     "Return to the filtered register and export the matching evidence.",
-    async({choose})=>{await choose('button','Close');await choose('button',/^View measure details for /);},
+    async({choose})=>{await choose('button','Close CMDB Drill Through');await choose('button','Close');await choose('button',/^View measure details for /);},
     async({app,download,role})=>{await app.keyboard.press('Escape');await download(role('button','Export Excel'));}
   ]
 ]);

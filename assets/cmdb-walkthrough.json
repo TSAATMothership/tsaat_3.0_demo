@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -13,15 +13,15 @@
   "scenes": [
     {
       "captions": [
-        "Select a linked CI name in the inventory table.",
-        "Check the record name, Asset ID and snapshot before interpreting the details."
+        "Open the device name menu and choose CMDB.",
+        "Check the asset ID and snapshot. Here, the record belongs to Server 5."
       ],
       "title": "Open the record"
     },
     {
       "captions": [
-        "Read the Field and Value pairs; search within the detail table if needed.",
-        "Available fields vary by CI type. Missing values need follow-up with the owner."
+        "Search the details for Operating System to find the recorded value.",
+        "Clear the search to see the other fields for this device."
       ],
       "title": "Read the details for this type of item"
     },
@@ -48,26 +48,27 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     }
   ],
   "startingScope": {
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "Read a CMDB record",
   "preview": {
     "text": "We'll open a device record, check its identity and snapshot, then follow its relationships into Topology Explorer.",
-    "durationSeconds": 9
+    "durationSeconds": 8
   },
-  "durationSeconds": 65,
+  "durationSeconds": 64,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 9
   },
-  "videoSha256": "a33e0af79e4cbd1564da8c6d23c30d2a4a0095090bb03c7cc3f029b544cee8ed",
+  "videoSha256": "1bcfa7fc838c3181be09cc3cdcd6f515c7bd20d9876166a1a3ef6662523389b3",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

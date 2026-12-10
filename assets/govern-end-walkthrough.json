@@ -1,6 +1,6 @@
 {
   "source": "guide/TSAAT-Practice-Lab.html",
-  "sha256": "13ade918c1b701b671a6fd66363909637c8748937e39bf8ef0824d0b466c0f6c",
+  "sha256": "1d05dd0c237ed5b41676787aad1502e19afd70a87436ae9888d18e5eb242c2e1",
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -55,44 +55,45 @@
       "chapter": 0,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 2,
       "date": "2026-12-05",
       "rows": 27,
-      "example": "IP Node 10.88.0.28\nip-node-demo-arp-netd-0022-1\n\tIP Node\tPROTECTED\t10.88.0.28\tNot recorded\tNot recorded\t2026-07-20\tDemo: Switch ARP Poll\tAeg"
+      "example": "IP Node 10.88.0.28 \u25be\nip-node-demo-arp-netd-0022-1\n\tIP Node\tPROTECTED\t10.88.0.28\tNot recorded\tNot recorded\t2026-07-20\tDemo: Switch ARP Poll\tA"
     },
     {
       "chapter": 3,
       "date": "2026-12-05",
       "rows": 50,
-      "example": "Server 5\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
+      "example": "Server 5 \u25be\nsrv-0005\n\tServer\tUNKNOWN\t10.77.0.105\t02:77:00:00:00:69\tProLiant DL380 Gen10\t2026-11-01\tDemo: CMDB Import\tAegis Mesh North"
     },
     {
       "chapter": 5,
       "date": "2026-12-05",
       "rows": 27,
-      "example": "10.88.0.28\tARP Table\t2026-07-20\tDemo: Switch ARP Poll\tEdge Device 22\nnetd-0022\n\tNetwork Device\t10.77.0.22\t02:77:00:00:00:16\tAruba CX 6300\t20"
+      "example": "10.88.0.28\tARP Table\t2026-07-20\tDemo: Switch ARP Poll\tEdge Device 22 \u25be\nnetd-0022\n\tNetwork Device\t10.77.0.22\t02:77:00:00:00:16\tAruba CX 6300\t"
     }
   ],
   "startingScope": {
     "date": "2026-12-05",
     "managedNetwork": "Aegis Mesh North"
   },
+  "recordedSecondsPerStep": 13,
   "introSeconds": 4,
   "introTitle": "End Point Insights",
   "preview": {
     "text": "We'll find endpoints with missing details, review discoveries over thirty days old, and follow unidentified addresses into Shadow IT Explorer.",
-    "durationSeconds": 11
+    "durationSeconds": 10
   },
-  "durationSeconds": 80,
+  "durationSeconds": 79,
   "captureMethod": "Musical title, narrated walkthrough preview and Playwright screencast of the guide-launched practice lab with a speech-synchronised presenter.",
   "narration": {
-    "voice": "Microsoft Matilda",
+    "voice": "Piper Kirra",
     "locale": "en-AU",
     "cueCount": 11
   },
-  "videoSha256": "87f3378780982d6e49b6f3a61d18ab3104893060d9d38240dc6bd00fe5089c20",
+  "videoSha256": "02974e26abb33c3c412ae5227e908f4173b45af097a8e026bb79a9858303fee7",
   "presenterPortraitSha256": "ae4ee10e2089441ff222a85aa23954d86afdd0a8649e9e7919c8bfef104c6c39"
 }

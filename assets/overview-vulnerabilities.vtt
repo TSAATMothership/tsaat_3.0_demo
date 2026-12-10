@@ -3,11 +3,11 @@ WEBVTT
 00:00:00.000 --> 00:00:07.000
 A vulnerability observation records a potential weakness associated with a device or software.
 
-00:00:07.000 --> 00:00:15.000
-Examine the affected records, recorded CVE details and the source that reported the observation.
+00:00:07.000 --> 00:00:19.000
+In Security Vulnerability Explorer, read the CVE, affected software and discovery source together. Select the device name and choose CMDB to check the endpoint.
 
-00:00:15.000 --> 00:00:21.000
-A recorded finding is not proof that a weakness is exploitable or has been exploited.
+00:00:19.000 --> 00:00:29.000
+The CVE identifies a reported weakness. Check the device, software version and observation date before drawing a conclusion about exposure.
 
-00:00:21.000 --> 00:00:31.000
+00:00:29.000 --> 00:00:39.000
 Trace D3 to System B, Mission service A and Business service B. Validate the evidence and service relevance before deciding on action.
